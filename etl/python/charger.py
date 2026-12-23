@@ -15,6 +15,7 @@ ETAPES = {
     "plui": plui.charger,
     "communes": referentiels.communes,
     "parcelles": referentiels.parcelles,
+    "communes_cadastre": referentiels.communes_cadastre,
     "servitudes": referentiels.servitudes,
     "derives": lambda: schema.appliquer("5[0-9]_*.sql"),
 }

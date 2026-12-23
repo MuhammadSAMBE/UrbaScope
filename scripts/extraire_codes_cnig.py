@@ -90,7 +90,63 @@ def registre(nom: str) -> dict[tuple[str, str], str]:
     return sortie
 
 
+ENUMERATIONS = [
+    # (liste en base, section du PDF, section suivante, registre, codes numériques sur 2 ou 4 chiffres)
+    ("typedoc", "DocumentUrbaType", "EtatDocumentType", "260827_DocumentUrbaType.csv", 0),
+    ("etat", "EtatDocumentType", "ReferentielSaisieType", "260827_EtatDocumentType.csv", 2),
+    ("typeref", "ReferentielSaisieType", "ZoneUrbaType", "260827_ReferentielSaisieType.csv", 2),
+    ("nomproc", "ProcedureUrbaType", "FormdomiType", "260827_ProcedureUrbaType.csv", 0),
+    ("formdomi", "FormdomiType", "DestinationType", "260827_FormDomiType.csv", 4),
+]
+
+
+def enumerations() -> None:
+    """Listes simples du PDF 2024 rev. 2025-06 (pages 25 à 28).
+
+    Un code du registre n'est gardé que s'il figure en début de ligne dans la section du PDF.
+    Le registre 2026-08 ajoute des codes (FORMDOMI 0504, 0505) absents de la version en vigueur.
+    """
+    pages = texte_pdf("2024-2025-06")
+    # Les noms de types apparaissent aussi dans les tables d'attributs (pages 20 à 23).
+    lignes_pdf = [(n, l) for n, p in enumerate(pages, 1) if n >= 25 for l in p.splitlines()]
+    lignes = []
+    for liste, section, suivant, fichier, largeur in ENUMERATIONS:
+        entete = re.compile(rf"^\s*{section}\s*$")
+        fin = re.compile(rf"^\s*{suivant}\s*$")
+        actif, vus = False, {}
+        for num_page, ligne in lignes_pdf:
+            if entete.match(ligne):
+                actif = True
+            elif actif and fin.match(ligne):
+                break
+            elif actif:
+                m = re.match(r"^\s{0,6}([A-Za-z0-9]{1,5})(?:\s|$)", ligne)
+                if m:
+                    vus.setdefault(m.group(1), (num_page, ligne))
+        with (SORTIE / fichier).open(encoding="utf-8") as f:
+            lecteur = csv.reader(f)
+            next(lecteur)
+            for ligne in lecteur:
+                code = ligne[0].strip().zfill(largeur) if largeur else ligne[0].strip()
+                if code not in vus:
+                    print(f"{liste}: code {code} du registre absent du PDF 2025-06")
+                    continue
+                num_page, texte = vus[code]
+                # ProcedureUrbaType : la colonne n° dit si le code doit être suivi d'un numéro.
+                numero = "oui" if liste == "nomproc" and re.match(rf"^\s*{code}\s+x\b", texte) else ""
+                libelle = ligne[1] if liste in ("etat", "typeref", "formdomi") else ligne[-1]
+                lignes.append({"liste": liste, "code": code, "libelle": libelle.strip(), "page": num_page,
+                               "numero": numero})
+    chemin = SORTIE / "codes_enumerations_2024-2025-06.csv"
+    with chemin.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["liste", "code", "libelle", "page", "numero"])
+        w.writeheader()
+        w.writerows(lignes)
+    print(f"énumérations : {len(lignes)} codes")
+
+
 def main() -> None:
+    enumerations()
     plan = [("prescription", "PrescriptionUrbaType", "InformationUrbaType"),
             ("information", "InformationUrbaType", None)]
     for version in PDF:

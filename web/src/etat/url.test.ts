@@ -16,6 +16,12 @@ describe("état dans l'URL", () => {
     expect(e.opacite).toBe(100);
     expect(e.lat).toBe(85);
   });
+  it("relit les filtres du contrôle", () => {
+    const e = { ...ETAT_DEFAUT, espace: "controle", jeu: "migration" as const, regle: "Z05", gravite: "majeur", onglet: "migration" };
+    expect(lireEtat(ecrireEtat(e))).toEqual({ ...e, lon: Number(e.lon.toFixed(5)), lat: Number(e.lat.toFixed(5)) });
+    expect(lireEtat("#jeu=autre&regle=DROP&grav=grave").jeu).toBe("plui");
+    expect(lireEtat("#regle=DROP&grav=grave").regle).toBeNull();
+  });
   it("garde les valeurs par défaut pour un fragment vide", () => {
     expect(lireEtat("")).toEqual(ETAT_DEFAUT);
   });

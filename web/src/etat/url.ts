@@ -10,6 +10,11 @@ export interface EtatVue {
   commune: string | null;
   idu: string | null;
   palette: "cnig" | "daltonien";
+  // Espace 2 : jeu contrôlé, filtres de règle et de gravité, onglet.
+  jeu: "plui" | "migration" | "test_erreurs";
+  regle: string | null;
+  gravite: string | null;
+  onglet: string;
 }
 
 export const ETAT_DEFAUT: EtatVue = {
@@ -23,7 +28,14 @@ export const ETAT_DEFAUT: EtatVue = {
   commune: null,
   idu: null,
   palette: "cnig",
+  jeu: "plui",
+  regle: null,
+  gravite: null,
+  onglet: "anomalies",
 };
+
+const JEUX = ["plui", "migration", "test_erreurs"] as const;
+const GRAVITES = ["bloquant", "majeur", "mineur", "information"];
 
 const IDU = /^\d{5}[0-9A-Z]{3}[0-9A-Z]{2}\d{4}$/;
 const borne = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -48,6 +60,10 @@ export function lireEtat(fragment: string, defaut: EtatVue = ETAT_DEFAUT): EtatV
     commune: commune && /^\d{5}$/.test(commune) ? commune : null,
     idu: idu && IDU.test(idu) ? idu : null,
     palette: p.get("pal") === "daltonien" ? "daltonien" : "cnig",
+    jeu: (JEUX as readonly string[]).includes(p.get("jeu") ?? "") ? (p.get("jeu") as EtatVue["jeu"]) : defaut.jeu,
+    regle: /^[A-Z][0-9]{2}$/.test(p.get("regle") ?? "") ? p.get("regle") : null,
+    gravite: GRAVITES.includes(p.get("grav") ?? "") ? p.get("grav") : null,
+    onglet: /^[a-z]{3,12}$/.test(p.get("onglet") ?? "") ? (p.get("onglet") as string) : defaut.onglet,
   };
 }
 
@@ -63,5 +79,11 @@ export function ecrireEtat(e: EtatVue): string {
   if (e.commune) p.set("commune", e.commune);
   if (e.idu) p.set("idu", e.idu);
   if (e.palette !== "cnig") p.set("pal", e.palette);
+  if (e.espace === "controle") {
+    p.set("jeu", e.jeu);
+    if (e.regle) p.set("regle", e.regle);
+    if (e.gravite) p.set("grav", e.gravite);
+    if (e.onglet !== "anomalies") p.set("onglet", e.onglet);
+  }
   return "#" + p.toString().replace(/%2C/g, ",");
 }

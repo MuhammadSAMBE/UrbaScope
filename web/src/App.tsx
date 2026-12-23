@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Carte } from "./carte/Carte";
 import { MODE } from "./config";
 import { ESPACES } from "./espaces/registre";
+import { Controle } from "./espaces/Controle";
 import { Explorateur } from "./espaces/Explorateur";
 import { ETAT_DEFAUT, ecrireEtat, lireEtat, type EtatVue } from "./etat/url";
 
@@ -59,9 +60,10 @@ export default function App() {
 
       <main className="principal">
         <Carte centre={[etat.lon, etat.lat]} zoom={etat.zoom} onDeplacement={deplacement}>
-          {(espace.id === "explorateur" || !espace.pret) && <Explorateur etat={etat} maj={maj} />}
+          {espace.id === "controle" && <Controle etat={etat} maj={maj} />}
+          {(espace.id === "explorateur" || (!espace.pret && espace.id !== "controle")) && <Explorateur etat={etat} maj={maj} />}
         </Carte>
-        {!espace.pret && espace.id !== "explorateur" && (
+        {!espace.pret && !["explorateur", "controle"].includes(espace.id) && (
           <div className="bandeau" role="status">{espace.titre} : espace en cours de réalisation. La carte du PLUi reste affichée.</div>
         )}
         {MODE === "demo" && !espace.demo && <div className="bandeau" role="status">{espace.absentDemo}</div>}

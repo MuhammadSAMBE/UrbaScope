@@ -74,3 +74,33 @@ postgres:
       minzoom: 15
       maxzoom: 18
       properties: {idu: text, insee: text, section: text, numero: text, contenance: int4}
+    anomalie:
+      schema: diffusion
+      table: anomalie
+      srid: 3857
+      geometry_column: geom
+      geometry_type: GEOMETRY
+      id_column: id
+      minzoom: 9
+      maxzoom: 18
+      properties: {id: int8, jeu: text, regle: text, gravite: text, couche: text, gid: int8, insee: text}
+    zone_controle:
+      schema: diffusion
+      table: zone_controle
+      srid: 3857
+      geometry_column: geom
+      geometry_type: GEOMETRY
+      id_column: gid
+      minzoom: 9
+      maxzoom: 18
+      properties: {gid: int8, libelle: text, typezone: text, insee: text, nb_plui: int4, nb_migration: int4, regles_plui: text, regles_migration: text}
+    anomalie_repere:
+      schema: diffusion
+      table: anomalie_repere
+      srid: 3857
+      geometry_column: geom
+      geometry_type: GEOMETRY
+      id_column: id
+      minzoom: 0
+      maxzoom: 18
+      properties: {id: int8, jeu: text, regle: text, gravite: text, couche: text, insee: text}

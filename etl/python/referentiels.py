@@ -56,6 +56,14 @@ def codes_cnig() -> None:
                                     (standard, liste, ligne["code"], ligne["sous_code"], ligne["libelle"],
                                      ligne["geometries"] or None, int(ligne["page"])))
                         n += 1
+        # Listes simples : seulement pour la version en vigueur, utile au contrôle.
+        with (REF_CNIG / "codes_enumerations_2024-2025-06.csv").open(encoding="utf-8") as fe:
+            for ligne in csv.DictReader(fe):
+                cur.execute("""INSERT INTO ref.cnig_code (standard, liste, code, libelle, page, numero)
+                               VALUES ('2024-2025-06', %s, %s, %s, %s, %s)""",
+                            (ligne["liste"], ligne["code"], ligne["libelle"], int(ligne["page"]),
+                             ligne["numero"] == "oui" if ligne["liste"] == "nomproc" else None))
+                n += 1
         cnx.commit()
         log.info("codes CNIG : %d", n)
 
@@ -93,6 +101,28 @@ def parcelles(insee: list[str] | None = None) -> None:
                 cur.execute("""UPDATE ref.source SET nb_objets = (SELECT count(*) FROM foncier.parcelle),
                                version = 'millésime latest (2026-09-01 au 23/12/2026)' WHERE source_id = 'etalab_cadastre'""")
             etat["lignes"] = total
+
+
+def communes_cadastre() -> None:
+    """Limites communales du cadastre, même millésime que les parcelles."""
+    with connexion() as cnx:
+        with journal(cnx, "etalab_cadastre_communes") as etat:
+            with cnx.cursor() as cur:
+                cur.execute("SELECT insee FROM ref.commune ORDER BY insee")
+                codes = [r[0] for r in cur.fetchall()]
+            for code in codes:
+                url = (f"https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes/"
+                       f"{code[:2]}/{code}/cadastre-{code}-communes.json.gz")
+                f = telecharger(url, BRUT / "cadastre" / f"{code}_communes.json.gz", max_age_jours=30)
+                ogr_vers_pg(f"/vsigzip/{f}", "ref._stg_commune_cadastre", srs_source="EPSG:4326")
+                with cnx.cursor() as cur:
+                    cur.execute("DELETE FROM ref.commune_cadastre WHERE insee = %s", (code,))
+                    cur.execute("""INSERT INTO ref.commune_cadastre (insee, geom)
+                                   SELECT %s, ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_Union(geom)), 3))
+                                   FROM ref._stg_commune_cadastre""", (code,))
+                    cur.execute("DROP TABLE ref._stg_commune_cadastre")
+                cnx.commit()
+            etat["lignes"] = len(codes)
 
 
 def servitudes() -> None:
