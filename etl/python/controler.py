@@ -92,6 +92,7 @@ def verifier_liens(cnx, jeu: str, schema: str) -> int:
 def rafraichir(cur) -> None:
     """Vues diffusées : tuiles des anomalies et comparaison par zone."""
     cur.execute("REFRESH MATERIALIZED VIEW diffusion.anomalie")
+    cur.execute("REFRESH MATERIALIZED VIEW diffusion.anomalie_repere")
     cur.execute("REFRESH MATERIALIZED VIEW diffusion.zone_controle")
 
 

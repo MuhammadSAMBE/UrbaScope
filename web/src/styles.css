@@ -46,7 +46,8 @@ a { color: var(--ardoise); }
 h1 { font-size: 1.25rem; margin: 4px 0 10px; color: var(--ardoise); }
 h2 { font-size: 1.1rem; margin: 0; }
 h3 { font-size: 1rem; margin: 14px 0 6px; color: var(--ardoise); }
-fieldset { border: 1px solid var(--trait); border-radius: 3px; margin: 10px 0; padding: 6px 10px 10px; }
+fieldset { border: 1px solid var(--trait); border-radius: 3px; margin: 10px 0; padding: 6px 10px 10px; min-width: 0; }
+select { max-width: 100%; }
 legend { font-weight: 600; padding: 0 4px; }
 .case { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
 .ligne { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
@@ -100,3 +101,42 @@ th, td { text-align: left; padding: 4px; border-bottom: 1px solid var(--trait); 
 @media print {
   .entete, .replier, .actions { display: none; }
 }
+
+/* Espace 2 : contrôle CNIG */
+.onglets { display: flex; gap: 4px; margin: 8px 0 10px; border-bottom: 1px solid var(--trait); }
+.onglets button { border: 0; border-bottom: 3px solid transparent; color: var(--texte-2); border-radius: 0; padding: 6px 8px; }
+.onglets button.actif { border-bottom-color: var(--ocre); color: var(--texte); font-weight: 600; }
+.onglets button:hover { background: var(--fond-2); color: var(--texte); }
+.compteurs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.compteurs button { display: flex; align-items: center; gap: 6px; color: var(--texte); border-color: var(--trait); text-align: left; }
+.compteurs button strong { margin-left: auto; }
+.compteurs button[aria-pressed="true"] { border-color: var(--ocre); background: var(--fond-2); color: var(--texte); box-shadow: inset 0 0 0 1px var(--ocre); }
+.compteurs button:hover { background: var(--fond-2); color: var(--texte); }
+button.lien { border: 0; padding: 0; color: var(--ardoise); text-decoration: underline; display: inline-flex; gap: 4px; align-items: center; }
+button.lien:hover { background: none; color: var(--ocre); }
+button.lien:disabled { color: var(--texte-2); text-decoration: none; cursor: default; }
+a.bouton { display: inline-block; padding: 5px 10px; border: 1px solid var(--ocre); color: var(--ocre); border-radius: 3px; text-decoration: none; }
+a.bouton:hover { background: var(--ocre); color: #fff; }
+.etiquette { display: inline-block; font-size: 0.75em; padding: 0 4px; margin-left: 4px; border: 1px solid var(--trait); border-radius: 2px; color: var(--texte-2); }
+.nombre { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+tr.choisie td { background: var(--fond-2); }
+.liste-anomalies { list-style: none; padding: 0; margin: 4px 0; font-size: 0.9em; }
+.liste-anomalies li { padding: 4px 2px; border-bottom: 1px solid var(--trait); }
+.liste-anomalies li.survol { background: var(--fond-2); box-shadow: inset 3px 0 0 #FFD400; }
+.explication { border-left: 3px solid var(--ardoise); padding: 2px 8px; margin: 8px 0; font-size: 0.9em; }
+.explication p { margin: 4px 0; }
+.traitement { font-size: 0.85em; white-space: nowrap; }
+.t-ambigu { color: #b42318; font-weight: 600; }
+:root[data-theme="sombre"] .t-ambigu { color: #ff8a80; }
+.legende-carte { position: absolute; right: 10px; bottom: 34px; z-index: 2; background: var(--fond); border: 1px solid var(--trait); padding: 6px 8px; font-size: 0.85em; max-width: 190px; }
+.comparateur { position: absolute; inset: 0; z-index: 4; background: var(--fond); }
+.comparateur-carte { position: absolute; inset: 0; }
+.comparateur-trait { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--ocre); z-index: 2; pointer-events: none; }
+.comparateur-titre { position: absolute; top: 10px; z-index: 2; background: var(--fond); padding: 3px 8px; border: 1px solid var(--trait); font-weight: 600; }
+.comparateur-titre.gauche { left: 10px; }
+.comparateur-titre.droite { right: 10px; }
+.comparateur-commandes { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3; background: var(--fond); border: 1px solid var(--trait); padding: 8px 12px; width: min(520px, 92%); display: flex; flex-direction: column; gap: 6px; }
+.comparateur-commandes label { display: flex; flex-direction: column; gap: 2px; }
+.legende-horizontale { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.9em; }
+.legende-horizontale > span { display: inline-flex; gap: 4px; align-items: center; }
+.methode p { margin: 6px 0; }

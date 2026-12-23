@@ -95,3 +95,52 @@ classDiagram
 ```
 
 Le schéma `diffusion` expose des vues en lecture seule. Les vues matérialisées en EPSG:3857 servent les tuiles. Les vues simples en Lambert 93 servent l'API.
+
+## Contrôle et migration (espace 2)
+
+```mermaid
+classDiagram
+    direction LR
+    class regle {
+        code PK
+        famille, objet
+        libelle
+        gravite
+        reference, page
+        origine
+    }
+    class anomalie {
+        id PK
+        jeu
+        regle FK
+        couche, gid
+        valeur, message
+        insee
+        geom
+    }
+    class controle_bilan {
+        jeu, regle, couche PK
+        nb, nb_objets
+        systematique
+    }
+    class migration_regle {
+        code PK
+        source, cible
+        traitement
+        page
+    }
+    class migration_journal {
+        id PK
+        cible
+        regle FK
+        couche, gid
+        avant, apres
+        proposition
+    }
+    regle "1" -- "*" anomalie
+    regle "1" -- "*" controle_bilan
+    migration_regle "1" -- "*" migration_journal
+    anomalie "*" ..> "0..1" zone_urba : couche, gid
+```
+
+`anomalie.gid` désigne l'objet de la couche nommée par `couche`, dans le schéma contrôlé. Ce n'est pas une clé étrangère : un même jeu de règles lit plusieurs schémas.

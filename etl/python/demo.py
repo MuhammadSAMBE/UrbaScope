@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import zipfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -109,15 +110,56 @@ def _json(cnx) -> None:
     log.info("fiches : %d communes, %d parcelles", len(fiches), sum(len(t) for t in fiches.values()))
 
 
-def main() -> None:
-    if SORTIE.exists():
-        shutil.rmtree(SORTIE)
-    SORTIE.mkdir(parents=True)
+COUCHES_CONTROLE = {
+    "anomalie": ("SELECT id, jeu, regle, gravite, couche, gid, insee, geom FROM diffusion.anomalie", 11),
+    "anomalie_repere": ("SELECT id, jeu, regle, gravite, couche, insee, geom FROM diffusion.anomalie_repere", 0),
+    "zone_controle": ("SELECT gid, libelle, typezone, insee, nb_plui, nb_migration, regles_plui, regles_migration, geom"
+                      " FROM diffusion.zone_controle", 9),
+}
+
+
+def controle() -> None:
+    """Espace 2 : tuiles, bilans, listes et exports précalculés.
+
+    Les fonctions de l'API sont appelées telles quelles : la démo reçoit les mêmes données.
+    """
+    from api.routes import controle as api
+    dossier = SORTIE / "controle"
+    if dossier.exists():
+        shutil.rmtree(dossier)
     TRAVAIL.mkdir(parents=True, exist_ok=True)
-    _pmtiles("plui", COUCHES, 15)
-    _pmtiles("parcelles", {"parcelle": ("SELECT idu, insee, section, numero, contenance, geom FROM diffusion.parcelle", 15)}, 16)
-    with connexion() as cnx:
-        _json(cnx)
+    _pmtiles("controle", COUCHES_CONTROLE, 15)
+    _ecrire(dossier / "jeux.json", api.jeux())
+    _ecrire(dossier / "regles.json", api.regles())
+    for jeu in api.JEUX:
+        _ecrire(dossier / f"bilan_{jeu}.json", api.bilan(jeu))
+        liste = api.anomalies(jeu, None, None, None, None, limite=10**7, decalage=0)["anomalies"]
+        for a in liste:
+            a["bbox"] = [round(v, 6) for v in a["bbox"]] if a["bbox"] else None
+        _ecrire(dossier / f"anomalies_{jeu}.json", liste)
+        # Zip : le GeoPackage du PLUi pèse 38 Mo, 20 Mo compressé.
+        with zipfile.ZipFile(dossier / f"anomalies_{jeu}.gpkg.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            z.writestr(f"anomalies_{jeu}.gpkg", api.export_gpkg(jeu, None, None, None, None).body)
+    _ecrire(dossier / "migration.json", api.migration())
+    for r in api.migration()["regles"]:
+        _ecrire(dossier / f"journal_{r['code']}.json", api.journal(r["code"], limite=50, decalage=0))
+    log.info("contrôle : %.1f Mo", sum(f.stat().st_size for f in dossier.rglob("*")) / 1e6)
+    from api.db import fermer
+    fermer()
+
+
+def main(etapes: list[str]) -> None:
+    if not etapes:
+        if SORTIE.exists():
+            shutil.rmtree(SORTIE)
+        SORTIE.mkdir(parents=True)
+        TRAVAIL.mkdir(parents=True, exist_ok=True)
+        _pmtiles("plui", COUCHES, 15)
+        _pmtiles("parcelles", {"parcelle": ("SELECT idu, insee, section, numero, contenance, geom FROM diffusion.parcelle", 15)}, 16)
+        with connexion() as cnx:
+            _json(cnx)
+    if not etapes or "controle" in etapes:
+        controle()
     trop_gros = [f for f in SORTIE.rglob("*") if f.is_file() and f.stat().st_size > MAX_OCTETS]
     total = sum(f.stat().st_size for f in SORTIE.rglob("*") if f.is_file())
     log.info("démo : %.1f Mo au total", total / 1e6)
@@ -126,4 +168,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1:])

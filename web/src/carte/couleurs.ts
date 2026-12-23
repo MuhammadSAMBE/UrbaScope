@@ -47,3 +47,28 @@ export function expressionCouleurPsc(): unknown[] {
   for (const f of FAMILLES_PSC) branches.push(["in", ["get", "typepsc"], ["literal", f.codes]], f.couleur);
   return ["case", ...branches, COULEUR_PSC_AUTRE];
 }
+
+// Gravité des anomalies : palette « vibrant » de Paul Tol, lisible par les daltoniens.
+export const COULEURS_GRAVITE: Record<string, string> = {
+  bloquant: "#CC3311",
+  majeur: "#EE7733",
+  mineur: "#0077BB",
+  information: "#009988",
+};
+export const expressionCouleurGravite = () => [
+  "match", ["get", "gravite"],
+  ...Object.entries(COULEURS_GRAVITE).flat(),
+  "#777777",
+];
+
+// Nombre d'anomalies par zone : classes 0, 1, 2, 3 et plus (palette séquentielle YlOrBr).
+export const CLASSES_ANOMALIES: [number, string, string][] = [
+  [0, "#FFFBD5", "aucune"],
+  [1, "#FED98E", "1"],
+  [2, "#FE9929", "2"],
+  [3, "#CC4C02", "3 ou plus"],
+];
+export const expressionCouleurNombre = (champ: string) => [
+  "step", ["get", champ],
+  CLASSES_ANOMALIES[0][1], 1, CLASSES_ANOMALIES[1][1], 2, CLASSES_ANOMALIES[2][1], 3, CLASSES_ANOMALIES[3][1],
+];

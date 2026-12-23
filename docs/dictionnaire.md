@@ -10,7 +10,8 @@ Unités : mètres et mètres carrés, en Lambert 93. Les dates CNIG gardent le f
 | journal | source_id, debut, fin, statut, lignes, message | | | écrit par le chargement |
 | commune | insee | char(5) | code INSEE | ADMIN EXPRESS COG |
 | commune | nom, pilote, geom | texte, booléen, multipolygone | EPSG:2154 | ADMIN EXPRESS COG |
-| cnig_code | standard, liste, code, sous_code, libelle, geometries, page | texte, entier | page du PDF | PDF CNIG, registres CNIG |
+| cnig_code | standard, liste, code, sous_code, libelle, geometries, page, numero | texte, entier, booléen | page du PDF ; numero : le code NOMPROC prend un numéro | PDF CNIG, registres CNIG |
+| commune_cadastre | insee, geom | char(5), multipolygone | EPSG:2154 | cadastre Etalab, couche communes |
 
 ## planif
 
@@ -24,6 +25,15 @@ Unités : mètres et mètres carrés, en Lambert 93. Les dates CNIG gardent le f
 | servitude | gid, geom_type (s, l, p), suptype, partition, idass, nomass, typeass, idgen, nomsuplitt, fichier, geom | WFS `wfs_sup:assiette_sup_*` |
 | zone_commune | gid, insee | calcul : commune qui porte la plus grande part de la zone |
 | servitude_decoupe | gid, geom_type, geom | calcul : `ST_Subdivide` à 256 sommets |
+
+| regle | code, famille, objet, libelle, gravite, reference, page, origine, explication | catalogue du contrôle (sql/10_controle_regles.sql) |
+| anomalie | id, jeu, idurba, regle, couche, gid, valeur, message, insee, geom, controle | calcul : `planif.controler(jeu, schema)` |
+| controle_bilan | jeu, schema_source, regle, couche, nb, nb_objets, systematique | calcul : nombre d'anomalies par règle et couche |
+| lien_verifie | url, statut, verifie | requête HTTP, gardée 7 jours |
+| migration_regle | code, objet, source, cible, traitement, page, explication | table de correspondance (sql/13_migration.sql) |
+| migration_journal | cible, regle, couche, gid, avant, apres, proposition | calcul : `planif.migrer(source, cible)` |
+
+Schémas de travail : `migration_v2024` (PLUi migré), `jeu_propre` et `jeu_erreurs` (jeux de test fictifs).
 
 Les chaînes vides du flux restent des chaînes vides. Le contrôle CNIG doit distinguer un champ vide d'un champ absent.
 
@@ -42,3 +52,4 @@ Les chaînes vides du flux restent des chaînes vides. Le contrôle CNIG doit di
 Vues lues par l'API et Martin avec le rôle `urba_lecteur`. Elles ne contiennent aucune donnée personnelle.
 `zone_urba`, `prescription_surf`, `prescription_lin`, `prescription_pct`, `parcelle`, `servitude`, `commune` : vues matérialisées en EPSG:3857.
 `prescription_l93`, `servitude_l93`, `parcelle_l93`, `parcelle_zone`, `parcelle_servitude`, `doc_urba` : vues en EPSG:2154.
+Espace 2 : `regle`, `controle_bilan`, `anomalie_l93`, `migration_regle`, `migration_bilan`, `migration_journal`, `migration_comparaison` (vues) ; `anomalie`, `anomalie_repere`, `zone_controle` (vues matérialisées en EPSG:3857). `anomalie` exclut les règles systématiques.

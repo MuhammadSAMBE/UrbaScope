@@ -22,6 +22,13 @@ CREATE UNIQUE INDEX ON diffusion.anomalie (id);
 CREATE INDEX ON diffusion.anomalie (jeu, regle);
 CREATE INDEX ON diffusion.anomalie USING gist (geom);
 
+-- Repère ponctuel de chaque anomalie localisée : un trou de 1 m² reste visible à petite échelle.
+CREATE MATERIALIZED VIEW diffusion.anomalie_repere AS
+SELECT id, jeu, regle, gravite, couche, insee, ST_PointOnSurface(ST_MakeValid(geom)) AS geom
+FROM diffusion.anomalie;
+CREATE UNIQUE INDEX ON diffusion.anomalie_repere (id);
+CREATE INDEX ON diffusion.anomalie_repere USING gist (geom);
+
 -- Bilan par règle, pour le tableau de synthèse.
 CREATE VIEW diffusion.controle_bilan AS
 SELECT b.jeu, b.regle, r.gravite, r.famille, r.objet, r.libelle, r.page, r.origine, b.couche, b.nb, b.nb_objets,
@@ -36,4 +43,4 @@ FROM planif.anomalie a
 JOIN planif.regle r ON r.code = a.regle
 LEFT JOIN ref.commune c ON c.insee = a.insee;
 
-GRANT SELECT ON diffusion.regle, diffusion.anomalie, diffusion.anomalie_l93, diffusion.controle_bilan TO urba_lecteur;
+GRANT SELECT ON diffusion.regle, diffusion.anomalie, diffusion.anomalie_repere, diffusion.anomalie_l93, diffusion.controle_bilan TO urba_lecteur;
