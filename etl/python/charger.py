@@ -1,0 +1,31 @@
+"""Enchaîne les étapes de chargement. Chaque étape est relançable sans doublon.
+
+Usage : python3 -m etl.python.charger [étape ...]
+Sans argument, toutes les étapes sont lancées dans l'ordre.
+"""
+from __future__ import annotations
+
+import sys
+
+from . import plui, referentiels, schema
+
+ETAPES = {
+    "schema": schema.appliquer,
+    "codes": referentiels.codes_cnig,
+    "plui": plui.charger,
+    "communes": referentiels.communes,
+    "parcelles": referentiels.parcelles,
+    "servitudes": referentiels.servitudes,
+    "derives": lambda: schema.appliquer("5[0-9]_*.sql"),
+}
+
+
+def main(noms: list[str]) -> None:
+    for nom in noms or list(ETAPES):
+        if nom not in ETAPES:
+            raise SystemExit(f"Étape inconnue : {nom}. Étapes : {', '.join(ETAPES)}")
+        ETAPES[nom]()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

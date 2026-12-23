@@ -1,0 +1,170 @@
+code,sous_code,libelle,geometries,page,dans_registre_2026_08,libelle_pdf
+01,00,Espace boisé classé,SLP,30,oui,Espace boisé classé
+01,01,Espace boisé classé à protéger ou conserver,SLP,30,oui,Espace boisé classé à protéger ou conserver
+01,02,Espace boisé classé à créer,SLP,30,oui,Espace boisé classé à créer
+01,03,Espace boisé classé significatif au titre de la loi littoral,SLP,30,oui,Espace boisé classé significatif au titre de la loi littoral
+02,00,"Limitations de la constructibilité pour des raisons environnementales, de risques, d’intérêt général",SLP,30,oui,"Limitations de la constructibilité pour des raisons environnementales, de"
+02,01,"Secteur avec interdiction de constructibilité pour des raisons environnementales, de risques, d’intérêt général",SLP,30,oui,Secteur avec interdiction de constructibilité pour des raisons
+02,02,"Secteur avec conditions spéciales de constructibilité pour des raisons environnementales, de risques, d’intérêt général",SLP,30,oui,Secteur avec conditions spéciales de constructibilité pour des raisons
+03,00,Secteur avec disposition de reconstruction / démolition,SP,30,oui,Secteur avec disposition de reconstruction / démolition1
+03,01,[réservé aux cartes communales] Secteur dans lequel la reconstruction à l'identique d'un bâtiment détruit par un sinistre n'est pas autorisée,SP,30,oui,[réservé aux cartes communales] Secteur dans lequel la reconstruction à
+03,02,Interdiction de restauration de bâtiment dont il reste l’essentiel des murs porteurs,SP,30,oui,Interdiction de restauration de bâtiment dont il reste l’essentiel des murs
+03,03,Interdiction de reconstruction à l'identique,SP,30,oui,Interdiction de reconstruction à l'identique
+04,00,Périmètre issu des PDU sur obligation de stationnement,S,30,oui,Périmètre issu des PDU sur obligation de stationnement
+05,00,Emplacement réservé,SLP,30,oui,Emplacement réservé
+05,01,Emplacement réservé aux voies publiques,SLP,30,oui,Emplacement réservé aux voies publiques
+05,02,Emplacement réservé aux ouvrages publics,SLP,30,oui,Emplacement réservé aux ouvrages publics
+05,03,Emplacement réservé aux installations d’intérêt général,SLP,30,oui,Emplacement réservé aux installations d’intérêt général
+05,04,Emplacement réservé aux espaces verts/continuités écologiques,SLP,30,oui,Emplacement réservé aux espaces verts/continuités écologiques
+05,05,Emplacement réservé logement social/mixité sociale,SLP,30,oui,Emplacement réservé logement social/mixité sociale
+05,06,"Servitude de localisation des voies, ouvrages publics, installations d’intérêt général et espaces verts en zone U ou AU",SLP,30,oui,"Servitude de localisation des voies, ouvrages publics, installations"
+05,07,Secteur de projet en attente d’un projet d’aménagement global,S,30,oui,Secteur de projet en attente d’un projet d’aménagement global
+05,08,"Emplacements réservés à la relocalisation d’équipements, de constructions et d’installations exposés au recul du trait de côte",SLP,30,oui,"Emplacements réservés à la relocalisation d’équipements, de constructions L151-41 6°"
+07,00,"Patrimoine bâti, paysager ou éléments de paysages à protéger pour des motifs d'ordre culturel, historique, architectural ou écologique",SLP,31,oui,"Patrimoine bâti, paysager ou éléments de paysages à protéger pour des"
+07,01,"Patrimoine bâti à protéger pour des motifs d'ordre culturel, historique, architectural",SLP,31,oui,"Patrimoine bâti à protéger pour des motifs d'ordre culturel, historique,"
+07,02,"Patrimoine paysager à protéger pour des motifs d'ordre culturel, historique, architectural",SLP,31,oui,"Patrimoine paysager à protéger pour des motifs d'ordre culturel,"
+07,03,"Patrimoine paysager correspondant à un espace boisé à protéger pour des motifs d'ordre culturel, historique, architectural",SLP,31,oui,Patrimoine paysager correspondant à un espace boisé à protéger pour des
+07,04,"Éléments de paysage, sites et secteurs à préserver pour des motifs d'ordre écologique",SLP,31,oui,"Éléments de paysage, (sites et secteurs) à préserver pour des motifs"
+07,05,"Éléments de paysage correspondant à un espace boisé, sites et secteurs à préserver pour des motifs d'ordre écologique correspondant à un espace boisé",SLP,31,oui,"Éléments de paysage correspondant à un espace boisé, (sites et secteurs) à L151-23 al.1"
+08,00,Terrain cultivé ou espace non bâti à protéger en zone urbaine,S,31,oui,Terrain cultivé ou espace non bâti à protéger en zone urbaine
+13,00,Zone à aménager en vue de la pratique du ski,S,31,oui,Zone à aménager en vue de la pratique du ski
+14,00,Secteur de plan de masse,S,31,oui,Secteur de plan de masse
+15,00,Règles d’implantation des constructions,SLP,31,oui,Règles d’implantation des constructions
+15,01,Implantation des constructions par rapport aux voies et aux emprises publiques,SLP,31,oui,Implantation des constructions par rapport aux voies et aux emprises
+15,02,Implantation des constructions par rapport aux limites séparatives latérales,SLP,31,oui,Implantation des constructions par rapport aux limites séparatives latérales L151-17 et L151-
+15,03,Implantation des constructions par rapport aux limites des fonds de parcelles,SLP,31,oui,Implantation des constructions par rapport aux limites des fonds de
+15,98,Implantation alternative des constructions,SLP,31,oui,Implantation alternative des constructions
+16,00,Constructions et installations nécessaires à des équipements collectifs en zone A ou N,SP,31,oui,Constructions et installations nécessaires à des équipements collectifs en
+16,01,Bâtiment susceptible de changer de destination en zone A ou N,SP,31,oui,Bâtiment susceptible de changer de destination en zone A ou N
+16,02,Bâtiments d’habitation existants pouvant faire l’objet d’extensions ou d’annexes en zone A ou N,SP,31,oui,Bâtiments d’habitation existants pouvant faire l’objet d’extensions ou
+16,03,Secteur de taille et de capacité d’accueil limitées (STECAL) en zone A ou N,SP,31,oui,Secteur de taille et de capacité d’accueil limitées (STECAL) en zone A ou
+16,04,Constructions et installations nécessaires à l’activité agricole en zone A ou N,SP,31,oui,Constructions et installations nécessaires à l’activité agricole en zone A ou
+16,05,"Diversification de l'activité agricole : transformation, conditionnement et ventes de produits agricoles (activités liées au tourisme exclues)",SP,31,oui,"Diversification de l'activité agricole : transformation, conditionnement et"
+17,00,Secteur à programme de logements mixité sociale en zone U et AU,S,31,oui,Secteur à programme de logements mixité sociale en zone U et AU
+18,00,Périmètre comportant des orientations d’aménagement et de programmation (OAP),S,32,oui,Périmètre comportant des orientations d’aménagement et de
+18,01,OAP de projet (sans règlement),S,32,oui,OAP de projet (sans règlement)
+18,02,OAP entrées de ville,S,32,oui,OAP entrées de ville
+18,03,"OAP relatives à la réhabilitation, la restructuration, la mise en valeur ou l’aménagement",S,32,oui,"OAP relatives à la réhabilitation, la restructuration, la mise en valeur ou"
+18,04,OAP d’adaptation des périmètres de transports collectifs,S,32,oui,OAP d’adaptation des périmètres de transports collectifs
+18,05,"OAP patrimoniales, architecturales et écologiques (hors TVB 18-15)",S,32,oui,"OAP patrimoniales, architecturales et écologiques (hors TVB 18-15)"
+18,06,OAP relatives à l’habitat,S,32,oui,OAP relatives à l’habitat
+18,07,"OAP comprenant des dispositions relatives à l'équipement commercial, artisanal et logistique",S,32,oui,"OAP comprenant des dispositions relatives à l'équipement commercial,"
+18,08,OAP relatives aux transports et aux déplacements,S,32,oui,OAP relatives aux transports et aux déplacements
+18,09,OAP relatives aux espaces publics en zone d’aménagement concerté,S,32,oui,OAP relatives aux espaces publics en zone d’aménagement concerté
+18,10,"OAP relatives aux ouvrages publics, installations d’intérêt général et espaces verts en zone d’aménagement concerté",S,32,oui,"OAP relatives aux ouvrages publics, installations d’intérêt général et"
+18,11,OAP valant création de zone d’aménagement concerté,S,32,oui,OAP valant création de zone d’aménagement concerté
+18,12,OAP secteurs de renaturation,S,32,oui,OAP secteurs de renaturation
+18,13,OAP relatives à la protection des franges urbaines et rurales,S,32,oui,OAP relatives à la protection des franges urbaines et rurales
+18,14,OAP recul du trait de côte,S,32,oui,OAP recul du trait de côte
+18,15,OAP trames vertes et bleues,S,32,oui,OAP trames vertes et bleues
+18,16,OAP zone d’accélération de la production d’énergies renouvelables,S,32,oui,OAP zone d’accélération de la production d’énergies renouvelables
+19,00,Secteur protégé en raison de la richesse du sol et du sous-sol,S,32,oui,Secteur protégé en raison de la richesse du sol et du sous-sol
+20,00,Secteur à transfert de constructibilité en zone N,S,32,oui,Secteur à transfert de constructibilité en zone N
+22,00,Diversité commerciale à protéger ou à développer,SLP,32,oui,Diversité commerciale à protéger ou à développer
+22,01,Diversité commerciale à protéger,SLP,32,oui,Diversité commerciale à protéger
+22,02,Diversité commerciale à développer,SLP,32,oui,Diversité commerciale à développer
+22,03,Linéaire commercial protégé,SLP,32,oui,Linéaire commercial protégé
+22,04,Linéaire commercial protégé renforcé,SLP,32,oui,Linéaire commercial protégé renforcé
+23,00,Secteur avec taille minimale des logements en zone U et AU,S,32,oui,Secteur avec taille minimale des logements en zone U et AU
+24,00,"Voies, chemins, transport public à conserver et à créer",SL,32,oui,"Voies, chemins, transport public à conserver et à créer"
+24,01,"Voies de circulation à créer, modifier ou conserver",SL,32,oui,"Voies de circulation à créer, modifier ou conserver"
+24,02,Voies de circulation à modifier,SL,32,oui,Voies de circulation à modifier
+24,03,Voies de circulation à créer,SL,33,oui,Voies de circulation à créer
+24,04,Voies de circulation à conserver,SL,33,oui,Voies de circulation à conserver
+25,00,Eléments de continuité écologique et trame verte et bleue,SLP,33,oui,Eléments de continuité écologique et trame verte et bleue
+26,00,Secteur de performance énergétique,S,33,oui,Secteur de performance énergétique
+26,01,Secteur de performance énergétique renforcé,S,33,oui,Secteur de performance énergétique renforcé
+27,00,Secteur d’aménagement numérique,S,33,oui,Secteur d’aménagement numérique
+28,00,Conditions de desserte,SLP,33,oui,Conditions de desserte
+28,01,Conditions permettant une bonne desserte des terrains par les services publics de collecte des déchets,SLP,33,oui,Conditions permettant une bonne desserte des terrains par les services
+29,00,Secteur avec densité minimale de construction,S,33,oui,Secteur avec densité minimale de construction
+29,01,Secteur avec densité minimale de construction à proximité des transports collectifs,S,33,oui,Secteur avec densité minimale de construction à proximité des transports
+29,02,Secteur de ZAC avec densité minimale de construction,S,33,oui,Secteur de ZAC avec densité minimale de construction
+30,00,Majoration des volumes constructibles,S,33,oui,Majoration des volumes constructibles
+30,01,Majoration des volumes constructibles pour l’habitation,S,33,oui,Majoration des volumes constructibles pour l’habitation
+30,02,Majoration des volumes constructibles pour les programmes comportant des logements locatifs sociaux,S,33,oui,Majoration des volumes constructibles pour les programmes comportant
+30,03,Majoration des volumes constructibles pour exemplarité énergétique ou environnementale,S,33,oui,Majoration des volumes constructibles pour exemplarité énergétique ou
+30,04,Majoration des volumes constructibles pour les programmes comportant des logements intermédiaires,S,33,oui,Majoration des volumes constructibles pour les programmes comportant
+31,00,Espaces remarquables du littoral,SLP,33,oui,Espaces remarquables du littoral4
+31,01,"Dunes, landes côtières, plages et lidos, estrans, falaises et abords",SLP,33,oui,"Dunes, landes côtières, plages et lidos, estrans, falaises et abords"
+31,02,Forêts et zones boisées proches du rivage de la mer et des plans d’eau intérieurs d’une superficie supérieure à 1 000 hectares,SLP,33,oui,Forêts et zones boisées proches du rivage de la mer et des plans d’eau
+31,03,Ilots inhabités,SLP,33,oui,Ilots inhabités
+31,04,"Parties naturelles des estuaires, des rias ou abers et des caps",SLP,33,oui,"Parties naturelles des estuaires, des rias ou abers et des caps"
+31,05,"Marais, vasières, tourbières, plans d'eau, les zones humides et milieux temporairement immergés",SLP,33,oui,"Marais, vasières, tourbières, plans d'eau, les zones humides et milieux"
+31,06,Milieux abritant des concentrations naturelles d'espèces animales ou végétales,SLP,33,oui,Milieux abritant des concentrations naturelles d'espèces animales ou
+31,07,Parties naturelles des sites inscrits ou classés,SLP,33,oui,Parties naturelles des sites inscrits ou classés
+31,08,Formations géologiques,SLP,33,oui,Formations géologiques
+32,00,Exclusion protection de plans d’eau de faible importance,S,33,oui,Exclusion protection de plans d’eau de faible importance
+33,00,Secteur de dérogation aux protections des rives des plans d'eau en zone de montagne,SL,33,oui,Secteur de dérogation aux protections des rives des plans d'eau en zone de L122-14 1°
+34,00,"Espaces, paysage et milieux caractéristiques du patrimoine naturel et culturel montagnard à préserver",SLP,34,oui,"Espaces, paysage et milieux caractéristiques du patrimoine naturel et"
+35,00,"Terres nécessaires au maintien et au développement des activités agricoles, pastorales et forestières à préserver",SL,34,oui,Terres nécessaires au maintien et au développement des activités
+36,00,Mixité des destinations ou sous-destinations,S,34,oui,Mixité des destinations ou sous-destinations
+37,00,Règles différenciées entre le rez-de-chaussée et les étages supérieurs des constructions,S,34,oui,Règles différenciées entre le rez-de-chaussée et les étages supérieurs des
+37,01,Règles différenciées pour le rez-de-chaussée en raison des risques inondations,S,34,oui,Règles différenciées pour le rez-de-chaussée en raison des risques
+37,02,Règles différenciées pour mixité sociale et fonctionnelle,S,34,oui,Règles différenciées pour mixité sociale et fonctionnelle
+38,00,Emprise au sol,S,34,oui,Emprise au sol
+38,01,Emprise au sol minimale,S,34,oui,Emprise au sol minimale
+38,02,Emprise au sol maximale,S,34,oui,Emprise au sol maximale
+38,97,Emprise au sol règles qualitatives,S,34,oui,Emprise au sol règles qualitatives
+38,98,Emprise au sol règles alternatives,S,34,oui,Emprise au sol règles alternatives
+39,00,Hauteur,SLP,34,oui,Hauteur
+39,01,Hauteur minimale,SLP,34,oui,Hauteur minimale
+39,02,Hauteur maximale,SLP,34,oui,Hauteur maximale
+39,97,Hauteur règles qualitatives,SLP,34,oui,Hauteur règles qualitatives
+39,98,Hauteur règles alternatives,SLP,34,oui,Hauteur règles alternatives
+40,00,Volumétrie,SLP,34,oui,Volumétrie
+40,01,Volumétrie minimale,SLP,34,oui,Volumétrie minimale
+40,02,Volumétrie maximale,SLP,34,oui,Volumétrie maximale
+40,97,Règles volumétriques qualitatives,SLP,34,oui,Règles volumétriques qualitatives
+40,98,Règles volumétriques alternatives,SLP,34,oui,Règles volumétriques alternatives
+41,00,Aspect extérieur,SLP,34,oui,Aspect extérieur
+41,01,Aspect extérieur façades,SLP,34,oui,Aspect extérieur façades
+41,02,Aspect extérieur toitures,SLP,34,oui,Aspect extérieur toitures
+41,03,Aspect extérieur clôtures,SLP,34,oui,Aspect extérieur clôtures
+41,98,Aspect extérieur règles alternatives,SLP,34,oui,Aspect extérieur règles alternatives
+42,00,Coefficient de biotope par surface,S,34,oui,Coefficient de biotope par surface
+43,00,"Réalisation d’espaces libres, plantations, aires de jeux et de loisir",SLP,34,oui,"Réalisation d’espaces libres, plantations, aires de jeux et de loisir"
+43,01,Réalisation d’espaces libres,SLP,34,oui,Réalisation d’espaces libres
+43,02,Réalisation d’aires de jeux et de loisirs,SLP,34,oui,Réalisation d’aires de jeux et de loisirs
+43,03,Réalisation de plantations,SLP,34,oui,Réalisation de plantations
+44,00,Stationnement,SL,34,oui,Stationnement
+44,01,Stationnement minimal,SL,34,oui,Stationnement minimal
+44,02,Stationnement maximal,SL,34,oui,Stationnement maximal
+44,03,Caractéristiques et type de stationnement,SL,35,oui,Caractéristiques et type de stationnement
+44,04,Minoration des règles de stationnement,SL,35,oui,Minoration des règles de stationnement
+44,05,Réalisation d’aires de livraisons imposée,SL,35,oui,Réalisation d’aires de livraisons imposée
+44,98,Stationnement règles alternatives,SL,35,oui,Stationnement règles alternatives
+45,00,Secteur de ZAC avec surfaces de plancher déterminées,S,35,oui,Secteur de ZAC avec surfaces de plancher déterminées
+46,00,Constructibilité espace boisé antérieur au 20ème siècle,S,35,oui,Constructibilité espace boisé antérieur au 20
+47,00,Desserte par les réseaux,SLP,35,oui,Desserte par les réseaux
+47,01,Réseaux publics d'eau,SLP,35,oui,Réseaux publics d'eau
+47,02,Réseaux publics d'électricité,SLP,35,oui,Réseaux publics d'électricité
+47,03,Réseaux publics d'assainissement,SLP,35,oui,Réseaux publics d'assainissement
+47,04,Conditions de réalisation d'un assainissement non collectif,SLP,35,oui,Conditions de réalisation d'un assainissement non collectif
+47,05,Infrastructures et réseaux de communications électroniques,SLP,35,oui,Infrastructures et réseaux de communications électroniques
+48,00,Mesures pour limiter l'imperméabilisation des sols,SLP,35,oui,Mesures pour limiter l'imperméabilisation des sols
+48,01,Installations nécessaires à la gestion des eaux pluviales et du ruissellement,SLP,35,oui,Installations nécessaires à la gestion des eaux pluviales et du ruissellement
+49,00,Opération d'ensemble imposée en zone AU,S,35,oui,Opération d'ensemble imposée en zone AU
+49,01,Urbanisation par opération d'ensemble,S,35,oui,Urbanisation par opération d'ensemble
+49,02,Urbanisation conditionnée à la réalisation des équipements internes à la zone,S,35,oui,Urbanisation conditionnée à la réalisation des équipements internes à la
+50,00,"Interdiction types d’activités, destinations, sous-destinations",SLP,35,oui,"Interdiction types d’activités, destinations, sous-destinations"
+51,00,"Autorisation sous conditions types d’activités, destinations, sous-destinations",SLP,35,oui,"Autorisation sous conditions types d’activités, destinations, sous-"
+52,00,Infrastructures et équipements logistiques à préserver ou à développer en zones U et AU,SLP,35,oui,Infrastructures et équipements logistiques à préserver ou à développer en
+53,00,dérogation à l’article L.111-6 pour l’implantation des constructions le long des grands axes routiers,SL,35,oui,dérogation à l’article L.111-6 pour l’implantation des constructions le long L.111-8
+54,01,Zone exposée au recul du trait de côte à l'horizon de trente ans,S,35,oui,Zone exposée au recul du trait de côte à l'horizon de trente ans
+54,02,Zone exposée au recul du trait de côte à un horizon compris entre trente et cent ans,S,35,oui,Zone exposée au recul du trait de côte à un horizon compris entre trente et L121-22-2
+55,01,"Secteur d’implantation d’installations de production d'énergies renouvelables, et leurs ouvrages de raccordement, soumises à conditions",S,35,oui,Secteur d’implantation d’installations de production d'énergies
+55,02,Secteur d'exclusion d'installations de prod. d'énergies renouvelables,S,35,oui,Secteur d'exclusion d'installations de prod. d'énergies renouvelables
+97,00,"Périmètre d’application d’une pièce écrite territorialisée (rapport de présentation, PADD, règlement, règlement graphique, POA)",S,35,oui,Périmètre d’application d’une pièce écrite territorialisée (rapport de
+97,01,Périmètre couvert par un Plan de secteurs,S,35,oui,Périmètre couvert par un Plan de secteurs
+99,00,Autre,SLP,35,oui,Autre
+99,01,Autre : affectation des sols et destination des constructions,SLP,35,oui,Autre : affectation des sols et destination des constructions
+99,02,"Autre : zones naturelles, agricoles ou forestières",SLP,36,oui,"Autre : zones naturelles, agricoles ou forestières"
+99,03,Autre : mixité sociale et fonctionnelle en zones urbaines ou à urbaniser,SLP,36,oui,Autre : mixité sociale et fonctionnelle en zones urbaines ou à urbaniser
+99,04,Autre : qualité du cadre de vie,SLP,36,oui,Autre : qualité du cadre de vie
+99,05,"Autre : Qualité urbaine, architecturale, environnementale et paysagère",SLP,36,oui,"Autre : Qualité urbaine, architecturale, environnementale et paysagère"
+99,06,Autre : Traitement environnemental et paysager des espaces non bâtis et abords des constructions,SLP,36,oui,Autre : Traitement environnemental et paysager des espaces non bâtis et
+99,07,Autre : densité,SLP,36,oui,Autre : densité
+99,08,"Autre : équipements, réseaux et emplacements réservés",SLP,36,oui,"Autre : équipements, réseaux et emplacements réservés"
+99,09,Autre : plan local d’urbanisme tenant lieu de programme local de l’habitat et de plan de déplacements urbains,SLP,36,oui,Autre : plan local d’urbanisme tenant lieu de programme local de l’habitat L151-44 à L151-48 R151-54 à 55
+99,10,Autre : plan local d’urbanisme tenant lieu de plan de déplacements urbains,SLP,36,oui,Autre : plan local d’urbanisme tenant lieu de plan de déplacements urbains L151-44 à L151-48 R151-55

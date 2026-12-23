@@ -1,3 +1,76 @@
+# Martin ne publie que le schéma diffusion, avec le rôle en lecture seule.
+# Les géométries sont déjà en EPSG:3857 : pas de reprojection à chaque tuile.
+listen_addresses: "0.0.0.0:3000"
+cors:
+  origin: ["http://localhost:5180", "http://127.0.0.1:5180", "http://localhost:4173"]
 postgres:
   connection_string: ${DATABASE_URL}
   auto_publish: false
+  tables:
+    commune:
+      schema: diffusion
+      table: commune
+      srid: 3857
+      geometry_column: geom
+      geometry_type: GEOMETRY
+      minzoom: 0
+      maxzoom: 16
+      properties: {insee: text, nom: text, pilote: bool}
+    zone_urba:
+      schema: diffusion
+      table: zone_urba
+      srid: 3857
+      geometry_column: geom
+      geometry_type: GEOMETRY
+      id_column: gid
+      minzoom: 9
+      maxzoom: 18
+      properties: {gid: int8, libelle: text, libelong: text, typezone: text, insee: text, surface_m2: int4}
+    prescription_surf:
+      schema: diffusion
+      table: prescription_surf
+      srid: 3857
+      geometry_column: geom
+      geometry_type: GEOMETRY
+      id_column: gid
+      minzoom: 12
+      maxzoom: 18
+      properties: {gid: int8, libelle: text, txt: text, typepsc: text, stypepsc: text, libelle_cnig: text}
+    prescription_lin:
+      schema: diffusion
+      table: prescription_lin
+      srid: 3857
+      geometry_column: geom
+      geometry_type: GEOMETRY
+      id_column: gid
+      minzoom: 13
+      maxzoom: 18
+      properties: {gid: int8, libelle: text, txt: text, typepsc: text, stypepsc: text, libelle_cnig: text}
+    prescription_pct:
+      schema: diffusion
+      table: prescription_pct
+      srid: 3857
+      geometry_column: geom
+      geometry_type: GEOMETRY
+      id_column: gid
+      minzoom: 14
+      maxzoom: 18
+      properties: {gid: int8, libelle: text, txt: text, typepsc: text, stypepsc: text, libelle_cnig: text}
+    servitude:
+      schema: diffusion
+      table: servitude
+      srid: 3857
+      geometry_column: geom
+      geometry_type: GEOMETRY
+      minzoom: 10
+      maxzoom: 18
+      properties: {gid: int8, categorie: text, nomsuplitt: text, typeass: text}
+    parcelle:
+      schema: diffusion
+      table: parcelle
+      srid: 3857
+      geometry_column: geom
+      geometry_type: GEOMETRY
+      minzoom: 15
+      maxzoom: 18
+      properties: {idu: text, insee: text, section: text, numero: text, contenance: int4}
