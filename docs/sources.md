@@ -24,7 +24,7 @@ Un projet de révision v2024 rev. 2026-12 existe (08/12/2026). Il n'est pas publ
 | Source | Producteur | Lien | Licence | Version | Format | Taille | Statut |
 |---|---|---|---|---|---|---|---|
 | Cadastre, parcelles | DGFiP, diffusé par Etalab | `https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes/38/<insee>/` | Licence Ouverte 2.0 | millésime 2026-09-01 | GeoJSON gz par commune | 1,6 Mo pour Grenoble | Utilisable |
-| DVF géolocalisées | DGFiP, retraité par Etalab | `https://files.data.gouv.fr/geo-dvf/latest/csv/<année>/departements/38.csv.gz` | Licence Ouverte 2.0, avec conditions DVF | années 2021 à 2025 (2025 partielle), mise à jour 16/12/2026 | CSV gz | 1,7 Mo pour 2025 | Utilisable, voir conditions |
+| DVF géolocalisées | DGFiP, retraité par Etalab | `https://files.data.gouv.fr/geo-dvf/latest/csv/<année>/departements/38.csv.gz` | Licence Ouverte 2.0, avec conditions DVF | mutations du 04/01/2021 au 31/12/2025, mise à jour 16/12/2026 | CSV gz | 1,7 à 2,4 Mo par année ; 108 176 lignes sur les 49 communes | Utilisable, voir conditions |
 | Sitadel, autorisations créant des logements | SDES | `https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/8b35affb-55fc-4c1f-915b-7750f974446a/csv` | Licence Ouverte | mise à jour 09/11/2026 | CSV (API DiDo) | non annoncée | Utilisable, filtrage à tester |
 | Sitadel, locaux non résidentiels, démolir, aménager | SDES | même API, fichiers `f8f0700f...`, `1a9a2f0c...`, `96883f50...` | Licence Ouverte | 04/12/2026 | CSV | non annoncée | Utilisable |
 | Consommation d'espaces NAF 2011 à 2025 | Cerema | `https://www.data.gouv.fr/datasets/consommation-despaces-naturels-agricoles-et-forestiers-du-1er-janvier-2011-au-1er-janvier-2025` | Licence Ouverte 2.0 | 24/07/2026 | CSV (`conso_com.csv`) | 32,6 Mo | Utilisable |
@@ -36,9 +36,10 @@ UrbaScope n'affiche que des médianes de groupes d'au moins 5 ventes. La démo p
 
 | Source | Producteur | Lien | Licence | Version | Format | Taille | Statut |
 |---|---|---|---|---|---|---|---|
-| BD TOPO, bâtiments et routes | IGN | `https://data.geopf.fr/wfs/ows`, couches `BDTOPO_V3:*` | Licence Ouverte 2.0 | flux du jour | WFS | 18 417 bâtiments sur 4 km × 5 km au centre de Grenoble | Utilisable |
+| BD TOPO, bâtiments | IGN | `https://data.geopf.fr/wfs/ows`, couche `BDTOPO_V3:batiment` | Licence Ouverte 2.0 | flux du 23/12/2026 | WFS | 132 903 bâtiments dans les 49 communes, 58 Mo en base | Chargé (`ign_bdtopo_batiment`) |
+| BD TOPO, emprises à exclure du potentiel | IGN | même flux, couches `zone_d_activite_ou_d_interet`, `equipement_de_transport` (parkings), `terrain_de_sport`, `cimetiere` | Licence Ouverte 2.0 | flux du 23/12/2026 | WFS | 4 373 emprises | Chargé (`ign_bdtopo_emprises`) |
 | ADMIN EXPRESS COG, communes | IGN | `https://data.geopf.fr/wfs/ows`, couche `ADMINEXPRESS-COG.LATEST:commune` | Licence Ouverte 2.0 | dernière édition | WFS | 49 objets | Utilisable |
-| RGE ALTI 1 m et 5 m | IGN | `https://data.geopf.fr/wms-r`, couche `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES`, format `image/x-bil;bits=32` | Licence Ouverte 2.0 | flux du jour | WMS raster 32 bits | à calculer selon l'emprise | Utilisable |
+| RGE ALTI | IGN | `https://data.geopf.fr/wms-r/wms`, couche `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES`, format `image/x-bil;bits=32` | Licence Ouverte 2.0 | flux du 23/12/2026 | WMS raster 32 bits, demandé à 5 m | 4 tuiles, 130 Mo bruts ; MNT final 88 Mo en GeoTIFF compressé, hors Git | Chargé (`ign_rgealti`) |
 | Base Adresse Nationale, géocodage | IGN et ANCT | `https://data.geopf.fr/geocodage/search` (index `address` et `parcel`) | Licence Ouverte 2.0 | service public | API JSON | sans objet | Utilisable, testé sur « 1 place de Verdun Grenoble » et une référence cadastrale |
 
 ## Observatoire
@@ -69,6 +70,16 @@ UrbaScope n'affiche que des médianes de groupes d'au moins 5 ventes. La démo p
 
 Légifrance bloque les requêtes automatiques. Les identifiants ci-dessus sont à confirmer à la main.
 
+## Références de méthode
+
+| Document | Producteur | Lien | Usage |
+|---|---|---|---|
+| Journées nationales des données foncières 2025, retour du parcours 1 | Cerema | `https://datafoncier.cerema.fr/sites/datafoncier/files/inline-files/JNDF%202025_Retour_parcours1.pdf` | Seuil de 400 m² : 65 % des logements des tissus denses analysés sont sur une parcelle de moins de 400 m² |
+| Fiche technique Gisements fonciers, UrbanSIMUL | Cerema | `https://urbansimul.cerema.fr/sites/urbansimul/files/fichiers/2024/07/Fiche%20technique%20-%20Gisements_Fonciers_US_web_v2024-1.pdf` | Étapes du repérage : zones ouvertes, retrait du bâti et des parties inconstructibles, des terrains non mobilisables, des portions trop pentues |
+| Registre national d'immatriculation des copropriétés (RNIC) | Anah | `https://www.data.gouv.fr/datasets/registre-national-dimmatriculation-des-coproprietes` | Non utilisé. CSV de 432 Mo ; d'après le Cerema, la référence cadastrale n'est renseignée que pour 65 % des copropriétés |
+
+Les seuils de 5 % de bâti, 20 % de pente et 10 m de largeur ne viennent d'aucune source : ce sont des hypothèses UrbaScope, réglables dans l'interface.
+
 ## Données absentes et adaptations
 
 | Besoin | Constat | Adaptation |
@@ -79,3 +90,5 @@ Légifrance bloque les requêtes automatiques. Les identifiants ci-dessus sont �
 | Zonage réglementaire PPR | Pas de flux national pour l'Isère | Servitude PM1 du GPU et enveloppes EAIP de Géorisques |
 | Dossiers d'instruction | Données personnelles, non ouvertes | Dossiers fictifs générés, marqués comme tels |
 | Localisation Sitadel | Les autorisations sont rattachées à la commune et parfois à la parcelle | Précision mesurée à l'espace 4 |
+| Unités foncières | Les fichiers fonciers du Cerema les donnent, mais ne sont ouverts qu'aux ayants droit | Potentiel calculé par parcelle cadastrale, limite affichée |
+| Espaces communs des copropriétés | RNIC incomplet sur la référence cadastrale | Exclusion des parcelles trouées ; les autres restent « à vérifier » |
