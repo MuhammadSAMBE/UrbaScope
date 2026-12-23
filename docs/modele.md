@@ -1,0 +1,97 @@
+# Modèle de données
+
+Le modèle suit le standard CNIG PLU pour le schéma `planif`. Les autres schémas portent les données de référence, le foncier et les données dérivées.
+
+```mermaid
+classDiagram
+    direction LR
+    class doc_urba {
+        idurba PK
+        typedoc
+        datappro
+        etat
+        nomproc
+        nomreg, urlreg
+        nomplan, urlplan
+    }
+    class doc_urba_com {
+        idurba FK
+        insee FK
+    }
+    class zone_urba {
+        gid PK
+        idurba FK
+        libelle
+        libelong
+        typezone
+        nomfic, urlfic
+        datvalid
+        lib_idzone
+        geom
+    }
+    class prescription_surf_lin_pct {
+        gid PK
+        idurba FK
+        libelle, txt
+        typepsc, stypepsc
+        nomfic, urlfic
+        geom
+    }
+    class servitude {
+        gid, geom_type PK
+        suptype
+        idass, idgen
+        nomsuplitt
+        geom
+    }
+    class commune {
+        insee PK
+        nom
+        pilote
+        geom
+    }
+    class parcelle {
+        idu PK
+        insee FK
+        section, numero
+        contenance
+        geom
+    }
+    class parcelle_zone {
+        idu FK
+        zone_gid FK
+        surface_m2
+        part
+    }
+    class parcelle_servitude {
+        idu FK
+        gid FK
+        surface_m2
+    }
+    class cnig_code {
+        standard, liste, code, sous_code PK
+        libelle
+        geometries
+        page
+    }
+    class source {
+        source_id PK
+        producteur
+        licence
+        version
+        date_telechargement
+    }
+    doc_urba "1" -- "1..*" doc_urba_com
+    doc_urba_com "*" -- "1" commune
+    doc_urba "1" -- "*" zone_urba
+    doc_urba "1" -- "*" prescription_surf_lin_pct
+    commune "1" -- "*" parcelle
+    parcelle "1" -- "*" parcelle_zone
+    zone_urba "1" -- "*" parcelle_zone
+    parcelle "1" -- "*" parcelle_servitude
+    servitude "1" -- "*" parcelle_servitude
+    prescription_surf_lin_pct "*" ..> "1" cnig_code : typepsc, stypepsc
+    zone_urba "*" ..> "1" cnig_code : typezone
+```
+
+Le schéma `diffusion` expose des vues en lecture seule. Les vues matérialisées en EPSG:3857 servent les tuiles. Les vues simples en Lambert 93 servent l'API.
