@@ -54,3 +54,13 @@ CREATE TABLE IF NOT EXISTS ref.cnig_code (
     page       integer,
     PRIMARY KEY (standard, liste, code, sous_code)
 );
+-- Limite communale du cadastre (Etalab). Sert de référence au contrôle Z08 quand le
+-- document est saisi sur le PCI : ADMIN EXPRESS s'en écarte de plusieurs mètres.
+CREATE TABLE IF NOT EXISTS ref.commune_cadastre (
+    insee char(5) PRIMARY KEY,
+    geom  geometry(MultiPolygon, 2154) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS commune_cadastre_geom_idx ON ref.commune_cadastre USING gist (geom);
+
+-- ProcedureUrbaType : vrai quand le code doit être suivi du numéro de procédure (MS2).
+ALTER TABLE ref.cnig_code ADD COLUMN IF NOT EXISTS numero boolean;
