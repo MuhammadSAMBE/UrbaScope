@@ -104,3 +104,12 @@ postgres:
       minzoom: 0
       maxzoom: 18
       properties: {id: int8, jeu: text, regle: text, gravite: text, couche: text, insee: text}
+    parcelle_candidate:
+      schema: diffusion
+      table: parcelle_candidate
+      srid: 3857
+      geometry_column: geom
+      geometry_type: GEOMETRY
+      minzoom: 13
+      maxzoom: 18
+      properties: {idu: text, insee: text, surface_m2: int4, bati_pct: int4, pente_pct: int4, pente_inconnue: bool, largeur_m: int4, entoure: bool, typezone: text, zone_libelle: text, emprise: text, inconstructible_pct: int4, emplacement_reserve: bool, oap: bool, paysage: bool, risque: bool, patrimoine: bool}
