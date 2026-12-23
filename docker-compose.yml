@@ -1,0 +1,82 @@
+name: urbascope
+
+services:
+  db:
+    build: ./db
+    image: urbascope-db:17-3.5
+    container_name: urbascope-db
+    env_file: .env
+    ports:
+      - "127.0.0.1:${DB_PORT:-55432}:5432"
+    volumes:
+      - urbascope_pgdata:/var/lib/postgresql/data
+    shm_size: 512m
+    command: >
+      postgres -c shared_buffers=512MB -c work_mem=64MB
+               -c maintenance_work_mem=512MB -c max_parallel_workers_per_gather=2
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 20
+
+  # Image de travail : téléchargement, chargement, tests Python.
+  etl:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    image: urbascope-python:3.14-gdal3.13
+    container_name: urbascope-etl
+    env_file: .env
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - .:/app
+      - urbascope_data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["outils"]
+
+  api:
+    image: urbascope-python:3.14-gdal3.13
+    container_name: urbascope-api
+    env_file: .env
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: urba_lecteur
+      PGPASSWORD: ${URBA_LECTEUR_PASSWORD}
+      PG_EDITEUR_USER: ${POSTGRES_USER}
+      PG_EDITEUR_PASSWORD: ${POSTGRES_PASSWORD}
+    working_dir: /app
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000
+    volumes:
+      - ./api:/app/api:ro
+    ports:
+      - "127.0.0.1:${API_PORT:-8710}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  martin:
+    image: ghcr.io/maplibre/martin:2.1.0
+    container_name: urbascope-martin
+    environment:
+      DATABASE_URL: postgresql://urba_lecteur:${URBA_LECTEUR_PASSWORD}@db:5432/${POSTGRES_DB}
+    command: ["--config", "/config/martin.yaml"]
+    volumes:
+      - ./tuiles/martin.yaml:/config/martin.yaml:ro
+    ports:
+      - "127.0.0.1:${MARTIN_PORT:-8711}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  urbascope_pgdata:
+  urbascope_data:

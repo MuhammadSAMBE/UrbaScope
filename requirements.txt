@@ -1,0 +1,17 @@
+# Versions vérifiées sur PyPI le 23/12/2026 (roues Python 3.14 arm64 disponibles).
+psycopg[binary,pool]==3.3.11
+requests==2.34.2
+pandas==3.1.2
+# numpy : version 2.3.5 fournie par l image GDAL, liée aux liaisons osgeo. Ne pas épingler.
+pyarrow==27.0.0
+openpyxl==3.1.5
+shapely==2.2.0
+pyyaml==6.0.5
+duckdb==2.0.1
+fastapi==0.168.4
+pydantic==2.14.4
+uvicorn==0.58.0
+argon2-cffi==25.1.0
+pyjwt==2.15.1
+pytest==9.2.0
+httpx==0.28.1

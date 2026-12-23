@@ -1,0 +1,81 @@
+# Sources de données
+
+Vérifications faites le 23/12/2026. Les tailles viennent des en-têtes HTTP ou des API de catalogue.
+Le statut indique si la source est utilisable dans le projet.
+La date de téléchargement réelle de chaque fichier est écrite dans la table `ref.source` au chargement.
+
+## Urbanisme
+
+| Source | Producteur | Lien | Licence | Version | Format | Taille | Statut |
+|---|---|---|---|---|---|---|---|
+| PLUi Grenoble-Alpes Métropole, version du 15/09/2026 | Grenoble-Alpes Métropole, diffusé par l'IGN (GPU) | `https://data.geopf.fr/wfs/ows`, couches `wfs_du:*`, filtre `partition='DU_200040715'` | Licence Ouverte 2.0 | `idurba` 200040715_PLUI_20260915, procédure MC2, publié le 12/10/2026 | WFS 2.0, GeoJSON | 2 808 zones, 10 777 prescriptions surfaciques, 6 370 linéaires, 4 229 ponctuelles, 0 information, 49 communes | Utilisable |
+| PLUi, archive ZIP CNIG (versions du 05/03/2026 et du 15/09/2026) | GPU | `https://www.geoportail-urbanisme.gouv.fr/api/document?partition=DU_200040715` | Licence Ouverte 2.0 | à lire | ZIP CNIG | inconnue | Bloqué : site GPU en maintenance le 23/12/2026 (réponse HTTP 503). À revérifier |
+| Servitudes d'utilité publique | Gestionnaires de SUP, diffusé par l'IGN (GPU) | `https://data.geopf.fr/wfs/ows`, couches `wfs_sup:assiette_sup_s`, `_l`, `_p`, `generateur_sup_*` | Licence Ouverte 2.0 | flux du jour | WFS | autour de Grenoble : AC1, AC2, AC4, A4, I4, PM1, PM2, T1 | Utilisable |
+| Standard CNIG PLU v2024 rev. 2025-06 | CNIG | `https://cnig.gouv.fr/IMG/pdf/252212_standard_cnig_plu_v2024_rev2025-06.pdf` | Licence Ouverte | 24/06/2025, version en vigueur | PDF, 71 pages | 3,1 Mo | Utilisable, cible du contrôle |
+| Registres de codes PLU-CC | CNIG | `https://github.com/cnigfr/schema-plan-local-urbanisme/tree/main/standard/registres` | Licence Ouverte | 27/08/2026 et 04/09/2026 (projet v2026-08) | CSV | 40 Ko | Utilisable, comparé au PDF 2025-06 |
+| Types énumérés CNIG PLU v2017d | CNIG | dépôt `cnigfr/schema-plan-local-urbanisme`, dossier `versions antérieures/v2017d` | Licence Ouverte | 17/02/2021 | PDF | 259 Ko | Utilisable pour la migration |
+| Validateur du GPU | IGN | `https://github.com/IGNF/validator` | CeCILL-B | v4.7.5 du 14/12/2026 | jar Java 21 | 26 Mo | Utilisable. Les modèles `cnig_PLUi_*` sont servis par le site du GPU, en maintenance |
+
+Le CNIG indique les versions acceptées par le GPU : PLU v2022-10 et v2024 rev. 2025-06. Les versions v2013, v2014 et v2017 sont obsolètes.
+Un projet de révision v2024 rev. 2026-12 existe (08/12/2026). Il n'est pas publié comme version en vigueur.
+
+## Foncier et droit des sols
+
+| Source | Producteur | Lien | Licence | Version | Format | Taille | Statut |
+|---|---|---|---|---|---|---|---|
+| Cadastre, parcelles | DGFiP, diffusé par Etalab | `https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes/38/<insee>/` | Licence Ouverte 2.0 | millésime 2026-09-01 | GeoJSON gz par commune | 1,6 Mo pour Grenoble | Utilisable |
+| DVF géolocalisées | DGFiP, retraité par Etalab | `https://files.data.gouv.fr/geo-dvf/latest/csv/<année>/departements/38.csv.gz` | Licence Ouverte 2.0, avec conditions DVF | années 2021 à 2025 (2025 partielle), mise à jour 16/12/2026 | CSV gz | 1,7 Mo pour 2025 | Utilisable, voir conditions |
+| Sitadel, autorisations créant des logements | SDES | `https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/8b35affb-55fc-4c1f-915b-7750f974446a/csv` | Licence Ouverte | mise à jour 09/11/2026 | CSV (API DiDo) | non annoncée | Utilisable, filtrage à tester |
+| Sitadel, locaux non résidentiels, démolir, aménager | SDES | même API, fichiers `f8f0700f...`, `1a9a2f0c...`, `96883f50...` | Licence Ouverte | 04/12/2026 | CSV | non annoncée | Utilisable |
+| Consommation d'espaces NAF 2011 à 2025 | Cerema | `https://www.data.gouv.fr/datasets/consommation-despaces-naturels-agricoles-et-forestiers-du-1er-janvier-2011-au-1er-janvier-2025` | Licence Ouverte 2.0 | 24/07/2026 | CSV (`conso_com.csv`) | 32,6 Mo | Utilisable |
+
+Conditions DVF (article R112 A-3 du livre des procédures fiscales) : aucune réidentification indirecte des personnes, aucune indexation par les moteurs de recherche externes.
+UrbaScope n'affiche que des médianes de groupes d'au moins 5 ventes. La démo publique interdit l'indexation (`robots.txt` et balise `noindex`).
+
+## Référentiels
+
+| Source | Producteur | Lien | Licence | Version | Format | Taille | Statut |
+|---|---|---|---|---|---|---|---|
+| BD TOPO, bâtiments et routes | IGN | `https://data.geopf.fr/wfs/ows`, couches `BDTOPO_V3:*` | Licence Ouverte 2.0 | flux du jour | WFS | 18 417 bâtiments sur 4 km × 5 km au centre de Grenoble | Utilisable |
+| ADMIN EXPRESS COG, communes | IGN | `https://data.geopf.fr/wfs/ows`, couche `ADMINEXPRESS-COG.LATEST:commune` | Licence Ouverte 2.0 | dernière édition | WFS | 49 objets | Utilisable |
+| RGE ALTI 1 m et 5 m | IGN | `https://data.geopf.fr/wms-r`, couche `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES`, format `image/x-bil;bits=32` | Licence Ouverte 2.0 | flux du jour | WMS raster 32 bits | à calculer selon l'emprise | Utilisable |
+| Base Adresse Nationale, géocodage | IGN et ANCT | `https://data.geopf.fr/geocodage/search` (index `address` et `parcel`) | Licence Ouverte 2.0 | service public | API JSON | sans objet | Utilisable, testé sur « 1 place de Verdun Grenoble » et une référence cadastrale |
+
+## Observatoire
+
+| Source | Producteur | Lien | Licence | Version | Format | Taille | Statut |
+|---|---|---|---|---|---|---|---|
+| Recensement : logement, population, ménages | INSEE | API Melodi `https://api.insee.fr/melodi/` (jeux `DS_RP_LOGEMENT_COMP`, `DS_POPULATIONS_HISTORIQUES`, `DS_RP_FAMILLE_COMP`) | Licence Ouverte 2.0 | mises à jour 2026 | API JSON et CSV, sans clé | quelques Mo | Utilisable |
+| Base permanente des équipements, dénombrement | INSEE | `https://api.insee.fr/melodi/file/DS_BPE/DS_BPE_2025_CSV_FR` | Licence Ouverte 2.0 | BPE 2025, 17/11/2026 | CSV | à mesurer | Utilisable |
+| BPE géolocalisée, région 84 | INSEE | `donnees-2025-reg84.parquet` sur data.gouv.fr | Licence Ouverte 2.0 | 18/08/2026 | Parquet | 1,97 Go | Lecture partielle par requêtes HTTP (DuckDB), pas de téléchargement complet |
+| LOVAC, logements vacants du parc privé | Ministère de la Transition écologique | `https://www.data.gouv.fr/datasets/logements-vacants-du-parc-prive-par-commune-departement-region-france-de-2020-a-2026` | Licence Ouverte 2.0 | 2020 à 2026, publié 25/06/2026 | CSV | 7,6 Mo | Utilisable, secret statistique appliqué par le producteur |
+| RPLS, logement social | SDES | `https://www.data.gouv.fr/datasets/donnees-detaillees-au-logement-du-repertoire-des-logements-locatifs-des-bailleurs-sociaux-rpls` | Licence Ouverte | 20/01/2026 | CSV | à mesurer | Utilisable, agrégé à la commune |
+| Géorisques, API GASPAR | BRGM et DGPR | `https://georisques.gouv.fr/api/v1/` (`gaspar/risques`, `gaspar/azi`, `mvt`) | Licence Ouverte 2.0 | service public | API JSON | sans objet | Utilisable |
+| Géorisques, WFS risques | BRGM | `https://mapsref.brgm.fr/wxs/georisques/risques` (EAIP, périmètres PPRN, aléa retrait-gonflement, cavités, mouvements) | Licence Ouverte 2.0 | service public | WFS | à mesurer | Utilisable |
+| Zonage réglementaire des PPRN | DDT de l'Isère | servitude PM1 du GPU (`130010960_SUP_38_PM1`) | Licence Ouverte 2.0 | flux du jour | WFS | 13 assiettes autour de Grenoble | Utilisable. Pas de flux national du zonage PPR pour l'Isère |
+| Espaces protégés, ZNIEFF, Natura 2000 | PatriNat (OFB, MNHN) | `https://data.geopf.fr/wfs/ows`, couches `patrinat_znieff1`, `patrinat_znieff2`, `patrinat_sic`, `patrinat_zps`, `patrinat_apb`, `patrinat_rnn`, `patrinat_rnr` | Licence Ouverte 2.0 | flux du jour | WFS | à mesurer | Utilisable |
+| Trame verte et bleue du SRADDET | Région Auvergne-Rhône-Alpes, diffusé par le CRAIG | jeux « Trame verte et bleue - SRADDET Auvergne-Rhône-Alpes » sur data.gouv.fr | Licence Ouverte 2.0 | 19/06/2026 | à lire | à mesurer | Utilisable |
+| Zones climatiques locales (LCZ) | Cerema | `lcz-spot-2022-grenoble.zip` sur data.gouv.fr | Licence Ouverte 2.0 | images 2022, version du 10/12/2024 | ZIP vecteur | 136 Mo | Utilisable pour la chaleur, à la place d'un calcul Landsat |
+| GTFS réseau TAG | SMMAG | `https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-tag` | ODbL | mise à jour 18/12/2026 | GTFS | à mesurer | Utilisable, attribution et partage à l'identique de la base |
+| OpenStreetMap, réseau piéton et cyclable | contributeurs OSM | API Overpass, ou extrait Geofabrik `rhone-alpes-latest.osm.pbf` | ODbL | 23/12/2026 | JSON ou PBF | extrait régional 536 Mo | Utilisable par Overpass sur l'emprise de la métropole |
+
+## Textes juridiques cités
+
+| Texte | Objet | Référence |
+|---|---|---|
+| Loi n° 2021-1104 du 22 août 2021 (Climat et résilience), articles 191 et 194 | Objectif ZAN en 2050, réduction de moitié de la consommation 2021 à 2031 par rapport à 2011 à 2021 | Légifrance JORFTEXT000043956924 |
+| Loi n° 2023-630 du 20 juillet 2023 | Mise en œuvre du ZAN, garantie communale d'un hectare | Légifrance JORFTEXT000047866733, JO du 21/07/2023 |
+| Proposition de loi TRACE | Assouplissement de la trajectoire | Adoptée au Sénat le 18/03/2025, non promulguée au 23/12/2026 d'après la presse spécialisée. Non appliquée |
+
+Légifrance bloque les requêtes automatiques. Les identifiants ci-dessus sont à confirmer à la main.
+
+## Données absentes et adaptations
+
+| Besoin | Constat | Adaptation |
+|---|---|---|
+| Archive ZIP du PLUi et version du 05/03/2026 | Site du GPU en maintenance | Chargement par WFS. Contrôle de l'archive et de `lib_idzone` dans l'archive reporté |
+| Informations (`info_surf`, `info_lin`, `info_pct`) | 0 objet dans le flux pour ce PLUi | Couches prévues, vides. Signalé dans l'interface |
+| Chaleur | Pas de mesure locale ouverte trouvée | LCZ du Cerema, avec la méthode et ses limites |
+| Zonage réglementaire PPR | Pas de flux national pour l'Isère | Servitude PM1 du GPU et enveloppes EAIP de Géorisques |
+| Dossiers d'instruction | Données personnelles, non ouvertes | Dossiers fictifs générés, marqués comme tels |
+| Localisation Sitadel | Les autorisations sont rattachées à la commune et parfois à la parcelle | Précision mesurée à l'espace 4 |

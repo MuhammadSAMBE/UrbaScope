@@ -1,0 +1,34 @@
+# Consignes de session, gardées hors du dépôt
+PROMPT_CLAUDE_CODE.md
+docs/entretien.md
+
+# Données brutes et dérivées : seules les commandes de téléchargement sont versionnées
+data/
+*.gpkg
+*.pmtiles
+*.zip
+*.gz
+*.parquet
+*.osm.pbf
+!tests/jeux/**/*.gpkg
+
+# Secrets
+.env
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Node
+node_modules/
+web/dist/
+web/public/demo/
+web/test-results/
+web/playwright-report/
+
+# Systeme
+.DS_Store
+.claude/settings.local.json

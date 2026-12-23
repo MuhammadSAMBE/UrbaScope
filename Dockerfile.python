@@ -1,0 +1,9 @@
+# Python 3.14 (fourni par l image GDAL 3.13.4) : version prise en charge par
+# toutes les bibliothèques SIG du projet. Le Python du poste n'est pas utilisé.
+FROM ghcr.io/osgeo/gdal:ubuntu-small-3.13.4
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3-pip python3-venv postgresql-client unzip \
+ && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
+WORKDIR /app
