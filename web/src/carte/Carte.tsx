@@ -14,8 +14,8 @@ addProtocol("pmtiles", protocole.tile);
 const WMTS = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
 
 // Couches vectorielles : Martin en mode complet, fichiers PMTiles en démo.
-export const COUCHES_VECTEUR = ["commune", "zone_urba", "prescription_surf", "prescription_lin", "prescription_pct", "servitude", "parcelle", "anomalie", "anomalie_repere", "zone_controle"] as const;
-const FICHIER_DEMO: Record<string, string> = { parcelle: "parcelles", anomalie: "controle", anomalie_repere: "controle", zone_controle: "controle" };
+export const COUCHES_VECTEUR = ["commune", "zone_urba", "prescription_surf", "prescription_lin", "prescription_pct", "servitude", "parcelle", "anomalie", "anomalie_repere", "zone_controle", "parcelle_candidate"] as const;
+const FICHIER_DEMO: Record<string, string> = { parcelle: "parcelles", anomalie: "controle", anomalie_repere: "controle", zone_controle: "controle", parcelle_candidate: "foncier" };
 export function urlSource(nom: string): string {
   if (MODE === "demo") return `pmtiles://${location.origin}${DEMO}/${FICHIER_DEMO[nom] ?? "plui"}.pmtiles`;
   return `${TUILES}/${nom}`;
@@ -75,6 +75,8 @@ export function Carte({ centre, zoom, onDeplacement, children }: Props) {
       const c = m.getCenter();
       onDeplacement(c.lng, c.lat, m.getZoom());
     });
+    // Accès à la carte depuis les tests de bout en bout, en développement seulement.
+    if (import.meta.env.DEV) (window as unknown as { __carte?: CarteML }).__carte = m;
     setCarte(m);
     return () => m.remove();
     // La carte est créée une seule fois ; le centre initial vient de l'URL.

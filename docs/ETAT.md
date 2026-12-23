@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 23/12/2026, fin de l'espace 2.
+Mis à jour le 23/12/2026, fin de l'espace 3.
 
 ## Fait
 
@@ -48,9 +48,28 @@ Trois points à savoir expliquer :
 2. La différence entre un attribut nul et une chaîne vide dans le flux WFS (S01 contre Z06).
 3. Pourquoi la migration laisse 3 730 anomalies au lieu d'inventer les valeurs manquantes.
 
+### Espace 3, foncier : terminé
+
+Ce qui marche, sur les 49 communes :
+- Prix DVF 2021 à 2025 : 33 964 mutations retenues sur 47 440, dédoublonnées, avec le motif de chaque exclusion.
+- Médianes par commune, type de zone, zone et année, groupes d'au moins 5 ventes. Carte en quintiles, secret hachuré, courbe annuelle liée au tableau et à la carte.
+- Potentiel à vérifier : 7 049 parcelles et 1 305 ha avec les seuils par défaut. Six curseurs ou listes, douze critères d'exclusion ou de vigilance, lien partagé.
+- Comparaison de deux secteurs dessinés : zonage, bâti, potentiel, prix médians (prix, zonage et bâti en mode complet seulement).
+- Démo : prix, potentiel et comptage par secteur calculés dans le navigateur.
+
+Tests lancés : 109 tests pytest dont 22 sur le foncier, 3 tests SQL, 14 tests Vitest, 10 parcours Playwright en mode complet et en démo.
+Mesures : potentiel en 0,07 s, prix en 0,006 s, secteur de 10 km² en 0,5 s, tuile de candidats au zoom 14 en 37 Ko et 4 ms.
+
+Limites : parcelle et non unité foncière ; espaces communs de copropriété en partie retenus ; règlement de zone non lu ; dessin des secteurs à la souris seulement (écart RGAA).
+
+Trois points à savoir expliquer :
+1. Pourquoi le seuil des 5 ventes est appliqué dans la base, et l'arrondi des secteurs.
+2. Le choix des seuils : 400 m² sourcé, les autres hypothèses réglables.
+3. Pourquoi 18-05 et PM1 ne colorent pas la carte : ils couvrent presque tout le territoire.
+
 ## En cours
 
-- Espace 3, foncier.
+- Espace 4, droit des sols.
 
 ## Bloqué
 
@@ -58,5 +77,5 @@ Trois points à savoir expliquer :
 
 ## Prochaine action
 
-- Espace 3 : charger DVF géolocalisé 2021 à 2025, dédoublonner les mutations multi-lots, puis calculer les médianes par type, zone et année avec au moins 5 ventes.
+- Espace 4 : charger Sitadel, mesurer la précision de localisation, puis générer les dossiers ADS fictifs.
 - Revenir au GPU (archive ZIP, version du 05/03/2026, modèle cnig_PLUi_2024 du validateur) pour la comparaison avec ignf/validator.

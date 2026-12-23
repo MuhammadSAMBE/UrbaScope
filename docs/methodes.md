@@ -100,3 +100,87 @@ Le jeu propre ne déclenche aucune règle. Le jeu d'erreurs déclenche chaque r�
 - La comparaison chiffrée avec le validateur du GPU (ignf/validator) n'est pas faite : son modèle 2024 n'était pas téléchargeable le 23/12/2026.
 - Le code 56-00, annoncé dans l'historique de la révision 2025, n'apparaît ni dans les tables du standard ni dans le registre. Il n'est pas chargé.
 - Les couches d'information sont vides dans le flux. Leurs règles ne sont vérifiées que sur le jeu de test.
+
+## Espace 3, foncier
+
+### Prix DVF
+
+Source : DVF géolocalisées d'Etalab, mutations du 04/01/2021 au 31/12/2025, 49 communes.
+Une mutation compte une fois. Ses lignes partagent la même valeur foncière, qui n'est jamais sommée.
+Chaque mutation reçoit une typologie :
+
+| Typologie | Règle |
+|---|---|
+| Maison | une maison, sans appartement ni local d'activité |
+| Appartement ancien | un appartement, sans maison ni local d'activité, hors VEFA |
+| Appartement neuf | même règle, nature « Vente en l'état futur d'achèvement » |
+| Terrain à bâtir | aucun local, toutes les lignes de terrain en nature de culture AB |
+| Autre | tout le reste : non suivi |
+
+Motifs d'exclusion, dans cet ordre : plusieurs logements (vente en bloc), local d'activité, échange ou adjudication, plusieurs dispositions, valeur absente, surface bâtie inférieure à 9 m², terrain inférieur à 50 m². Enfin, les prix au m² hors du 1er et du 99e centile de chaque typologie sont écartés.
+Le prix au m² rapporte la valeur foncière à la surface bâtie, ou à la surface de terrain pour un terrain à bâtir. Les dépendances vendues avec le bien restent dans le prix.
+Résultat : 25 783 appartements anciens, 2 482 neufs, 5 109 maisons et 590 terrains à bâtir retenus sur cinq ans.
+
+Le type de zone d'une vente est celui de la zone dominante de sa parcelle de référence : la parcelle du logement, sinon la plus grande parcelle de terrain.
+Une parcelle redécoupée depuis la vente n'existe plus dans le cadastre : 340 ventes retenues restent sans zone.
+En zone A et N, la nature AB couvre surtout des terrains agricoles : la médiane des terrains à bâtir y vaut 2 €/m² en zone A. Elle est affichée telle quelle, avec un avertissement.
+
+### Secret statistique
+
+Un groupe compte au moins 5 ventes, sinon il n'est pas diffusé. La règle est appliquée dans la base, dans `foncier.dvf_prix` et dans la fonction `diffusion.dvf_secteur`.
+Le rôle `urba_lecteur` ne lit pas les tables de ventes. Un test le vérifie.
+Seules la médiane du prix au m² et la médiane de surface sont diffusées. Ni minimum, ni maximum, ni liste.
+Pour un secteur dessiné, la médiane est arrondie à 10 €/m² et le secteur fait au moins 1 ha. Ces deux bornes réduisent le risque de déduire une vente par différence entre deux secteurs voisins. Elles ne le suppriment pas.
+
+### Classes de la carte des prix
+
+Classes en quintiles des médianes communales, arrondis à 10 €/m². Chaque classe regroupe un cinquième des communes renseignées.
+La carte représente une médiane, pas un effectif : la règle « pas d'aplat sur un nombre brut » est respectée.
+Les communes à moins de 5 ventes sont hachurées. La palette PuBu de ColorBrewer reste lisible par les daltoniens.
+
+### Potentiel foncier
+
+La méthode suit les étapes des gisements fonciers du Cerema (fiche UrbanSIMUL), en version simplifiée, par parcelle cadastrale.
+
+1. Zone dominante de la parcelle. Seules U, AUc et AUs sont étudiées. A et N sont toujours écartées.
+2. Surface bâtie : somme des intersections avec les bâtiments de la BD TOPO.
+3. Pente moyenne : pente en pourcentage calculée par GDAL sur le RGE ALTI rééchantillonné à 5 m, moyenne des pixels de la parcelle. 5 459 parcelles plus petites qu'un pixel n'ont pas de pente.
+4. Largeur utile : diamètre du plus grand cercle inscrit dans la parcelle.
+5. Emprise dominante de la BD TOPO : parc ou espace public, équipement, parking, cimetière. Les emprises d'une même catégorie sont fusionnées avant le calcul.
+6. Effets du PLUi, fusionnés par effet : inconstructible (EBC 01, 02-01, 07-03), emplacement réservé (05), OAP (18 sauf 18-05), paysage ou continuité écologique (07-02, 07-04, 25).
+7. Servitudes : risque (PM1, PM2, PM3) et patrimoine (AC1, AC2, AC4).
+
+| Seuil par défaut | Valeur | Origine |
+|---|---|---|
+| Surface minimale | 400 m² | Cerema, JNDF 2025 : 65 % des logements des tissus denses sont sur moins de 400 m² |
+| Part bâtie maximale | 5 % | Hypothèse UrbaScope : absorbe abris et annexes |
+| Pente moyenne maximale | 20 % | Hypothèse UrbaScope, sans seuil officiel |
+| Largeur utile minimale | 10 m | Hypothèse UrbaScope : sous ce seuil, bande, chemin ou délaissé |
+| Zones | U et AUc | AUs demande une évolution du PLUi avant construction |
+| Exclusions | parc, équipement, parking, cimetière (plus de la moitié de la parcelle), inconstructible (plus de la moitié), emplacement réservé, parcelle trouée | Classement UrbaScope |
+
+Chaque critère se règle dans l'interface. Un critère d'exclusion décoché devient un point de vigilance.
+Avec les seuils par défaut : 7 049 parcelles et 1 305 ha, à vérifier.
+La vue `diffusion.parcelle_candidate` borne la diffusion : 150 m² au moins, moins de 30 % bâti. Elle compte 53 690 parcelles.
+L'API et la carte appliquent la même règle. Un fichier de cas commun (`tests/jeux/potentiel_cas.json`) la teste des deux côtés.
+
+### Choix faits sur les données du PLUi
+
+Les périmètres 18-05 (OAP patrimoniales, architecturales et écologiques) touchent toutes les parcelles U et AU. Un signalement ne distinguerait aucune parcelle : ils sont ignorés.
+Les servitudes PM1 couvrent plus de 95 % du territoire de 18 communes sur 49. Elles restent un critère réglable, mais ne colorent pas la carte.
+
+### Comparaison de secteurs
+
+Deux contours dessinés avec Terra Draw, contrôlés par l'API : polygone simple, de 4 à 2 000 sommets, de 1 ha à 100 km², dans la région grenobloise.
+Indicateurs : surface, parts de zonage, nombre et emprise des bâtiments, hauteur médiane, potentiel avec les seuils courants, prix médians.
+En démo, seul le potentiel est calculé, dans le navigateur, à partir d'un point par parcelle candidate.
+
+### Limites
+
+- Une parcelle n'est pas une unité foncière. Les fichiers fonciers, qui regroupent les parcelles d'un même propriétaire, ne sont pas ouverts.
+- Les espaces communs d'un ensemble collectif restent en partie retenus, quand ils ne sont pas troués. Le RNIC ne renseigne la parcelle que pour 65 % des copropriétés, d'après le Cerema.
+- Le jardin d'une maison, sur sa propre parcelle, peut sortir comme potentiel.
+- La division d'un terrain bâti n'est pas repérée.
+- Le règlement de chaque zone n'est pas lu : hauteur, emprise au sol et reculs.
+- La BD TOPO peut manquer un bâtiment récent.
+- La pente moyenne masque un terrain plat au pied d'une falaise.

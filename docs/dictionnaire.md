@@ -46,6 +46,14 @@ Les chaînes vides du flux restent des chaînes vides. Le contrôle CNIG doit di
 | parcelle | geom | multipolygone | EPSG:2154 | cadastre Etalab, corrigé par `ST_MakeValid` |
 | parcelle_zone | idu, zone_gid, surface_m2, part | | m², part de 0 à 1 | calcul |
 | parcelle_servitude | idu, gid, geom_type, surface_m2 | | m² | calcul |
+| dvf_ligne | id_mutation, date_mutation, nature_mutation, valeur_fonciere, insee, id_parcelle, type_local, surface_reelle_bati, code_nature_culture, surface_terrain, geom | | €, m², point EPSG:2154 | DVF Etalab, sans adresse ; jamais diffusée |
+| dvf_mutation | id_mutation, annee, typologie, motif_exclusion, prix_m2, parcelle_ref, typezone, zone_libelle | | €/m² | calcul, une ligne par mutation ; jamais diffusée |
+| dvf_prix | niveau (metropole, commune, typezone, zone), code, typologie, annee, nb, prix_m2_median, surface_mediane | | €/m², m² | calcul, groupes d'au moins 5 ventes |
+| batiment | cleabs, nature, usage_1, usage_2, hauteur, nb_etages, altitude_min_sol, altitude_max_toit, date_apparition, geom | | m | BD TOPO |
+| emprise_exclue | categorie (parc ou espace public, équipement, parking, cimetière), nature, geom | | | BD TOPO |
+| parcelle_pente | idu, pente_pct, nb_pixels | | %, pixels de 5 m | RGE ALTI, calcul |
+| parcelle_indicateur | idu, insee, surface_m2, typezone, zone_libelle, pente_pct, bati_m2, part_bati, emprise, part_emprise, part_inconstructible, emplacement_reserve, oap, paysage, risque, patrimoine, largeur_m, entoure | | m², part de 0 à 1, m | calcul, parcelles en zone U et AU |
+| emprise_decoupe, psc_foncier | categorie ou effet, geom | | | fusion par catégorie puis découpage en 256 sommets |
 
 ## diffusion
 
@@ -53,3 +61,4 @@ Vues lues par l'API et Martin avec le rôle `urba_lecteur`. Elles ne contiennent
 `zone_urba`, `prescription_surf`, `prescription_lin`, `prescription_pct`, `parcelle`, `servitude`, `commune` : vues matérialisées en EPSG:3857.
 `prescription_l93`, `servitude_l93`, `parcelle_l93`, `parcelle_zone`, `parcelle_servitude`, `doc_urba` : vues en EPSG:2154.
 Espace 2 : `regle`, `controle_bilan`, `anomalie_l93`, `migration_regle`, `migration_bilan`, `migration_journal`, `migration_comparaison` (vues) ; `anomalie`, `anomalie_repere`, `zone_controle` (vues matérialisées en EPSG:3857). `anomalie` exclut les règles systématiques.
+Espace 3 : `dvf_prix`, `dvf_bilan`, `dvf_periode` (vues d'agrégats, sans vente) ; `parcelle_candidate` (vue matérialisée en EPSG:3857, parcelles de 150 m² et plus bâties à moins de 30 %) et `parcelle_candidate_l93` ; fonctions `dvf_secteur`, `secteur_zonage`, `secteur_bati` (SECURITY DEFINER, agrégats seulement).

@@ -77,21 +77,33 @@ def telecharger(url: str, chemin: Path, max_age_jours: float = 7, params: dict |
     chemin.parent.mkdir(parents=True, exist_ok=True)
     if chemin.exists() and time.time() - chemin.stat().st_mtime < max_age_jours * 86400:
         return chemin
-    with requests.get(url, params=params, headers=UA, stream=True, timeout=300) as r:
-        r.raise_for_status()
-        taille = r.headers.get("Content-Length")
-        log.info("Téléchargement %s (%s)", url, f"{int(taille) / 1e6:.1f} Mo" if taille else "taille inconnue")
-        tmp = chemin.with_suffix(chemin.suffix + ".part")
-        with tmp.open("wb") as f:
-            for bloc in r.iter_content(1 << 20):
-                f.write(bloc)
-        tmp.rename(chemin)
+    tmp = chemin.with_suffix(chemin.suffix + ".part")
+    # Trois essais : la Géoplateforme coupe parfois un long transfert en cours de route.
+    for essai in range(1, 4):
+        try:
+            with requests.get(url, params=params, headers=UA, stream=True, timeout=300) as r:
+                r.raise_for_status()
+                taille = r.headers.get("Content-Length")
+                log.info("Téléchargement %s (%s)", url, f"{int(taille) / 1e6:.1f} Mo" if taille else "taille inconnue")
+                with tmp.open("wb") as f:
+                    for bloc in r.iter_content(1 << 20):
+                        f.write(bloc)
+                if taille and not r.headers.get("Content-Encoding") and tmp.stat().st_size != int(taille):
+                    raise requests.ConnectionError(f"transfert incomplet : {tmp.stat().st_size} octets sur {taille}")
+            tmp.rename(chemin)
+            return chemin
+        except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError, requests.Timeout) as e:
+            tmp.unlink(missing_ok=True)
+            if essai == 3:
+                raise
+            log.warning("Essai %d échoué (%s), nouvel essai dans %d s", essai, e, 10 * essai)
+            time.sleep(10 * essai)
     return chemin
 
 
 def wfs_geojson(couche: str, chemin: Path, cql: str | None = None, bbox: str | None = None,
                 srs: str = "EPSG:2154", page: int = 5000, url: str = WFS_GPF, max_age_jours: float = 7,
-                tri: str | None = "gid") -> Path:
+                tri: str | None = "gid", proprietes: list[str] | None = None) -> Path:
     """Récupère une couche WFS complète, par pages triées, dans un seul GeoJSON.
 
     Le tri par gid garantit des pages stables : sans tri, GeoServer peut renvoyer
@@ -108,6 +120,8 @@ def wfs_geojson(couche: str, chemin: Path, cql: str | None = None, bbox: str | N
         params["BBOX"] = bbox
     if tri:
         params["SORTBY"] = tri
+    if proprietes:
+        params["PROPERTYNAME"] = ",".join(proprietes)
     objets, debut = [], 0
     while True:
         params["STARTINDEX"] = debut
