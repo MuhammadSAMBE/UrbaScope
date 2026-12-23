@@ -144,3 +144,63 @@ classDiagram
 ```
 
 `anomalie.gid` désigne l'objet de la couche nommée par `couche`, dans le schéma contrôlé. Ce n'est pas une clé étrangère : un même jeu de règles lit plusieurs schémas.
+
+## Foncier (espace 3)
+
+```mermaid
+classDiagram
+    direction LR
+    class dvf_ligne {
+        id_mutation
+        numero_disposition
+        id_parcelle
+        valeur_fonciere
+        type_local, surfaces
+    }
+    class dvf_mutation {
+        id_mutation PK
+        typologie
+        motif_exclusion
+        prix_m2
+        parcelle_ref
+        typezone
+    }
+    class dvf_prix {
+        niveau, code
+        typologie, annee
+        nb ≥ 5
+        prix_m2_median
+    }
+    class parcelle {
+        idu PK
+        geom
+    }
+    class parcelle_indicateur {
+        idu PK FK
+        surface_m2, bati_m2
+        pente_pct, largeur_m
+        emprise, effets PLUi
+        servitudes
+    }
+    class batiment {
+        cleabs PK
+        hauteur
+        geom
+    }
+    class emprise_exclue {
+        categorie
+        geom
+    }
+    class parcelle_candidate {
+        vue diffusion
+        150 m² et plus
+        moins de 30 % bâti
+    }
+    dvf_ligne "*" -- "1" dvf_mutation : regroupe
+    dvf_mutation "*" -- "0..*" dvf_prix : agrège
+    dvf_mutation "*" -- "1" parcelle : parcelle_ref
+    parcelle "1" -- "0..1" parcelle_indicateur
+    batiment "*" -- "*" parcelle_indicateur : intersection
+    emprise_exclue "*" -- "*" parcelle_indicateur : intersection
+    parcelle_indicateur "1" -- "0..1" parcelle_candidate : filtre
+```
