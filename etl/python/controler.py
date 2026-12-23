@@ -89,6 +89,12 @@ def verifier_liens(cnx, jeu: str, schema: str) -> int:
     return n
 
 
+def rafraichir(cur) -> None:
+    """Vues diffusées : tuiles des anomalies et comparaison par zone."""
+    cur.execute("REFRESH MATERIALIZED VIEW diffusion.anomalie")
+    cur.execute("REFRESH MATERIALIZED VIEW diffusion.zone_controle")
+
+
 def controler(jeu: str = "plui", schema: str = "planif", liens: bool = True) -> dict[str, int]:
     appliquer("1[0-9]_*.sql")
     with connexion() as cnx:
@@ -102,7 +108,7 @@ def controler(jeu: str = "plui", schema: str = "planif", liens: bool = True) -> 
                 resultat["L01"] = verifier_liens(cnx, jeu, schema)
             with cnx.cursor() as cur:
                 cur.execute("SELECT planif.bilan(%s, %s)", (jeu, schema))
-                cur.execute("REFRESH MATERIALIZED VIEW diffusion.anomalie")
+                rafraichir(cur)
             etat["lignes"] = sum(resultat.values())
     for regle, nb in sorted(resultat.items()):
         log.info("%s : %d", regle, nb)
@@ -124,7 +130,7 @@ def jeu_test() -> None:
     with connexion() as cnx, cnx.cursor() as cur:
         cur.execute(JEU_TEST.read_text(encoding="utf-8"))
         cur.execute("SELECT planif.controler('test_erreurs', 'jeu_erreurs')")
-        cur.execute("REFRESH MATERIALIZED VIEW diffusion.anomalie")
+        rafraichir(cur)
         cnx.commit()
     log.info("jeu de test contrôlé")
 
