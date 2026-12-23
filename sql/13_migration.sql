@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS planif.migration_journal (
 );
 CREATE INDEX IF NOT EXISTS migration_journal_idx ON planif.migration_journal (cible, regle);
 
-DELETE FROM planif.migration_regle;
+-- Mise à jour sans DELETE : un DELETE viderait le journal par la clé étrangère.
 INSERT INTO planif.migration_regle VALUES
 ('M01', 'DOC_URBA', 'NOMPROC MC<n>, MJ<n>', 'NOMPROC MEC<n>, MAJ<n>', 'automatique', 26,
  'La v2024 renomme les codes MC et MJ (suivi des versions, page 4).'),
@@ -57,7 +57,9 @@ INSERT INTO planif.migration_regle VALUES
 ('M14', 'PRESCRIPTION', '18-05', '18-05 ou 18-15', 'ambigu', 32,
  'Depuis la v2024, 18-05 exclut les OAP de trame verte et bleue, codées 18-15.'),
 ('M15', 'PRESCRIPTION', 'code et géométrie incompatibles', 'code ou géométrie à revoir', 'ambigu', 30,
- 'La révision 2025 fixe les géométries autorisées. Changer le code ou la géométrie est un choix du producteur.');
+ 'La révision 2025 fixe les géométries autorisées. Changer le code ou la géométrie est un choix du producteur.')
+ON CONFLICT (code) DO UPDATE SET objet = EXCLUDED.objet, source = EXCLUDED.source, cible = EXCLUDED.cible,
+    traitement = EXCLUDED.traitement, page = EXCLUDED.page, explication = EXCLUDED.explication;
 
 CREATE OR REPLACE FUNCTION planif.migrer(p_source text, p_cible text)
 RETURNS TABLE (regle text, traitement text, nb bigint)

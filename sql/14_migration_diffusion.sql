@@ -20,8 +20,8 @@ CREATE VIEW diffusion.migration_comparaison AS
 SELECT r.code AS regle, r.gravite, r.libelle, r.page,
        coalesce(a.nb, 0) AS avant, coalesce(b.nb, 0) AS apres
 FROM planif.regle r
-LEFT JOIN (SELECT regle, sum(nb) AS nb FROM planif.controle_bilan WHERE jeu = 'plui' GROUP BY regle) a ON a.regle = r.code
-LEFT JOIN (SELECT regle, sum(nb) AS nb FROM planif.controle_bilan WHERE jeu = 'migration' GROUP BY regle) b ON b.regle = r.code
+LEFT JOIN (SELECT regle, sum(nb)::bigint AS nb FROM planif.controle_bilan WHERE jeu = 'plui' GROUP BY regle) a ON a.regle = r.code
+LEFT JOIN (SELECT regle, sum(nb)::bigint AS nb FROM planif.controle_bilan WHERE jeu = 'migration' GROUP BY regle) b ON b.regle = r.code
 WHERE coalesce(a.nb, 0) + coalesce(b.nb, 0) > 0;
 
 GRANT SELECT ON diffusion.migration_regle, diffusion.migration_bilan, diffusion.migration_journal,

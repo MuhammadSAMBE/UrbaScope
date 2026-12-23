@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routes import plui
+from .routes import controle, plui
 
 
 @asynccontextmanager
@@ -32,6 +32,7 @@ app.add_middleware(CORSMiddleware, allow_origins=origines, allow_methods=["GET",
                    allow_headers=["Authorization", "Content-Type"])
 
 app.include_router(plui.router)
+app.include_router(controle.router)
 
 
 @app.get("/sante", tags=["Service"])
