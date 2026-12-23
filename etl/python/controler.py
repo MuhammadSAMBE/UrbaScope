@@ -109,6 +109,16 @@ def controler(jeu: str = "plui", schema: str = "planif", liens: bool = True) -> 
     return resultat
 
 
+def migrer(source: str = "planif", cible: str = "migration_v2024") -> None:
+    """Migre le PLUi vers la v2024 rev. 2025-06, puis contrôle le résultat (jeu « migration »)."""
+    with connexion() as cnx, cnx.cursor() as cur:
+        cur.execute("SELECT regle, traitement, nb FROM planif.migrer(%s, %s)", (source, cible))
+        for regle, traitement, nb in cur.fetchall():
+            log.info("migration %s (%s) : %d", regle, traitement, nb)
+        cnx.commit()
+    controler("migration", cible)
+
+
 def jeu_test() -> None:
     """Construit et contrôle le jeu à une erreur par règle, montré dans l'interface."""
     with connexion() as cnx, cnx.cursor() as cur:
@@ -123,4 +133,5 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     controler(*args[:2], liens="--sans-liens" not in sys.argv)
     if not args:
+        migrer()
         jeu_test()
