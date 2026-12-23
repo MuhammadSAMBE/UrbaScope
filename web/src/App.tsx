@@ -4,9 +4,13 @@ import { MODE } from "./config";
 import { ESPACES } from "./espaces/registre";
 import { Controle } from "./espaces/Controle";
 import { Explorateur } from "./espaces/Explorateur";
+import { Foncier } from "./espaces/Foncier";
 import { ETAT_DEFAUT, ecrireEtat, lireEtat, type EtatVue } from "./etat/url";
 
 export type MajEtat = (p: Partial<EtatVue>) => void;
+
+// Espaces qui ont leur propre composant ; les autres affichent l'explorateur en attendant.
+const ESPACES_ACTIFS = ["explorateur", "controle", "foncier"];
 
 export default function App() {
   const [etat, setEtat] = useState<EtatVue>(() => lireEtat(location.hash, ETAT_DEFAUT));
@@ -61,9 +65,10 @@ export default function App() {
       <main className="principal">
         <Carte centre={[etat.lon, etat.lat]} zoom={etat.zoom} onDeplacement={deplacement}>
           {espace.id === "controle" && <Controle etat={etat} maj={maj} />}
-          {(espace.id === "explorateur" || (!espace.pret && espace.id !== "controle")) && <Explorateur etat={etat} maj={maj} />}
+          {espace.id === "foncier" && <Foncier etat={etat} maj={maj} />}
+          {(espace.id === "explorateur" || (!espace.pret && !ESPACES_ACTIFS.includes(espace.id))) && <Explorateur etat={etat} maj={maj} />}
         </Carte>
-        {!espace.pret && !["explorateur", "controle"].includes(espace.id) && (
+        {!espace.pret && !ESPACES_ACTIFS.includes(espace.id) && (
           <div className="bandeau" role="status">{espace.titre} : espace en cours de réalisation. La carte du PLUi reste affichée.</div>
         )}
         {MODE === "demo" && !espace.demo && <div className="bandeau" role="status">{espace.absentDemo}</div>}

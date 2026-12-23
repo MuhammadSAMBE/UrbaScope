@@ -51,15 +51,21 @@ def _ecrire(chemin: Path, donnees) -> None:
     chemin.write_text(json.dumps(donnees, ensure_ascii=False, separators=(",", ":"), default=str), encoding="utf-8")
 
 
+def _sources(cnx) -> None:
+    """Registre des sources, réécrit à chaque étape : une étape partielle peut en ajouter."""
+    with cnx.cursor() as cur:
+        cur.execute("SELECT row_to_json(s) FROM ref.source s ORDER BY theme, nom")
+        _ecrire(SORTIE / "sources.json", [r[0] for r in cur.fetchall()])
+
+
 def _json(cnx) -> None:
     with cnx.cursor() as cur:
         cur.execute("""SELECT insee, nom, pilote, ARRAY[ST_XMin(b), ST_YMin(b), ST_XMax(b), ST_YMax(b)]
                        FROM (SELECT insee, nom, pilote, Box2D(ST_Transform(geom, 4326)) b FROM ref.commune) c ORDER BY nom""")
         _ecrire(SORTIE / "communes.json", [{"insee": i, "nom": n, "pilote": p, "bbox": [round(v, 5) for v in b]}
                                            for i, n, p, b in cur.fetchall()])
-        cur.execute("SELECT row_to_json(s) FROM ref.source s ORDER BY theme, nom")
-        _ecrire(SORTIE / "sources.json", [r[0] for r in cur.fetchall()])
-
+    _sources(cnx)
+    with cnx.cursor() as cur:
         # Dictionnaire : chaque zone, prescription ou servitude distincte reçoit un numéro.
         cur.execute("SELECT idurba, datappro, nomproc, nomreg, urlplan, siteweb FROM diffusion.doc_urba LIMIT 1")
         doc = dict(zip(["idurba", "datappro", "nomproc", "nomreg", "urlplan", "siteweb"], cur.fetchone()))
@@ -148,6 +154,61 @@ def controle() -> None:
     fermer()
 
 
+COUCHES_FONCIER = {
+    "parcelle_candidate": ("SELECT idu, insee, surface_m2, bati_pct, pente_pct, pente_inconnue, largeur_m, entoure, typezone, zone_libelle, emprise, "
+                           "inconstructible_pct, emplacement_reserve, oap, paysage, risque, patrimoine, geom FROM diffusion.parcelle_candidate", 13),
+}
+
+
+def foncier() -> None:
+    """Espace 3 : prix agrégés, hypothèses, table des candidats pour compter dans le navigateur.
+
+    Les prix viennent de diffusion.dvf_prix, déjà soumis au seuil de 5 ventes. Aucune vente n'est exportée.
+    """
+    from api.routes import foncier as api
+    dossier = SORTIE / "foncier"
+    if dossier.exists():
+        shutil.rmtree(dossier)
+    TRAVAIL.mkdir(parents=True, exist_ok=True)
+    _pmtiles("foncier", COUCHES_FONCIER, 16)
+    groupes = []
+    for niveau in ("metropole", "commune", "typezone", "zone"):
+        groupes += api.prix(niveau, None, None, True, None)["groupes"]
+    assert all(g["nb"] >= 5 for g in groupes), "groupe DVF de moins de 5 ventes"
+    _ecrire(dossier / "prix.json", groupes)
+    _ecrire(dossier / "bilan.json", api.prix_bilan())
+    _ecrire(dossier / "hypotheses.json", api.hypotheses())
+    with connexion() as cnx, cnx.cursor() as cur:
+        cur.execute("""SELECT insee, surface_m2, bati_pct, CASE WHEN pente_inconnue THEN -1 ELSE pente_pct END, typezone, emprise,
+                              inconstructible_pct, emplacement_reserve, oap, paysage, risque, patrimoine, entoure,
+                              largeur_m, round(ST_X(p)::numeric, 5)::float, round(ST_Y(p)::numeric, 5)::float
+                       FROM (SELECT *, ST_Transform(ST_PointOnSurface(geom), 4326) AS p FROM diffusion.parcelle_candidate) c
+                       ORDER BY insee, idu""")
+        rangs = cur.fetchall()
+        _sources(cnx)
+    index: dict[str, dict[str, int]] = {"communes": {}, "zones": {}, "emprises": {}}
+    def code(liste: str, v: str) -> int:
+        return index[liste].setdefault(v, len(index[liste]))
+    table: dict[str, list] = {k: [] for k in ("insee", "surface", "bati", "pente", "largeur", "zone", "emprise", "inconstructible", "drapeaux", "lon", "lat")}
+    for r in rangs:
+        table["insee"].append(code("communes", r[0]))
+        table["surface"].append(r[1])
+        table["bati"].append(r[2])
+        table["pente"].append(r[3])
+        table["zone"].append(code("zones", r[4]))
+        table["emprise"].append(code("emprises", r[5]))
+        table["inconstructible"].append(r[6])
+        # Bits dans l'ordre de BITS de web/src/donnees/foncier.ts : ER, OAP, paysage, risque, patrimoine, entoure.
+        table["drapeaux"].append(sum(1 << i for i, v in enumerate(r[7:13]) if v))
+        table["largeur"].append(r[13])
+        table["lon"].append(r[14])
+        table["lat"].append(r[15])
+    _ecrire(dossier / "candidats.json", {**{k: list(v) for k, v in index.items()}, **table})
+    log.info("foncier : %d candidats, %.1f Mo", len(rangs), sum(f.stat().st_size for f in dossier.rglob("*")) / 1e6)
+    from api.db import fermer
+    fermer()
+
+
 def main(etapes: list[str]) -> None:
     if not etapes:
         if SORTIE.exists():
@@ -160,6 +221,8 @@ def main(etapes: list[str]) -> None:
             _json(cnx)
     if not etapes or "controle" in etapes:
         controle()
+    if not etapes or "foncier" in etapes:
+        foncier()
     trop_gros = [f for f in SORTIE.rglob("*") if f.is_file() and f.stat().st_size > MAX_OCTETS]
     total = sum(f.stat().st_size for f in SORTIE.rglob("*") if f.is_file())
     log.info("démo : %.1f Mo au total", total / 1e6)
