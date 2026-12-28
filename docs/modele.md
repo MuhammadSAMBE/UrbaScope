@@ -204,3 +204,50 @@ classDiagram
     emprise_exclue "*" -- "*" parcelle_indicateur : intersection
     parcelle_indicateur "1" -- "0..1" parcelle_candidate : filtre
 ```
+
+## Droit des sols (espace 4)
+
+```mermaid
+classDiagram
+    direction LR
+    class sitadel {
+        id PK
+        fichier, type_dau, etat
+        date_autorisation
+        nb_lgt, surfaces
+        idu, precision
+    }
+    class section_cadastre {
+        insee, section
+        point intérieur
+    }
+    class sitadel_carreau {
+        vue diffusion
+        carreau de 200 m
+        annee, type_dau, nb
+    }
+    class dossier {
+        id PK
+        numero avec X
+        fictif = vrai
+        delai_mois, majoration_mois
+        date_limite, statut
+    }
+    class evenement {
+        dossier_id FK
+        date, etape
+    }
+    class consultation {
+        dossier_id FK
+        service, avis
+    }
+    class parcelle {
+        idu PK
+    }
+    sitadel "*" -- "0..1" parcelle : référence au dépôt
+    sitadel "*" -- "0..1" section_cadastre : à défaut
+    sitadel "*" -- "*" sitadel_carreau : agrège
+    dossier "*" -- "1" parcelle : parcelle support réelle
+    dossier "1" -- "*" evenement
+    dossier "1" -- "*" consultation
+```

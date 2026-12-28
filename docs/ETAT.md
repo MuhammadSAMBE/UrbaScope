@@ -67,9 +67,31 @@ Trois points à savoir expliquer :
 2. Le choix des seuils : 400 m² sourcé, les autres hypothèses réglables.
 3. Pourquoi 18-05 et PM1 ne colorent pas la carte : ils couvrent presque tout le territoire.
 
+### Espace 4, droit des sols : terminé
+
+Ce qui marche, sur les 49 communes :
+- Sitadel, millésime 2026-11 : 8 834 autorisations de 2013 à octobre 2026, sans demandeur, numéro ni adresse.
+- Précision mesurée : logements à la parcelle 52,7 %, à la section 42,1 %, à la commune 5,2 %.
+- Carte en carreaux de 200 m, curseur d'année, lecture animée (coupée si le système limite les animations), cumul, histogramme lié.
+- 400 dossiers d'instruction fictifs : statuts, délais R423-23 et R423-24, consultations tirées des servitudes, 20 alertes de délai.
+- Fiche de renseignements : zonage, alertes de servitude et de prescription, délais majorés aux abords d'un monument.
+- Démo : les mêmes vues, depuis 2,2 Mo de JSON.
+
+Tests lancés : 133 tests pytest dont 23 sur le droit des sols, 4 fichiers de tests SQL, 18 tests Vitest, 13 parcours Playwright en mode complet et en démo.
+Mesures : carreaux de logements en 0,06 s (660 Ko), liste des dossiers en 0,02 s, fiche de renseignements en 0,22 s.
+
+Corrections faites en passant : la carte attend le style et non toutes les tuiles du fond ; les réponses lentes d'un filtre précédent sont ignorées (contrôle, foncier, droit des sols) ; un chargement interrompu est clos en échec au chargement suivant.
+
+Limites : Sitadel ne donne ni refus ni dossiers en cours ; 2026 incomplet ; dossiers fictifs non modifiables tant que les rôles de l'espace 6 manquent ; jours restants comptés au 23/12/2026.
+
+Trois points à savoir expliquer :
+1. Pourquoi la moitié des logements ne retrouve pas sa parcelle : la division après le dépôt.
+2. Le calcul de la date limite : dossier complet, délai de droit commun, majoration AC1 ou AC4.
+3. Ce qui est réel et ce qui est fictif : parcelles, servitudes et règles réelles ; dossiers inventés et marqués d'un X.
+
 ## En cours
 
-- Espace 4, droit des sols.
+- Espace 5, sobriété foncière.
 
 ## Bloqué
 
@@ -77,5 +99,5 @@ Trois points à savoir expliquer :
 
 ## Prochaine action
 
-- Espace 4 : charger Sitadel, mesurer la précision de localisation, puis générer les dossiers ADS fictifs.
+- Espace 5 : charger la consommation d'espaces du Cerema (conso_com.csv, 32,6 Mo), carte et graphiques liés, trajectoire ZAN citée dans la loi.
 - Revenir au GPU (archive ZIP, version du 05/03/2026, modèle cnig_PLUi_2024 du validateur) pour la comparaison avec ignf/validator.

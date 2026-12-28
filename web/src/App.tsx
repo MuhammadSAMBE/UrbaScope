@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Carte } from "./carte/Carte";
 import { MODE } from "./config";
 import { ESPACES } from "./espaces/registre";
+import { Ads } from "./espaces/Ads";
 import { Controle } from "./espaces/Controle";
 import { Explorateur } from "./espaces/Explorateur";
 import { Foncier } from "./espaces/Foncier";
@@ -10,7 +11,7 @@ import { ETAT_DEFAUT, ecrireEtat, lireEtat, type EtatVue } from "./etat/url";
 export type MajEtat = (p: Partial<EtatVue>) => void;
 
 // Espaces qui ont leur propre composant ; les autres affichent l'explorateur en attendant.
-const ESPACES_ACTIFS = ["explorateur", "controle", "foncier"];
+const ESPACES_ACTIFS = ["explorateur", "controle", "foncier", "ads"];
 
 export default function App() {
   const [etat, setEtat] = useState<EtatVue>(() => lireEtat(location.hash, ETAT_DEFAUT));
@@ -66,6 +67,7 @@ export default function App() {
         <Carte centre={[etat.lon, etat.lat]} zoom={etat.zoom} onDeplacement={deplacement}>
           {espace.id === "controle" && <Controle etat={etat} maj={maj} />}
           {espace.id === "foncier" && <Foncier etat={etat} maj={maj} />}
+          {espace.id === "ads" && <Ads etat={etat} maj={maj} />}
           {(espace.id === "explorateur" || (!espace.pret && !ESPACES_ACTIFS.includes(espace.id))) && <Explorateur etat={etat} maj={maj} />}
         </Carte>
         {!espace.pret && !ESPACES_ACTIFS.includes(espace.id) && (
