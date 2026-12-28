@@ -339,3 +339,46 @@ Effet de chaque catégorie (`ref/sup/effets_sup.csv`) :
 
 - Les articles de loi des servitudes viennent de l'annexe 1A1. Ils n'ont pas été relus sur Légifrance.
 - L'effet d'une servitude dépend de son acte. La fiche ne lit pas les actes.
+
+### Bloc C, droit de préemption
+
+Les couches `wfs_du:info_*` du GPU sont vides pour le PLUi. Ce vide ne dit pas qu'il n'y a pas de DPU.
+Les sources sont la notice 5A et l'atlas 5B du PLUi, mise à jour n°8 du 5 mars 2026.
+
+Notice 5A, transcrite dans `ref/preemption/notice_5A_20260305.csv` (62 lignes) :
+
+- DPU simple sur les zones U et AU de toutes les communes (page 3).
+- DPU sur les périmètres de protection rapprochée des captages, dans 22 communes (27/09/2024).
+- DPU renforcé par secteur, dans 22 communes. ZAD : Domène, Échirolles, La Tronche.
+
+Calage de l'atlas (242 planches, images à 150 dpi, échelle 1/5 000, 0,846 m par pixel) :
+
+- Calage grossier : corrélation du bâti de la planche avec le bâti de la BD TOPO, pas de 2 m.
+- Calage fin : distance des traits fins gris (limites de parcelles) au cadastre Etalab.
+- Erreur mesurée : décalage résiduel par carreau de 200 m. Une planche est calée si 5 carreaux au moins
+  sont mesurés et si 90 % des écarts sont sous 2 m.
+- Résultat : 219 planches calées sur 242. Écart médian moyen 0,50 m. 90 % des écarts sous 1,24 m
+  sur la pire planche. Écart maximal 2,51 m.
+- Les 23 planches non calées sont des planches de forêt ou de bord, avec trop peu de bâti.
+
+Numérisation :
+
+- DPU renforcé : hachure bleue à 45°, filtre de ligne, fermeture, bords recollés sur le trait du périmètre.
+- ZAD : aplat orange. Les taches de moins de 5 000 m² sont des cartouches de nom de commune : écartées.
+- DPUR et ZAD ne sont gardés que dans les communes que la notice cite pour ce type.
+  Les 22 communes à DPUR de la notice ont toutes un tracé, et aucune autre commune n'en a.
+  Les 3 ZAD tracées sont celles de la notice.
+- DPU simple : le pointillé de l'atlas est trop fragmenté pour juger une parcelle.
+  La fiche applique la règle de la notice : DPU si la parcelle est en zone U ou AU du PLUi en vigueur.
+  Le pointillé sert hors des zones U et AU (captages) et comme contrôle (`foncier.preemption_controle_dpu`).
+  Hors zones U et AU, moins de 10 % des parcelles portent du pointillé, sauf à Grenoble (42 sur 116).
+
+Situation d'une parcelle (`foncier.parcelle_preemption`) :
+
+- « oui » si le cœur de la parcelle, à 2 m en retrait de ses limites, est dans le périmètre.
+- « non » si la parcelle est à plus de 2,5 m du périmètre, au-delà de l'écart maximal mesuré.
+- « à vérifier » entre les deux, ou si la parcelle sort des planches calées. La fiche donne alors la page de l'atlas.
+- La préemption ne change pas l'avis sur le projet : elle porte sur la vente, pas sur la construction.
+
+Part de chaque commune sur des planches calées : Grenoble 99,98 %, Meylan 84 %, Vaulnaveys-le-Haut 53 %.
+Les parties non couvertes sont surtout des forêts et des alpages.

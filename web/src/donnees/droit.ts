@@ -46,10 +46,20 @@ export interface ServitudeDroit {
 }
 // Catégorie citée pour la commune par l'annexe 1A1 du PLUi, sans périmètre dans les données publiées.
 export interface SupAbsente { code: string; titre: string; page: number; plan: string | null }
+export type StatutPreemption = "oui" | "non" | "à vérifier";
+export interface Preemption {
+  statuts: { type: "dpu" | "dpur" | "zad"; statut: StatutPreemption; part: number; couverture: number; methode: "zonage" | "atlas" }[];
+  deliberations: { type: "DPU" | "DPUR" | "ZAD"; insee: string | null; secteur: string; dates: string; page: number }[];
+  planches: { planche: string; page: number; statut: "calée" | "non calée"; carreaux_mesures: number | null;
+    erreur_mediane_m: number | null; erreur_p90_m: number | null; erreur_max_m: number | null }[];
+  commune: { part_calee: number; planches_calees: number; planches_non_calees: number } | null;
+  notice_url: string; atlas_url: string;
+}
 export interface FaitsDroit {
   parcelle: { idu: string; insee: string; commune: string; section: string; numero: string; contenance: number | null; surface_m2: number; bbox: BBox; geometrie?: Geometry };
   regles: { zones: ZoneDroit[]; prescriptions: PrescriptionDroit[]; document: { idurba: string; datappro: string; nomproc: string | null } | null };
   servitudes?: { touchees: ServitudeDroit[]; absentes: SupAbsente[]; liste_url: string };
+  preemption?: Preemption;
   sources: (Source & { url?: string | null })[];
   mention: string;
 }

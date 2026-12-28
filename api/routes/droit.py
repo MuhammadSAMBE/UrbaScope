@@ -44,7 +44,7 @@ def regles(idu: str) -> dict:
                              l.page AS logement_page, l.extrait AS logement_extrait
                       FROM diffusion.parcelle_zone z
                       LEFT JOIN diffusion.zone_logement l
-                             ON l.reglement = regexp_replace(z.urlfic, '^.*/|\.pdf$', '', 'g')
+                             ON l.reglement = regexp_replace(z.urlfic, '^.*/|[.]pdf$', '', 'g')
                       WHERE z.idu = %s AND z.surface_m2 >= %s
                       ORDER BY z.part DESC""", (idu, SEUIL_M2))
     prescriptions = lignes("""
@@ -78,15 +78,36 @@ def servitudes(idu: str, insee: str) -> dict:
     return {"touchees": touchees, "absentes": absentes, "liste_url": LISTE_SUP}
 
 
+PREEMPTION = "https://sitdl.lametro.fr/urba_posplu/PLUI_GAM/5_Annexes/05_Preemption/"
+
+
+def preemption(idu: str, insee: str) -> dict:
+    """Bloc C : DPU simple (zones U et AU, notice 5A), DPU renforcé et ZAD (atlas 5B numérisé)."""
+    statuts = lignes("""SELECT type, statut, part, couverture, methode FROM diffusion.parcelle_preemption
+                        WHERE idu = %s AND type IN ('dpu', 'dpur', 'zad') ORDER BY type""", (idu,))
+    # Délibérations de la commune, et celles qui valent pour toutes les communes (DPU des zones U et AU).
+    deliberations = lignes("""SELECT type, insee, secteur, dates, page FROM diffusion.preemption_deliberation
+                              WHERE insee = %s OR insee IS NULL ORDER BY type, page, secteur""", (insee,))
+    planches = lignes("""SELECT k.planche, k.page, k.statut, k.carreaux_mesures, k.erreur_mediane_m, k.erreur_p90_m, k.erreur_max_m
+                         FROM diffusion.preemption_planche k JOIN diffusion.parcelle_l93 p ON ST_Intersects(k.geom, p.geom)
+                         WHERE p.idu = %s ORDER BY k.statut, k.planche""", (idu,))
+    commune = ligne("SELECT part_calee, planches_calees, planches_non_calees FROM diffusion.preemption_commune WHERE insee = %s",
+                    (insee,))
+    return {"statuts": statuts, "deliberations": deliberations, "planches": planches, "commune": commune,
+            "notice_url": PREEMPTION + "5A_Notice_annexes_preemption.pdf", "atlas_url": PREEMPTION + "5B_ATLAS_PREEMPTION.pdf"}
+
+
 LISTE_SUP = ("https://sitdl.lametro.fr/urba_posplu/PLUI_GAM/5_Annexes/01_Servitudes_Utilite_publique/"
              "1A_Liste_SUP/1A1_Liste_Recap_SUP.pdf")
-SOURCES = ("gpu_plui", "gam_reglement", "etalab_cadastre", "gpu_sup", "gpu_sup_actes", "gam_liste_sup")
+SOURCES = ("gpu_plui", "gam_reglement", "etalab_cadastre", "gpu_sup", "gpu_sup_actes", "gam_liste_sup",
+           "gam_notice_preemption", "gam_atlas_preemption")
 
 
 @router.get("/parcelles/{idu}", summary="Faits de droit de l'urbanisme d'une parcelle",
-            description="Règles du PLUi avec leur effet, leur code CNIG et leur page du règlement ; servitudes d'utilité publique avec acte et gestionnaire.")
+            description="Règles du PLUi avec leur effet, leur code CNIG et leur page du règlement ; servitudes d'utilité publique avec acte et gestionnaire ; préemption.")
 def faits(idu: str = Path(..., pattern=IDU)) -> dict:
     p = _parcelle(idu)
     sources = lignes("""SELECT source_id, nom, producteur, licence, version, date_version, date_telechargement, url
                         FROM ref.source WHERE source_id = ANY(%s) ORDER BY source_id""", (list(SOURCES),))
-    return {"parcelle": p, "regles": regles(idu), "servitudes": servitudes(idu, p["insee"]), "sources": sources, "mention": MENTION}
+    return {"parcelle": p, "regles": regles(idu), "servitudes": servitudes(idu, p["insee"]),
+            "preemption": preemption(idu, p["insee"]), "sources": sources, "mention": MENTION}

@@ -50,3 +50,28 @@ def test_liste_1a1(admin):
         cur.execute("SELECT count(*), count(references_texte), count(services) FROM ref.sup_categorie")
         n, refs, serv = cur.fetchone()
     assert n == 28 and refs == 28 and serv >= 27
+
+
+def test_preemption_dpu_par_le_zonage(client):
+    p = client.get("/droit/parcelles/38229000AK0276").json()["preemption"]
+    dpu = next(s for s in p["statuts"] if s["type"] == "dpu")
+    assert dpu["statut"] == "oui" and dpu["methode"] == "zonage"
+    assert any(d["type"] == "DPU" and d["insee"] is None for d in p["deliberations"])
+    assert p["planches"] and all(k["statut"] in ("calée", "non calée") for k in p["planches"])
+
+
+def test_preemption_pas_de_zad_dans_les_communes_pilotes(admin):
+    # La notice 5A ne cite aucune ZAD à Grenoble, Meylan ou Vaulnaveys-le-Haut.
+    with admin.cursor() as cur:
+        cur.execute("""SELECT count(*) FROM foncier.parcelle_preemption
+                       WHERE type = 'zad' AND statut = 'oui' AND left(idu, 5) IN ('38185', '38229', '38529')""")
+        assert cur.fetchone()[0] == 0
+        cur.execute("SELECT count(*) FROM foncier.preemption_perimetre WHERE type = 'zad'")
+        assert cur.fetchone()[0] == 1
+
+
+def test_preemption_planches_calees(admin):
+    with admin.cursor() as cur:
+        cur.execute("SELECT count(*), max(erreur_p90_m) FROM foncier.preemption_planche WHERE statut = 'calée'")
+        n, p90 = cur.fetchone()
+    assert n >= 200 and p90 < 2

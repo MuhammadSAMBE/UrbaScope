@@ -13,6 +13,7 @@ import {
 } from "../donnees/droit";
 import type { EtatVue } from "../etat/url";
 import { exporterDroitPdf } from "../export/pdfDroit";
+import { BlocPreemption } from "./DroitPreemption";
 import { BlocServitudes } from "./DroitServitudes";
 
 const ZOOM_PARCELLES = 15;
@@ -180,6 +181,7 @@ export function Droit({ etat, maj }: Props) {
           </details>
 
           <BlocServitudes faits={faits} />
+          <BlocPreemption faits={faits} />
 
           <h3>Sources</h3>
           <ul className="aide">
@@ -201,7 +203,7 @@ export function Droit({ etat, maj }: Props) {
   return (
     <>
       {cible && createPortal(panneau, cible)}
-      <PiedCarte ids={["gpu_plui", "gam_reglement", "gpu_sup", "gam_liste_sup", "etalab_cadastre"]} />
+      <PiedCarte ids={["gpu_plui", "gam_reglement", "gpu_sup", "gam_liste_sup", "gam_atlas_preemption", "etalab_cadastre"]} />
     </>
   );
 }

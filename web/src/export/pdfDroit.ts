@@ -50,6 +50,16 @@ export async function exporterDroitPdf(f: FaitsDroit, avis: Avis, projet: Projet
     if (f.servitudes.absentes.length)
       ligne(`Catégories citées pour la commune sans périmètre publié (annexe 1A1, plans 1B) : ${f.servitudes.absentes.map((a) => a.code).join(", ")}.`, 8);
   }
+  if (f.preemption) {
+    ligne("C. Droit de préemption", 12, true);
+    const noms = { dpu: "DPU simple", dpur: "DPU renforcé", zad: "ZAD" };
+    for (const s of f.preemption.statuts)
+      ligne(`${noms[s.type]} : ${s.statut} (${s.methode === "zonage" ? "zones U et AU, notice 5A page 3" : "atlas 5B numérisé"}).`, 9);
+    for (const d of f.preemption.deliberations)
+      ligne(`${d.type} ${d.secteur || "commune"} : délibération du ${d.dates}. Notice 5A, page ${d.page}.`, 8);
+    for (const k of f.preemption.planches)
+      ligne(`Atlas 5B, planche ${k.planche} (page ${k.page}) : ${k.statut}${k.erreur_mediane_m != null ? `, écart médian ${k.erreur_mediane_m} m, 90 % sous ${k.erreur_p90_m} m` : ""}.`, 8);
+  }
   ligne("Sources et dates", 12, true);
   for (const s of f.sources) ligne(`${s.nom}, ${s.producteur}, ${s.licence}${s.version ? `, ${s.version}` : ""}. Téléchargé le ${s.date_telechargement ? new Date(s.date_telechargement).toLocaleDateString("fr-FR") : "?"}.`, 8);
   doc.save(`fiche_droit_${p.idu}.pdf`);

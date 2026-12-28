@@ -113,10 +113,11 @@ Trois points à savoir expliquer :
 
 Volet droit de l'urbanisme, demandé le 28/12/2026 (section 14 du cahier des charges). Question : que peut-on faire sur la parcelle, qu'est-ce qui l'empêche, qu'est-ce qui a changé ?
 
-1. GPU : finir le travail en cours (archive du document en production, versions disponibles).
-2. Bloc A, règles du PLUi : prescriptions classées par effet (interdit, limite, oblige, protège, informe), code CNIG, page du règlement.
-3. Bloc B, servitudes : assiettes, générateurs, actes, gestionnaires ; partitions nationales et régionales ; catégories absentes.
-4. Bloc C, préemption : DPU simple, DPU renforcé, ZAD, depuis la notice 5A et l'atlas 5B ; numérisation sur les 3 communes pilotes.
+1. Fait. GPU : 16 versions listées ; archives de mars, juillet et septembre 2026 disponibles et différentes.
+2. Fait. Bloc A, règles du PLUi : effet, code CNIG, page du règlement, article 1.1 des zones. 49 communes.
+3. Fait. Bloc B, servitudes : actes, gestionnaires, annexe 1A1 (28 catégories), catégories absentes par commune. 49 communes.
+4. Fait. Bloc C, préemption : 219 planches calées sur 242 ; DPU par le zonage, DPUR et ZAD par l'atlas. 49 communes.
+   Reste : couche des périmètres sur la carte (avec la démo).
 5. Bloc D, risques et taxes : zonage des PPR distinct de l'enveloppe, séisme, radon, argiles, sols pollués ; taxe d'aménagement.
 6. Bloc E, autorisations : projet simple, article du Code de l'urbanisme vérifié, avis ABF, permis Sitadel proches.
 7. Bloc F, ce qui a changé : deux versions du PLUi, avant, après, conséquence.
@@ -135,4 +136,4 @@ Chaque bloc : 3 communes pilotes, puis les 49. Captures ordinateur et téléphon
 
 ## Prochaine action
 
-- GPU : télécharger l'archive du document en production et lister les versions encore servies, puis bloc A.
+- Bloc D, risques et taxes : zonage des PPR (annexes 1D, 1E, 1F), séisme, radon, argiles, sols pollués ; taxe d'aménagement.
