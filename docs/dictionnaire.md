@@ -55,6 +55,20 @@ Les chaînes vides du flux restent des chaînes vides. Le contrôle CNIG doit di
 | parcelle_indicateur | idu, insee, surface_m2, typezone, zone_libelle, pente_pct, bati_m2, part_bati, emprise, part_emprise, part_inconstructible, emplacement_reserve, oap, paysage, risque, patrimoine, largeur_m, entoure | | m², part de 0 à 1, m | calcul, parcelles en zone U et AU |
 | emprise_decoupe, psc_foncier | categorie ou effet, geom | | | fusion par catégorie puis découpage en 256 sommets |
 
+## ads
+
+| Table | Champ | Type | Unité | Source |
+|---|---|---|---|---|
+| sitadel | fichier (logements, locaux, amenager, demolir), insee, type_dau, etat, date_autorisation, date_chantier, date_achevement, an_depot | | | Sitadel, SDES |
+| sitadel | section, numero | texte | référence au dépôt, sans préfixe | Sitadel ; jamais diffusés |
+| sitadel | nature_projet, destination, nb_lgt, nb_lgt_ind, nb_lgt_col, surf_hab_creee, surf_loc_creee, superficie_terrain, zone_op | | logements, m² | Sitadel |
+| sitadel | idu, precision (parcelle, section, commune), geom | | point EPSG:2154 | calcul, rapprochement avec le cadastre actuel |
+| section_cadastre | insee, section, geom | | point EPSG:2154 | point intérieur à l'union des parcelles de la section |
+| dossier | numero (avec X), fictif (toujours vrai), type_dau, idu, insee, objet, surface_plancher, nb_logements | | m² | généré, graine 2026 |
+| dossier | date_depot, date_complet, delai_mois, majoration_mois, motif_majoration, date_limite, statut, decision, date_decision, date_reference | | dates, mois | généré, délais R423-23 et R423-24 |
+| evenement | dossier_id, date_evenement, etape, libelle | | | généré |
+| consultation | dossier_id, service, motif, date_envoi, date_avis, avis | | | généré à partir des servitudes de la parcelle |
+
 ## diffusion
 
 Vues lues par l'API et Martin avec le rôle `urba_lecteur`. Elles ne contiennent aucune donnée personnelle.
@@ -62,3 +76,4 @@ Vues lues par l'API et Martin avec le rôle `urba_lecteur`. Elles ne contiennent
 `prescription_l93`, `servitude_l93`, `parcelle_l93`, `parcelle_zone`, `parcelle_servitude`, `doc_urba` : vues en EPSG:2154.
 Espace 2 : `regle`, `controle_bilan`, `anomalie_l93`, `migration_regle`, `migration_bilan`, `migration_journal`, `migration_comparaison` (vues) ; `anomalie`, `anomalie_repere`, `zone_controle` (vues matérialisées en EPSG:3857). `anomalie` exclut les règles systématiques.
 Espace 3 : `dvf_prix`, `dvf_bilan`, `dvf_periode` (vues d'agrégats, sans vente) ; `parcelle_candidate` (vue matérialisée en EPSG:3857, parcelles de 150 m² et plus bâties à moins de 30 %) et `parcelle_candidate_l93` ; fonctions `dvf_secteur`, `secteur_zonage`, `secteur_bati` (SECURITY DEFINER, agrégats seulement).
+Espace 4 : `sitadel_precision`, `sitadel_commune` (vues d'agrégats) ; `sitadel_carreau` (vue matérialisée, carreaux de 200 m en EPSG:3857, sans référence cadastrale) ; `ads_dossier`, `ads_evenement`, `ads_consultation` (vues des dossiers fictifs, point de la parcelle en EPSG:4326).

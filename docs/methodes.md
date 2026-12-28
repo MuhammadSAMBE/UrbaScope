@@ -184,3 +184,66 @@ En démo, seul le potentiel est calculé, dans le navigateur, à partir d'un poi
 - Le règlement de chaque zone n'est pas lu : hauteur, emprise au sol et reculs.
 - La BD TOPO peut manquer un bâtiment récent.
 - La pente moyenne masque un terrain plat au pied d'une falaise.
+
+## Espace 4, droit des sols
+
+### Autorisations Sitadel
+
+Le SDES publie la liste des autorisations d'urbanisme par l'API DiDo. Quatre fichiers sont lus : logements, locaux, aménager, démolir.
+La requête filtre le département 38 et les 49 communes. Elle ne demande que les colonnes utiles.
+Le demandeur, son SIREN, le numéro de dossier et l'adresse ne sont jamais demandés.
+La date retenue est la date réelle d'autorisation. Les autorisations annulées (état 4) restent dans les totaux. Elles sont aussi comptées à part.
+
+### Localisation
+
+Sitadel donne la section et le numéro de parcelle au dépôt, sans préfixe et parfois avec des zéros de tête.
+La comparaison se fait sans les zéros. Trois niveaux en sortent :
+
+| Fichier | Parcelle | Section seule | Commune seule |
+|---|---|---|---|
+| Logements | 2 784 (52,7 %) | 2 226 (42,1 %) | 276 (5,2 %) |
+| Locaux | 2 000 (77,7 %) | 498 (19,3 %) | 77 (3,0 %) |
+| Aménager | 109 (25,2 %) | 298 (68,8 %) | 26 (6,0 %) |
+| Démolir | 358 (66,3 %) | 166 (30,7 %) | 16 (3,0 %) |
+
+Une construction neuve divise souvent la parcelle. L'ancien numéro disparaît alors du cadastre actuel.
+Le rattachement à la parcelle passe de 42 % des logements autorisés en 2013 à 82 % en 2026.
+Il atteint 79 % pour les travaux sur l'existant, 46 % pour les constructions neuves.
+Une autorisation localisée à la section est placée en un point intérieur à la section.
+
+### Grille de 200 m
+
+La carte agrège les autorisations par carreau de 200 m en Lambert 93, par année et par type.
+Elle ne montre ni adresse, ni référence cadastrale, ni numéro. Un carreau peut ne compter qu'une autorisation.
+Les autorisations localisées à la commune seule ne sont pas sur la carte. Elles restent dans les tableaux par commune.
+La surface du cercle suit la valeur : le rayon suit sa racine carrée.
+
+### Dossiers d'instruction fictifs
+
+Les dossiers d'instruction réels contiennent des données personnelles et ne sont pas ouverts.
+400 dossiers sont générés avec une graine fixe (2026). Seule la parcelle support existe.
+Chaque numéro porte un X à la place du numéro d'ordre réel, par exemple `DP 038 229 26 X0002`.
+Les parcelles sont tirées parmi les parcelles en zone U ou AU. Les types suivent une répartition fixée à la main : DP 45 %, PCMI 20 %, PC 20 %, PD 10 %, PA 5 %.
+Cette répartition est une hypothèse de démonstration, pas une statistique.
+
+Le délai de droit commun suit l'article R423-23 du code de l'urbanisme : DP 1 mois, PCMI et PD 2 mois, PC et PA 3 mois.
+Il est majoré d'un mois aux abords d'un monument historique (AC1) et en site patrimonial remarquable (AC4), article R423-24.
+Le délai court à partir du dossier complet. Un dossier incomplet n'a pas de date limite.
+Les consultations dépendent des servitudes de la parcelle : ABF pour AC1, AC2 et AC4, service des risques pour PM1, gestionnaires de réseau pour I4 et T1.
+Les jours restants sont comptés à la date de génération. Un dossier en cours au-delà de sa date limite est signalé : le silence vaut en général décision tacite.
+
+### Fiche de renseignements
+
+La fiche reprend le zonage, les prescriptions et les servitudes de la fiche parcelle de l'espace 1.
+Des alertes s'y ajoutent, par catégorie de servitude et par code de prescription CNIG.
+Les mêmes règles servent à l'API et à la carte : `GET /ads/regles` et le jeu `tests/jeux/alertes_cas.json`.
+La fiche n'a pas la valeur d'un certificat d'urbanisme.
+
+### Limites
+
+- Sitadel publie les autorisations, pas les refus ni les dossiers en cours.
+- Le millésime 2026-11 s'arrête en octobre 2026. L'année 2026 est incomplète.
+- Avant 2024, l'ouverture de chantier manque pour 30 % des logements, 47 % des locaux et toutes les démolitions. L'achèvement manque pour plus de 60 %. La carte s'en tient à l'autorisation.
+- La zone d'opération (lotissement, ZAC) est trop peu renseignée pour être exploitée.
+- Les dossiers fictifs ne reproduisent ni la charge réelle d'un service ni les délais réels.
+- Le changement de statut d'un dossier n'est pas proposé ici : il demande les rôles de l'espace 6.

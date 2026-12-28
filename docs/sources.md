@@ -25,8 +25,8 @@ Un projet de révision v2024 rev. 2026-12 existe (08/12/2026). Il n'est pas publ
 |---|---|---|---|---|---|---|---|
 | Cadastre, parcelles | DGFiP, diffusé par Etalab | `https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes/38/<insee>/` | Licence Ouverte 2.0 | millésime 2026-09-01 | GeoJSON gz par commune | 1,6 Mo pour Grenoble | Utilisable |
 | DVF géolocalisées | DGFiP, retraité par Etalab | `https://files.data.gouv.fr/geo-dvf/latest/csv/<année>/departements/38.csv.gz` | Licence Ouverte 2.0, avec conditions DVF | mutations du 04/01/2021 au 31/12/2025, mise à jour 16/12/2026 | CSV gz | 1,7 à 2,4 Mo par année ; 108 176 lignes sur les 49 communes | Utilisable, voir conditions |
-| Sitadel, autorisations créant des logements | SDES | `https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/8b35affb-55fc-4c1f-915b-7750f974446a/csv` | Licence Ouverte | mise à jour 09/11/2026 | CSV (API DiDo) | non annoncée | Utilisable, filtrage à tester |
-| Sitadel, locaux non résidentiels, démolir, aménager | SDES | même API, fichiers `f8f0700f...`, `1a9a2f0c...`, `96883f50...` | Licence Ouverte | 04/12/2026 | CSV | non annoncée | Utilisable |
+| Sitadel, autorisations créant des logements | SDES | `https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/8b35affb-55fc-4c1f-915b-7750f974446a/csv` | Licence Ouverte 2.0 | millésime 2026-11 (le 2026-12 sort le 30/12/2026) ; autorisations du 02/01/2013 au 29/10/2026, téléchargées le 23/12/2026 | CSV filtré par l'API DiDo (département 38, 49 communes, colonnes choisies) | 5 286 autorisations | Chargé (`sdes_sitadel`) |
+| Sitadel, locaux non résidentiels, aménager, démolir | SDES | même API, fichiers `f8f0700f-806c-40a7-83b1-f21cf507e7c4`, `96883f50-538b-41f9-a059-c6eb97e6a23a`, `1a9a2f0c-56fe-4e69-84a7-fbbda2121f02` | Licence Ouverte 2.0 | millésime 2026-11, téléchargé le 23/12/2026 | CSV filtré | 2 575 locaux, 433 aménager, 540 démolir | Chargé. Ni demandeur, ni SIREN, ni numéro de dossier, ni adresse ne sont demandés à l'API. La note du SDES classe la localisation et le numéro parmi les données indirectement personnelles |
 | Consommation d'espaces NAF 2011 à 2025 | Cerema | `https://www.data.gouv.fr/datasets/consommation-despaces-naturels-agricoles-et-forestiers-du-1er-janvier-2011-au-1er-janvier-2025` | Licence Ouverte 2.0 | 24/07/2026 | CSV (`conso_com.csv`) | 32,6 Mo | Utilisable |
 
 Conditions DVF (article R112 A-3 du livre des procédures fiscales) : aucune réidentification indirecte des personnes, aucune indexation par les moteurs de recherche externes.
@@ -89,6 +89,6 @@ Les seuils de 5 % de bâti, 20 % de pente et 10 m de largeur ne viennent d'aucun
 | Chaleur | Pas de mesure locale ouverte trouvée | LCZ du Cerema, avec la méthode et ses limites |
 | Zonage réglementaire PPR | Pas de flux national pour l'Isère | Servitude PM1 du GPU et enveloppes EAIP de Géorisques |
 | Dossiers d'instruction | Données personnelles, non ouvertes | Dossiers fictifs générés, marqués comme tels |
-| Localisation Sitadel | Les autorisations sont rattachées à la commune et parfois à la parcelle | Précision mesurée à l'espace 4 |
+| Localisation Sitadel | Référence cadastrale du dépôt, souvent disparue après division | Logements : 52,7 % à la parcelle, 42,1 % à la section, 5,2 % à la commune. Carte en carreaux de 200 m |
 | Unités foncières | Les fichiers fonciers du Cerema les donnent, mais ne sont ouverts qu'aux ayants droit | Potentiel calculé par parcelle cadastrale, limite affichée |
 | Espaces communs des copropriétés | RNIC incomplet sur la référence cadastrale | Exclusion des parcelles trouées ; les autres restent « à vérifier » |
