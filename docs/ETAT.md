@@ -122,7 +122,7 @@ Volet droit de l'urbanisme, demandé le 28/12/2026 (section 14 du cahier des cha
    Bloqué : zonage des PPRN de l'Isère (WFS « Unauthorized »). L'avis reste « à vérifier » dans l'enveloppe.
 6. Fait. Bloc E : formalité des cinq projets, ABF signalé, autorisations Sitadel autour de la parcelle. 49 communes.
    Limite : articles cités par service-public.gouv.fr et le tome 1.3, non relus sur Légifrance (403).
-7. Bloc F, ce qui a changé : deux versions du PLUi, avant, après, conséquence.
+7. Fait. Bloc F : PLUi du 05/03/2026 et du 15/09/2026 comparés par parcelle, seuil de 1 m², liste par commune. 49 communes.
 8. Fiche parcelle avec un avis en tête ; contrôle sur 15 parcelles ; tests.
 9. Publication : intégration continue, README, contrôle des secrets, dépôt public, GitHub Pages, vérification de la démo.
 
@@ -134,11 +134,11 @@ Chaque bloc : 3 communes pilotes, puis les 49. Captures ordinateur et téléphon
 
 ## Bloqué
 
-- Archive ZIP CNIG du PLUi et version du 05/03/2026 : site du GPU en maintenance (HTTP 503) le 23/12/2026, à 19 h 17, 21 h 30 et 22 h 25. Bloque aussi le modèle cnig_PLUi_2024 du validateur. Le 28/12/2026, l'API du GPU répond de nouveau : 16 documents pour la partition, un seul en production (`1ec64ec9c97708447e9c68179b3ab20a`, déposé le 12/10/2026). Les autres sont marqués supprimés : l'archive du 05/03/2026 n'est peut-être plus servie.
+- Archive ZIP CNIG du PLUi et version du 05/03/2026 : site du GPU en maintenance (HTTP 503) le 23/12/2026, à 19 h 17, 21 h 30 et 22 h 25. Bloque aussi le modèle cnig_PLUi_2024 du validateur. Le 28/12/2026, l'API du GPU répond de nouveau : 16 documents pour la partition, un seul en production (`1ec64ec9c97708447e9c68179b3ab20a`, déposé le 12/10/2026). Les autres sont marqués supprimés : l'archive du 05/03/2026 n'est peut-être plus servie. Le 28/12/2026, les archives du 05/03/2026 et du 15/09/2026 ont été téléchargées et chargées.
 
 ## Prochaine action
 
-- Bloc F, ce qui a changé : charger les archives du PLUi de mars et de septembre 2026, comparer par parcelle.
+- Fiche parcelle : démo des communes pilotes, contrôle sur 15 parcelles, tests de bout en bout.
 
 ## Écarts aux consignes, pour le bilan final
 

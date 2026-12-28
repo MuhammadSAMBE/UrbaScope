@@ -1,5 +1,5 @@
 import type { Map as CarteML } from "maplibre-gl";
-import { LIBELLES_NIVEAU, PROJETS, exempleTaxe, formalite, lienPage, type Avis, type FaitsDroit, type Projet } from "../donnees/droit";
+import { LIBELLES_NIVEAU, PROJETS, changementsDeRegle, exempleTaxe, formalite, lienPage, type Avis, type FaitsDroit, type Projet } from "../donnees/droit";
 
 // Fiche PDF A4 : avis en tête, raisons, règles, sources et dates, mention légale.
 export async function exporterDroitPdf(f: FaitsDroit, avis: Avis, projet: Projet, carte: CarteML): Promise<void> {
@@ -79,6 +79,14 @@ export async function exporterDroitPdf(f: FaitsDroit, avis: Avis, projet: Projet
   ligne(`Sources : ${fo.sources.map((x) => `${x.libelle} ${x.url}`).join(", ")}.${fo.articles.length ? ` Articles cités par ces pages, non relus sur Légifrance : ${fo.articles.join(", ")}.` : ""}`, 8);
   const sit = f.autorisations?.sitadel ?? [];
   if (sit.length) ligne(`Sitadel autour de la parcelle : ${["PC", "DP", "PA", "PD"].map((t) => `${t} ${sit.filter((x) => x.type_dau === t).reduce((a, x) => a + x.nb, 0)}`).join(", ")}, depuis ${Math.min(...sit.map((x) => x.annee))}.`, 8);
+  if (f.evolution) {
+    const e = f.evolution, d = (v: string) => `${v.slice(6, 8)}/${v.slice(4, 6)}/${v.slice(0, 4)}`;
+    const ch = changementsDeRegle(e);
+    ligne("F. Ce qui a changé", 12, true);
+    ligne(`PLUi du ${d(e.versions.avant)} comparé à celui du ${d(e.versions.apres)}.`, 8);
+    if (!ch.length) ligne("Aucune règle du PLUi changée sur la parcelle entre ces deux versions.", 9);
+    for (const c of ch) ligne(`${c.typepsc ? `${c.typepsc}-${c.stypepsc} ` : ""}${c.objet} : avant ${c.avant}, après ${c.apres}. ${c.consequence}${c.en_limite ? " En limite de parcelle, à vérifier." : ""}`, 8);
+  }
   ligne("Sources et dates", 12, true);
   for (const s of f.sources) ligne(`${s.nom}, ${s.producteur}, ${s.licence}${s.version ? `, ${s.version}` : ""}. Téléchargé le ${s.date_telechargement ? new Date(s.date_telechargement).toLocaleDateString("fr-FR") : "?"}.`, 8);
   doc.save(`fiche_droit_${p.idu}.pdf`);

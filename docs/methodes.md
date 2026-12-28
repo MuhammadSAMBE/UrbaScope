@@ -449,3 +449,41 @@ Limites :
   Légifrance a refusé la lecture automatique (403) le 28/12/2026 : ils n'ont pas été relus.
 - La fiche ne connaît ni la surface du projet ni sa hauteur. Elle donne les seuils, pas la réponse.
 - Les délibérations communales qui imposent une déclaration pour les clôtures ou le permis de démolir ne sont pas dans les données chargées.
+
+### Bloc F, ce qui a changé
+
+Versions comparées :
+
+- Archives CNIG du GPU du 05/03/2026 et du 15/09/2026, chargées telles que déposées.
+- Le WFS ne sert que la version en vigueur : les archives sont la seule trace de la version précédente.
+- Un libellé du DBF est coupé à 254 octets au milieu d'un caractère. GDAL remplace le caractère coupé.
+
+Méthode :
+
+- Un objet identique dans les deux versions (attributs et sommets) est écarté.
+- Un objet de même code et de même tracé dont seuls le libellé ou le lien changent est un changement d'attribut.
+  Trois caractères d'écart au plus, casse comprise : correction d'écriture. Au-delà : libellé modifié.
+- Les autres objets sont croisés avec les parcelles. Pour chaque parcelle et chaque zone ou prescription,
+  la fiche compare la surface couverte avant et après.
+
+Seuil de tracé :
+
+- Entre les deux archives, un objet retracé à l'identique diffère au plus de 0,01 m² : seuls ses sommets sont réécrits.
+- Les vrais changements mesurés commencent à 17 000 m² par objet.
+- Seuil retenu : 1 m² par parcelle (1 m pour une ligne). Il reste 100 fois au-dessus du bruit et ne perd aucun changement réel.
+- Un changement sur moins de 5 % de la parcelle est marqué « en limite », comme au bloc A. Il peut venir du calage entre PLUi et cadastre.
+
+Résultat :
+
+- 384 objets, les deux versions comptées, n'ont pas de jumeau identique dans l'autre version.
+  27 paires ne changent que d'attribut. Les autres changent de tracé, ou sont ajoutés ou supprimés.
+- Changements de règle : 130 parcelles dans 30 communes, dont 126 sur au moins 5 % de leur surface.
+- Corrections d'écriture et liens modifiés seuls : 8 144 parcelles, listées à part.
+- Exemples : zone UZ1 passée en AUCRU10, zone humide et secteur de mixité sociale ajoutés,
+  hauteur de 14 m supprimée, 102 points de captage et 3 arbres à cavités ajoutés.
+
+Limites :
+
+- La conséquence vient du résumé d'effet du bloc A. Elle ne relit pas le règlement de chaque version.
+- Les changements du règlement écrit, sans effet sur le plan, ne sont pas détectés.
+- L'avis de la fiche porte sur la version en vigueur. Les changements l'expliquent mais ne le modifient pas.

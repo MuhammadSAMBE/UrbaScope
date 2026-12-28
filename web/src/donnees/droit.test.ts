@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluer, exempleTaxe, formalite, type FaitsDroit, type PrescriptionDroit, type Risques, type ServitudeDroit, type SupAbsente, type ZoneDroit } from "./droit";
+import { changementsDeRegle, evaluer, exempleTaxe, formalite, type Changement, type FaitsDroit, type PrescriptionDroit, type Risques, type ServitudeDroit, type SupAbsente, type ZoneDroit } from "./droit";
 
 const zone = (libelle: string, typezone: string, part: number): ZoneDroit =>
   ({ libelle, libelong: null, typezone, urlfic: `https://exemple/${libelle}.pdf`, surface_m2: Math.round(part * 1000), part });
@@ -234,4 +234,18 @@ it("site inscrit dans un SPR : les deux mentions ABF", () => {
   const f = formalite({ ...faits([zone("UA1", "U", 1)]), servitudes: { touchees: [sup("AC2", 1, { protection: "inscrit" }), sup("AC4", 1)], absentes: [], liste_url: "x" } }, "cloture");
   expect(f.abf).toMatch(/avis simple/);
   expect(f.abf).toMatch(/Secteur protégé/);
+});
+
+describe("ce qui a changé", () => {
+  const ch = (nature: Changement["nature"]): Changement => ({ nature, typepsc: "07", stypepsc: "04", objet: "Zone humide", avant: "0 %", apres: "100 %",
+    part_ecart: 1, en_limite: false, consequence: "Nouvelle prescription.", effet: "protège", libelle_cnig: null });
+  it("les corrections d'écriture et les liens ne comptent pas comme règle changée", () => {
+    const e = { versions: { avant: "20260305", apres: "20260915" }, changements: [ch("ajout"), ch("correction"), ch("pièce")] };
+    expect(changementsDeRegle(e).map((c) => c.nature)).toEqual(["ajout"]);
+  });
+  it("l'avis ne dépend pas des changements", () => {
+    const f = faits([zone("UC1", "U", 1)]);
+    const e = { versions: { avant: "20260305", apres: "20260915" }, changements: [ch("ajout")] };
+    expect(evaluer({ ...f, evolution: e }, "maison")).toEqual(evaluer(f, "maison"));
+  });
 });

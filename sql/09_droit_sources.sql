@@ -154,3 +154,20 @@ CREATE TABLE IF NOT EXISTS foncier.ta_taux (
     taux numeric NOT NULL,
     def_prov text
 );
+
+-- Bloc F : objets du PLUi de chaque version déposée, pour comparer avant et après une procédure.
+CREATE TABLE IF NOT EXISTS planif.plui_version_objet (
+    gid       bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    version   text NOT NULL,            -- date d'approbation AAAAMMJJ de l'archive
+    geom_type char(1) NOT NULL,         -- z zone, s surface, l ligne, p point
+    libelle   text,
+    libelong  text,
+    typezone  text,
+    typepsc   text,
+    stypepsc  text,
+    txt       text,
+    urlfic    text,
+    geom      geometry(Geometry, 2154) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS plui_version_objet_geom ON planif.plui_version_objet USING gist (geom);
+CREATE INDEX IF NOT EXISTS plui_version_objet_version ON planif.plui_version_objet (version, geom_type);

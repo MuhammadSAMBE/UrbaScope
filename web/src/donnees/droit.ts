@@ -74,6 +74,7 @@ export interface FaitsDroit {
   servitudes?: { touchees: ServitudeDroit[]; absentes: SupAbsente[]; liste_url: string };
   preemption?: Preemption;
   risques?: Risques;
+  evolution?: Evolution;
   autorisations?: { sitadel: { fichier: string; type_dau: string; annee: number; nb: number; nb_annule: number; nb_lgt: number }[]; fenetre_m: number };
   sources: (Source & { url?: string | null })[];
   mention: string;
@@ -358,4 +359,28 @@ export function formalite(f: FaitsDroit, projet: Projet): Formalite {
           "Mur de 2 m ou plus : déclaration préalable."],
         sources: [{ libelle: "Construire une clôture (F3131)", url: `${SP}F3131` }] };
   }
+}
+
+// Bloc F : changements du PLUi entre deux versions déposées. Ils informent et ne changent pas l'avis :
+// l'avis porte déjà sur la version en vigueur.
+export type NatureChangement = "zone" | "ajout" | "suppression" | "extension" | "réduction" | "libellé" | "correction" | "pièce";
+export interface Changement {
+  nature: NatureChangement; typepsc: string | null; stypepsc: string | null; objet: string; avant: string | null; apres: string | null;
+  part_ecart: number | null; en_limite: boolean; consequence: string; effet: Effet | null; libelle_cnig: string | null;
+}
+export interface Evolution { versions: { avant: string; apres: string }; changements: Changement[] }
+export interface EvolutionCommune {
+  insee: string; versions: { avant: string; apres: string };
+  parcelles: { idu: string; natures: NatureChangement[]; change_regle: boolean; change_regle_net: boolean }[];
+}
+
+/** Changements qui touchent la règle, hors corrections d'écriture et liens. */
+export const changementsDeRegle = (e?: Evolution) => (e?.changements ?? []).filter((c) => c.nature !== "correction" && c.nature !== "pièce");
+
+export function evolutionCommune(insee: string): Promise<EvolutionCommune> {
+  const url = MODE === "demo" ? `${DEMO}/droit/${insee}/evolution.json` : `${API}/droit/communes/${insee}/evolution`;
+  return fetch(url).then((r) => {
+    if (!r.ok) throw new Error(`Erreur ${r.status} du service.`);
+    return r.json() as Promise<EvolutionCommune>;
+  });
 }

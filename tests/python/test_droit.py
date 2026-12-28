@@ -105,3 +105,32 @@ def test_autorisations_sitadel_agregees(client):
     # Décision 013 : aucune colonne nominative ni adresse, seulement des comptes par type.
     assert set(a["sitadel"][0]) == {"fichier", "type_dau", "annee", "nb", "nb_annule", "nb_lgt"}
     assert {x["type_dau"] for x in a["sitadel"]} <= {"PC", "DP", "PA", "PD"}
+
+
+def test_evolution_zone_changee(client):
+    e = client.get("/droit/parcelles/38421000BC0265").json()["evolution"]
+    assert e["versions"] == {"avant": "20260305", "apres": "20260915"}
+    z = next(c for c in e["changements"] if c["nature"] == "zone")
+    assert z["avant"].startswith("UZ1") and z["apres"].startswith("AUCRU10")
+    assert {c["typepsc"] for c in e["changements"] if c["nature"] == "ajout"} >= {"07", "17"}
+
+
+def test_evolution_seuil_et_retrace(admin):
+    with admin.cursor() as cur:
+        # Aucun écart retenu sous le seuil de 1 m² (ou 1 m pour une ligne).
+        cur.execute("""SELECT count(*) FROM foncier.parcelle_evolution_ecart
+                       WHERE abs(coalesce(mesure_apres, 0) - coalesce(mesure_avant, 0)) < 1""")
+        assert cur.fetchone()[0] == 0
+        # Un objet seulement retracé (mêmes attributs, sommets réécrits) ne donne aucun changement.
+        cur.execute("""SELECT count(*) FROM planif.plui_version_attribut
+                       WHERE (libelle_avant, url_avant) IS NOT DISTINCT FROM (libelle_apres, url_apres)
+                         AND nature <> 'correction'""")
+        assert cur.fetchone()[0] == 0
+
+
+def test_evolution_commune(client):
+    c = client.get("/droit/communes/38421/evolution").json()
+    regle = [p for p in c["parcelles"] if p["change_regle"]]
+    assert regle and "38421000BC0265" in {p["idu"] for p in regle}
+    # Les corrections d'écriture sont listées à part et ne comptent pas comme règle changée.
+    assert all(set(p["natures"]) <= {"correction", "pièce"} for p in c["parcelles"] if not p["change_regle"])

@@ -141,8 +141,17 @@ def autorisations(idu: str) -> dict:
 LISTE_SUP = ("https://sitdl.lametro.fr/urba_posplu/PLUI_GAM/5_Annexes/01_Servitudes_Utilite_publique/"
              "1A_Liste_SUP/1A1_Liste_Recap_SUP.pdf")
 SOURCES = ("gpu_plui", "gam_reglement", "etalab_cadastre", "gpu_sup", "gpu_sup_actes", "gam_liste_sup",
-           "gam_notice_preemption", "gam_atlas_preemption", "georisques_api", "georisques_wfs", "ddt38_pprt", "dgfip_ta", "sdes_sitadel")
+           "gam_notice_preemption", "gam_atlas_preemption", "georisques_api", "georisques_wfs", "ddt38_pprt", "dgfip_ta", "sdes_sitadel", "gpu_plui_versions")
 
+
+
+def evolution(idu: str) -> dict:
+    """Bloc F : changements du PLUi entre les archives du 05/03/2026 et du 15/09/2026 (seuil 1 m², docs/methodes.md)."""
+    versions = ligne("SELECT avant, apres FROM diffusion.evolution_versions")
+    changements = lignes("""SELECT nature, typepsc, stypepsc, objet, avant, apres, part_ecart, en_limite, consequence, effet, libelle_cnig
+                            FROM diffusion.parcelle_evolution WHERE idu = %s
+                            ORDER BY nature IN ('correction', 'pièce'), en_limite, nature <> 'zone', nature, objet""", (idu,))
+    return {"versions": versions, "changements": changements}
 
 @router.get("/parcelles/{idu}", summary="Faits de droit de l'urbanisme d'une parcelle",
             description="Règles du PLUi avec leur effet, leur code CNIG et leur page du règlement ; servitudes d'utilité publique avec acte et gestionnaire ; préemption ; risques et taxe d'aménagement.")
@@ -152,4 +161,15 @@ def faits(idu: str = Path(..., pattern=IDU)) -> dict:
                         FROM ref.source WHERE source_id = ANY(%s) ORDER BY source_id""", (list(SOURCES),))
     return {"parcelle": p, "regles": regles(idu), "servitudes": servitudes(idu, p["insee"]),
             "preemption": preemption(idu, p["insee"]), "risques": risques(idu, p["insee"]),
-            "autorisations": autorisations(idu), "sources": sources, "mention": MENTION}
+            "autorisations": autorisations(idu), "evolution": evolution(idu),
+            "sources": sources, "mention": MENTION}
+
+
+@router.get("/communes/{insee}/evolution", summary="Parcelles touchées par la dernière procédure du PLUi",
+            description="Parcelles dont une règle du PLUi change entre les versions du 05/03/2026 et du 15/09/2026. "
+                        "Les corrections d'écriture et les liens modifiés sont séparés des changements de règle.")
+def evolution_commune(insee: str = Path(..., pattern=r"^\d{5}$")) -> dict:
+    parcelles = lignes("""SELECT idu, natures, change_regle, change_regle_net FROM diffusion.evolution_commune
+                          WHERE insee = %s ORDER BY NOT change_regle_net, NOT change_regle, idu""", (insee,))
+    return {"insee": insee, "versions": ligne("SELECT avant, apres FROM diffusion.evolution_versions"),
+            "parcelles": parcelles, "mention": MENTION}

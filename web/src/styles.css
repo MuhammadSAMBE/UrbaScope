@@ -198,3 +198,4 @@ input[type="text"], input:not([type]) { font: inherit; color: var(--texte); padd
 .effet-protège { background: #228833; }
 .effet-informe { background: #BBBBBB; }
 .droit details summary { font-weight: 600; cursor: pointer; margin-top: 10px; }
+.liste-parcelles { columns: 2 14em; padding-left: 1.2em; margin: 0; }
