@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import sys
 
-from . import foncier, plui, referentiels, schema
+from . import ads, foncier, plui, referentiels, schema
 
 ETAPES = {
     "schema": schema.appliquer,
@@ -21,6 +21,8 @@ ETAPES = {
     "batiments": foncier.batiments,
     "emprises": foncier.emprises,
     "pente": foncier.pente,
+    "sitadel": ads.sitadel,
+    "dossiers_ads": ads.dossiers_fictifs,
     "derives": lambda: schema.appliquer("5[0-9]_*.sql"),
 }
 
