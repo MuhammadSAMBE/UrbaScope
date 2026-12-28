@@ -40,6 +40,10 @@ def dsn_ogr() -> str:
 def journal(cnx: psycopg.Connection, source_id: str):
     """Trace un chargement. En cas d'erreur, la transaction est annulée et l'échec noté."""
     with cnx.cursor() as cur:
+        # Un processus tué ne passe pas par except : sa ligne resterait « en cours » sans fin.
+        cur.execute("""UPDATE ref.journal SET fin = now(), statut = 'échec',
+                       message = 'interrompu : un nouveau chargement de la même source a démarré'
+                       WHERE source_id = %s AND statut = 'en cours'""", (source_id,))
         cur.execute("INSERT INTO ref.journal (source_id) VALUES (%s) RETURNING id", (source_id,))
         jid = cur.fetchone()[0]
     cnx.commit()
