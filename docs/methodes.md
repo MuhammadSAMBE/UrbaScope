@@ -487,3 +487,27 @@ Limites :
 - La conséquence vient du résumé d'effet du bloc A. Elle ne relit pas le règlement de chaque version.
 - Les changements du règlement écrit, sans effet sur le plan, ne sont pas détectés.
 - L'avis de la fiche porte sur la version en vigueur. Les changements l'expliquent mais ne le modifient pas.
+
+### Contrôle de la fiche sur 15 parcelles
+
+Méthode (`etl/python/comparer_gpu.py`, 28/12/2026) :
+
+- 15 parcelles choisies pour couvrir les cas : deux zones, zone A, zone N, zone AU, emplacement réservé, PPRT,
+  taux de taxe par section, DPUR, règle changée, SIS, plusieurs servitudes, SPR, zone changée.
+- Pour chacune, l'API Carto GPU de l'IGN donne les zones, les prescriptions et les servitudes en direct.
+  La fiche donne les siennes depuis la base. La parcelle est réduite de 1 m vers l'intérieur pour écarter les contacts de bord.
+
+Résultat :
+
+- Zones : identiques sur les 15 parcelles.
+- Prescriptions (codes CNIG) : identiques sur les 15 parcelles, de 2 à 11 codes par parcelle.
+- Servitudes (catégories) : identiques sur les 15 parcelles.
+
+Portée et écarts connus :
+
+- L'API Carto et la fiche lisent le même GPU. Le contrôle vérifie le chargement et les croisements, pas le contenu du PLUi.
+- Contre les documents approuvés : les pages du règlement sont celles du bloc A ; la préemption est calée sur l'atlas 5B
+  (écart médian 0,50 m) ; les taux de taxe viennent de la DGFiP ; le zonage des PPRT vient de la DDT.
+- Écarts déjà notés : AC3 typé « Parc National » dans le GPU, « réserves naturelles » dans l'annexe 1A1 ;
+  servitude du lac Luitel sur Vaulnaveys-le-Haut, commune que l'annexe 1A1 ne cite pas ;
+  zonage des PPRN non servi (avis « à vérifier ») ; articles du Code de l'urbanisme non relus sur Légifrance.
