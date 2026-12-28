@@ -15,7 +15,7 @@ AVERTISSEMENT_FICTIF = ("Dossiers fictifs, générés pour la démonstration. Au
 Fichier = Literal["logements", "locaux", "amenager", "demolir"]
 Statut = Literal["incomplet", "en instruction", "en consultation", "décidé"]
 TypeDau = Literal["PCMI", "PC", "DP", "PA", "PD"]
-Insee = Query(None, pattern=r"^[0-9]{2}[0-9AB][0-9]{2}$")
+Insee = Query(None, pattern=r"^(?:[0-9]{2}|2[AB])[0-9]{3}$")
 
 # Délais de droit commun (code de l'urbanisme, R423-23) et majoration d'un mois en abords de monument
 # historique ou en site patrimonial remarquable (R423-24).
