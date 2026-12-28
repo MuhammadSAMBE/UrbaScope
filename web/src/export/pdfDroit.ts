@@ -1,0 +1,44 @@
+import type { Map as CarteML } from "maplibre-gl";
+import { LIBELLES_NIVEAU, PROJETS, lienPage, type Avis, type FaitsDroit, type Projet } from "../donnees/droit";
+
+// Fiche PDF A4 : avis en tête, raisons, règles, sources et dates, mention légale.
+export async function exporterDroitPdf(f: FaitsDroit, avis: Avis, projet: Projet, carte: CarteML): Promise<void> {
+  const { jsPDF } = await import("jspdf");
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const marge = 15;
+  const largeur = 210 - 2 * marge;
+  let y = marge;
+  const ligne = (texte: string, taille = 10, gras = false) => {
+    doc.setFont("helvetica", gras ? "bold" : "normal");
+    doc.setFontSize(taille);
+    for (const l of doc.splitTextToSize(texte, largeur) as string[]) {
+      if (y > 280) { doc.addPage(); y = marge; }
+      doc.text(l, marge, y);
+      y += taille * 0.45;
+    }
+    y += 1.5;
+  };
+  const p = f.parcelle;
+  ligne(`Fiche parcelle : ${p.section} ${p.numero}, ${p.commune}`, 15, true);
+  ligne(`Référence cadastrale ${p.idu}. Édition du ${new Date().toLocaleDateString("fr-FR")}.`, 9);
+  ligne("Document d'information sans valeur juridique.", 10, true);
+  ligne(f.mention, 8);
+  ligne(`Avis : ${LIBELLES_NIVEAU[avis.niveau]}. Projet : ${PROJETS.find((x) => x.id === projet)?.libelle}. Au vu des données publiées.`, 13, true);
+
+  carte.fitBounds(p.bbox, { padding: 60, maxZoom: 18, duration: 0 });
+  await new Promise<void>((ok) => carte.once("idle", () => ok()));
+  const canvas = carte.getCanvas();
+  const h = Math.min(90, (largeur * canvas.height) / canvas.width);
+  doc.addImage(canvas.toDataURL("image/jpeg", 0.85), "JPEG", marge, y, largeur, h);
+  y += h + 4;
+
+  ligne("Raisons", 12, true);
+  for (const r of avis.raisons) ligne(`[${LIBELLES_NIVEAU[r.niveau]}] ${r.texte}${r.lien ? ` (${r.lien})` : ""}`, 9);
+  ligne("A. Règles du PLUi", 12, true);
+  for (const z of f.regles.zones) ligne(`Zone ${z.libelle} (${z.typezone}) : ${(z.part * 100).toFixed(1)} % de la parcelle. ${z.urlfic ?? ""}`, 9);
+  for (const x of f.regles.prescriptions)
+    ligne(`${x.effet} : ${x.typepsc}-${x.stypepsc} ${x.libelle}. ${lienPage(x.url, x.page) ?? "page non trouvée"}`, 8);
+  ligne("Sources et dates", 12, true);
+  for (const s of f.sources) ligne(`${s.nom}, ${s.producteur}, ${s.licence}${s.version ? `, ${s.version}` : ""}. Téléchargé le ${s.date_telechargement ? new Date(s.date_telechargement).toLocaleDateString("fr-FR") : "?"}.`, 8);
+  doc.save(`fiche_droit_${p.idu}.pdf`);
+}

@@ -5,6 +5,7 @@ import { ESPACES } from "./espaces/registre";
 import { Ads } from "./espaces/Ads";
 import { Sobriete } from "./espaces/Sobriete";
 import { Controle } from "./espaces/Controle";
+import { Droit } from "./espaces/Droit";
 import { Explorateur } from "./espaces/Explorateur";
 import { Foncier } from "./espaces/Foncier";
 import { ETAT_DEFAUT, ecrireEtat, lireEtat, type EtatVue } from "./etat/url";
@@ -12,7 +13,7 @@ import { ETAT_DEFAUT, ecrireEtat, lireEtat, type EtatVue } from "./etat/url";
 export type MajEtat = (p: Partial<EtatVue>) => void;
 
 // Espaces qui ont leur propre composant ; les autres affichent l'explorateur en attendant.
-const ESPACES_ACTIFS = ["explorateur", "controle", "foncier", "ads", "sobriete"];
+const ESPACES_ACTIFS = ["explorateur", "controle", "foncier", "ads", "sobriete", "droit"];
 
 export default function App() {
   const [etat, setEtat] = useState<EtatVue>(() => lireEtat(location.hash, ETAT_DEFAUT));
@@ -70,6 +71,7 @@ export default function App() {
           {espace.id === "foncier" && <Foncier etat={etat} maj={maj} />}
           {espace.id === "ads" && <Ads etat={etat} maj={maj} />}
           {espace.id === "sobriete" && <Sobriete etat={etat} maj={maj} />}
+          {espace.id === "droit" && <Droit etat={etat} maj={maj} />}
           {(espace.id === "explorateur" || (!espace.pret && !ESPACES_ACTIFS.includes(espace.id))) && <Explorateur etat={etat} maj={maj} />}
         </Carte>
         {!espace.pret && !ESPACES_ACTIFS.includes(espace.id) && (

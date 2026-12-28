@@ -1,0 +1,33 @@
+typepsc,stypepsc,effet,resume,document,page,section
+01,00,interdit,"Espace boisé classé : changement d'affectation du sol interdit, coupe et abattage soumis à déclaration préalable.",T1_3,54,"Patrimoine végétal, 2. Régime des espaces boisés classés"
+02,01,informe,"Point de captage d'eau potable avec arrêté de DUP. Les constructions interdites dépendent du périmètre de protection.",T1_1,8,"Article 1.1, périmètres de protection des captages"
+05,01,interdit,"Emplacement réservé à une voie publique : réservé à l'ouvrage prévu, au profit du bénéficiaire nommé.",T6_1,,Liste des emplacements réservés
+05,02,interdit,"Emplacement réservé à un ouvrage public : réservé à l'ouvrage prévu, au profit du bénéficiaire nommé.",T6_1,,Liste des emplacements réservés
+05,03,interdit,"Emplacement réservé à une installation d'intérêt général : réservé à l'ouvrage prévu, au profit du bénéficiaire nommé.",T6_1,,Liste des emplacements réservés
+05,04,interdit,"Emplacement réservé à un espace vert ou une continuité écologique : réservé à l'aménagement prévu.",T6_1,,Liste des emplacements réservés
+05,05,oblige,"Emplacement réservé de mixité sociale : tout programme de logements doit respecter le programme fixé par la liste.",T6_2,,Liste des emplacements réservés de mixité sociale
+05,06,limite,"Servitude de localisation : le tracé d'une voie, d'un ouvrage ou d'un espace vert futur est réservé dans la zone.",T6_1,,Liste des emplacements réservés et des servitudes
+05,07,interdit,"Périmètre d'attente (PAPA) : constructions et extensions de plus de 40 m² de surface de plancher interdites, 5 ans au plus.",T1_1,11,Dispositions particulières relatives à l'application des PAPA
+07,01,protège,"Patrimoine bâti protégé : démolition et travaux encadrés par le règlement du patrimoine.",T1_3,,Selon la catégorie de l'élément
+07,02,protège,"Patrimoine paysager protégé : parc, jardin ou espace paysager à conserver.",T1_3,,Selon la catégorie de l'élément
+07,03,protège,"Arbre ou boisement protégé : à conserver, coupe exceptionnelle après déclaration préalable.",T1_3,54,"Patrimoine végétal, 1. Prescriptions au titre des articles L.151-19 et L.151-23"
+07,04,protège,"Zone humide ou espace de bon fonctionnement protégé.",T1_3,60,"9_ Zones humides, espaces de bon fonctionnement"
+14,00,limite,"Secteur de plan masse : implantation et hauteur fixées par le plan masse.",T1_1,19,"Article 4.1, implantation par rapport aux voies"
+15,01,limite,"Règle d'implantation par rapport aux voies et emprises publiques, portée sur le plan.",T1_1,19,"Article 4.1, implantation par rapport aux voies"
+15,03,limite,"Règle d'implantation par rapport aux limites séparatives, portée sur le plan.",T1_1,22,"Article 4.2, implantation par rapport aux limites séparatives"
+16,01,informe,"Bâtiment en zone A ou N désigné comme pouvant changer de destination.",,,
+17,00,oblige,"Secteur de mixité sociale : part de logements sociaux imposée aux programmes de logements.",T1_1,15,"Article 3.3, dispositions en faveur de la mixité sociale"
+18,00,oblige,"Secteur d'OAP : le projet doit être compatible avec l'orientation d'aménagement.",OAP_S,,OAP sectorielle
+18,05,oblige,"OAP paysage et biodiversité : le projet doit être compatible avec l'orientation de son ambiance.",OAP_P,,OAP thématique paysage et biodiversité
+19,00,limite,"Secteur protégé pour la richesse du sol ou du sous-sol.",,,
+22,00,limite,"Mixité commerciale : surface et nature des commerces encadrées.",T1_1,14,"Article 3.1, mixité commerciale et fonctionnelle"
+22,03,limite,"Linéaire commercial protégé : usage des rez-de-chaussée encadré.",T1_1,14,"Article 3.1, mixité commerciale et fonctionnelle"
+25,00,protège,"Cours d'eau ou continuité écologique à maintenir.",T1_1,37,"Article 6.3, continuités écologiques"
+26,01,oblige,"Secteur de performances énergétiques et environnementales renforcées.",T1_1,56,"Article 10.5, secteurs de performances renforcées"
+28,00,oblige,"Condition de desserte : accès imposé ou localisé.",T1_1,51,"Article 8.1, accès"
+29,01,oblige,"Périmètre d'intensification urbaine : emprise au sol et hauteur minimales.",T1_1,24,"Article 4.5, coefficient d'emprise au sol et hauteur minimum"
+37,02,limite,"Règle différenciée entre rez-de-chaussée et étages, pour la mixité fonctionnelle.",T1_1,15,"Article 3.2, règles différenciées entre rez-de-chaussée et étages"
+39,02,limite,"Hauteur maximale portée sur le plan (valeur dans le libellé).",T1_1,25,"Article 4.6, hauteur des constructions"
+42,00,oblige,"Surfaces végétalisées ou perméables : part minimale modulée (valeur dans le libellé).",T1_1,33,"Article 6.2, surfaces végétalisées ou perméables"
+44,00,oblige,"Secteur de stationnement : nombre de places fixé par le règlement selon le secteur.",T1_1,40,"Article 7.1, stationnement des véhicules motorisés"
+47,03,informe,"Zonage d'assainissement collectif.",T1_1,52,"Article 9.2, eaux usées domestiques"

@@ -90,12 +90,15 @@ th, td { text-align: left; padding: 4px; border-bottom: 1px solid var(--trait); 
 .pied-carte { position: absolute; bottom: 0; left: 140px; right: 0; font-size: 0.75em; background: color-mix(in srgb, var(--fond) 88%, transparent); color: var(--texte); padding: 3px 8px; z-index: 2; }
 
 @media (max-width: 760px) {
-  .appli { grid-template-columns: 1fr; grid-template-rows: auto 55vh 1fr; }
-  .appli.panneau-ferme { grid-template-columns: 1fr; grid-template-rows: auto 1fr 36px; }
+  /* minmax(0, 1fr) : sans lui, le titre long de la liste des espaces élargit toute la page. */
+  .appli { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 55vh 1fr; }
+  .appli.panneau-ferme { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr 36px; }
   .panneau { grid-row: 3; border-right: 0; border-top: 1px solid var(--trait); }
   .principal { grid-row: 2; }
   .panneau-ferme .replier { writing-mode: horizontal-tb; height: auto; }
   .mode { display: none; }
+  .entete nav { flex: 1; min-width: 0; }
+  .entete nav select { width: 100%; text-overflow: ellipsis; }
   .pied-carte { left: 0; bottom: 18px; }
 }
 @media print {
@@ -169,3 +172,28 @@ input[type="text"], input:not([type]) { font: inherit; color: var(--texte); padd
 .etapes { padding-left: 18px; margin: 6px 0; }
 .etapes li { margin-bottom: 2px; }
 .pastille.alerte { background: #ffffff; border: 2.5px solid #CC3311; border-radius: 50%; }
+
+/* Fiche parcelle, droit de l'urbanisme. Couleurs « bright » de Paul Tol, toujours doublées d'un libellé. */
+.projets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
+.verdict { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; margin: 8px 0; border-left: 6px solid; background: var(--fond-2); }
+.verdict-niveau { font-size: 1.35em; font-weight: 700; }
+.verdict-favorable { border-color: #228833; }
+.verdict-sous_conditions { border-color: #CCBB44; }
+.verdict-defavorable { border-color: #EE6677; }
+.verdict-a_verifier { border-color: #4477AA; }
+.raisons { padding-left: 0; list-style: none; }
+.raisons li { margin: 4px 0; padding-left: 8px; border-left: 3px solid var(--trait); }
+.raisons .etiquette { font-weight: 600; font-size: 0.85em; }
+.raisons .raison-defavorable { border-left-color: #EE6677; }
+.raisons .raison-sous_conditions { border-left-color: #CCBB44; }
+.raisons .raison-a_verifier { border-left-color: #4477AA; }
+.raisons .raison-favorable { border-left-color: #228833; }
+.effet h4 { display: flex; align-items: center; gap: 6px; margin: 10px 0 4px; }
+.effet ul { margin: 0; padding-left: 18px; }
+.effet li { margin: 3px 0; }
+.effet-interdit { background: #EE6677; }
+.effet-limite { background: #CCBB44; }
+.effet-oblige { background: #4477AA; }
+.effet-protège { background: #228833; }
+.effet-informe { background: #BBBBBB; }
+.droit details summary { font-weight: 600; cursor: pointer; margin-top: 10px; }
