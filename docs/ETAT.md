@@ -115,9 +115,9 @@ Trois points à savoir expliquer :
 
 ## Bloqué
 
-- Archive ZIP CNIG du PLUi et version du 05/03/2026 : site du GPU en maintenance (HTTP 503) le 23/12/2026, à 19 h 17, 21 h 30 et 22 h 25. Bloque aussi le modèle cnig_PLUi_2024 du validateur.
+- Archive ZIP CNIG du PLUi et version du 05/03/2026 : site du GPU en maintenance (HTTP 503) le 23/12/2026, à 19 h 17, 21 h 30 et 22 h 25. Bloque aussi le modèle cnig_PLUi_2024 du validateur. Le 28/12/2026, l'API du GPU répond de nouveau : 16 documents pour la partition, un seul en production (`1ec64ec9c97708447e9c68179b3ab20a`, déposé le 12/10/2026). Les autres sont marqués supprimés : l'archive du 05/03/2026 n'est peut-être plus servie.
 
 ## Prochaine action
 
 - Espace 6 : rôles agent, élu, public dans l'API ; brouillon de zonage dans le schéma `edition` ; Terra Draw avec accrochage ; contrôle CNIG avant enregistrement ; historique, comparaison et retour arrière.
-- Revenir au GPU (archive ZIP, version du 05/03/2026, modèle cnig_PLUi_2024 du validateur) pour la comparaison avec ignf/validator.
+- Reprendre le GPU, qui répond depuis le 28/12/2026 : archive ZIP du document en production, contrôle de `lib_idzone`, modèle cnig_PLUi_2024 du validateur, comparaison avec ignf/validator. Tester si une version supprimée reste téléchargeable.
