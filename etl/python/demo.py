@@ -233,6 +233,23 @@ def ads() -> None:
     fermer()
 
 
+def sobriete() -> None:
+    """Espace 5 : bilan par commune, flux annuels par commune et destination, textes de loi."""
+    from api.routes import sobriete as api
+    from api.db import lignes
+    dossier = SORTIE / "sobriete"
+    if dossier.exists():
+        shutil.rmtree(dossier)
+    _ecrire(dossier / "communes.json", api.communes())
+    _ecrire(dossier / "flux.json", lignes("SELECT insee, annee, usage, surface_ha FROM diffusion.conso_annuelle ORDER BY insee, annee, usage"))
+    _ecrire(dossier / "textes.json", api.textes())
+    with connexion() as cnx:
+        _sources(cnx)
+    log.info("sobriété : %.1f Mo", sum(f.stat().st_size for f in dossier.rglob("*")) / 1e6)
+    from api.db import fermer
+    fermer()
+
+
 def main(etapes: list[str]) -> None:
     if not etapes:
         if SORTIE.exists():
@@ -249,6 +266,8 @@ def main(etapes: list[str]) -> None:
         foncier()
     if not etapes or "ads" in etapes:
         ads()
+    if not etapes or "sobriete" in etapes:
+        sobriete()
     trop_gros = [f for f in SORTIE.rglob("*") if f.is_file() and f.stat().st_size > MAX_OCTETS]
     total = sum(f.stat().st_size for f in SORTIE.rglob("*") if f.is_file())
     log.info("démo : %.1f Mo au total", total / 1e6)

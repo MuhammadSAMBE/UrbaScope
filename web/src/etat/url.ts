@@ -96,6 +96,7 @@ export function ecrireEtat(e: EtatVue): string {
     if (e.gravite) p.set("grav", e.gravite);
     if (e.onglet !== "anomalies") p.set("onglet", e.onglet);
   }
+  if (e.espace === "sobriete" && e.onglet !== "anomalies") p.set("onglet", e.onglet);
   if (e.espace === "ads") {
     if (e.onglet !== "anomalies") p.set("onglet", e.onglet);
     if (e.annee) p.set("an", String(e.annee));
