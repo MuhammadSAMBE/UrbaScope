@@ -55,6 +55,20 @@ Les chaînes vides du flux restent des chaînes vides. Le contrôle CNIG doit di
 | parcelle_indicateur | idu, insee, surface_m2, typezone, zone_libelle, pente_pct, bati_m2, part_bati, emprise, part_emprise, part_inconstructible, emplacement_reserve, oap, paysage, risque, patrimoine, largeur_m, entoure | | m², part de 0 à 1, m | calcul, parcelles en zone U et AU |
 | emprise_decoupe, psc_foncier | categorie ou effet, geom | | | fusion par catégorie puis découpage en 256 sommets |
 
+## foncier, consommation d'espaces (espace 5)
+
+| Table | Champ | Type | Unité | Source |
+|---|---|---|---|---|
+| conso_flux | insee, annee (flux du 1er janvier au 1er janvier suivant), usage (habitat, activite, mixte, route, fer, inconnu), surface_m2 | | m² | Cerema, colonnes `artAAusageAA+1` |
+| conso_commune | insee, nom, naf11art21_m2, naf21art25_m2, naf11art25_m2, naf11art22_m2, surface_commune_m2, part_consommee_1125_pct | | m², % | Cerema, totaux publiés |
+| conso_commune | pop11, pop16, pop22, men11, men16, men22, emp11, emp16, emp22 | entier | habitants, ménages, emplois | Cerema, d'après l'INSEE |
+
+## obs
+
+| Table | Champ | Type | Unité | Source |
+|---|---|---|---|---|
+| rp_serie | insee, annee, mesure (population, logements, residences_principales, residences_secondaires, logements_vacants), valeur | | effectif estimé, décimal | INSEE, série historique du recensement |
+
 ## ads
 
 | Table | Champ | Type | Unité | Source |
@@ -77,3 +91,4 @@ Vues lues par l'API et Martin avec le rôle `urba_lecteur`. Elles ne contiennent
 Espace 2 : `regle`, `controle_bilan`, `anomalie_l93`, `migration_regle`, `migration_bilan`, `migration_journal`, `migration_comparaison` (vues) ; `anomalie`, `anomalie_repere`, `zone_controle` (vues matérialisées en EPSG:3857). `anomalie` exclut les règles systématiques.
 Espace 3 : `dvf_prix`, `dvf_bilan`, `dvf_periode` (vues d'agrégats, sans vente) ; `parcelle_candidate` (vue matérialisée en EPSG:3857, parcelles de 150 m² et plus bâties à moins de 30 %) et `parcelle_candidate_l93` ; fonctions `dvf_secteur`, `secteur_zonage`, `secteur_bati` (SECURITY DEFINER, agrégats seulement).
 Espace 4 : `sitadel_precision`, `sitadel_commune` (vues d'agrégats) ; `sitadel_carreau` (vue matérialisée, carreaux de 200 m en EPSG:3857, sans référence cadastrale) ; `ads_dossier`, `ads_evenement`, `ads_consultation` (vues des dossiers fictifs, point de la parcelle en EPSG:4326).
+Espace 5 : `conso_annuelle` (flux en ha par commune, année et destination) ; `conso_bilan` (par commune : consommation 2011-2021 et 2021-2025, enveloppe indicative, part consommée, recensements 2012 et 2023, m² d'habitat par logement supplémentaire, logements autorisés 2021-2024).

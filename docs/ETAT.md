@@ -89,9 +89,29 @@ Trois points à savoir expliquer :
 2. Le calcul de la date limite : dossier complet, délai de droit commun, majoration AC1 ou AC4.
 3. Ce qui est réel et ce qui est fictif : parcelles, servitudes et règles réelles ; dossiers inventés et marqués d'un X.
 
+### Espace 5, sobriété foncière : terminé
+
+Ce qui marche, sur les 49 communes :
+- Consommation d'espaces du Cerema 2011 à 2025 : 455,1 ha, dont 71 % pour l'habitat. Barres par année et destination, carte, tableau liés.
+- Trajectoire indicative 2021-2031 : métropole à 64 % de son enveloppe après 4 ans sur 10 ; 8 communes à 100 % ou plus.
+- Recensements 2012 et 2023 : +10 634 habitants, +26 592 logements dont +7 733 vacants ; m² d'habitat par logement supplémentaire ; logements autorisés Sitadel.
+- Textes de loi vérifiés le 28/12/2026, avec la page lue pour chacun.
+- Démo : les mêmes vues depuis 0,3 Mo de JSON.
+
+Tests lancés : 142 tests pytest dont 9 sur la sobriété, 5 fichiers de tests SQL, 21 tests Vitest, 16 parcours Playwright en mode complet et en démo.
+
+Corrections faites en passant : motif du code INSEE (la Corse s'écrit 2A ou 2B en tête) dans toutes les routes.
+
+Limites : enveloppe du SRADDET et du SCoT non chargée ; textes lus hors Légifrance ; unité du fichier contraire au dictionnaire, contrôlée par un test.
+
+Trois points à savoir expliquer :
+1. Pourquoi les surfaces sont en m² malgré le dictionnaire, et le test qui le prouve.
+2. Pourquoi la trajectoire est indicative : la répartition passe par le SRADDET et le SCoT.
+3. Pourquoi Grenoble consomme peu d'espace NAF tout en gagnant 8 775 logements : la mesure ignore le renouvellement urbain.
+
 ## En cours
 
-- Espace 5, sobriété foncière.
+- Espace 6, édition en ligne.
 
 ## Bloqué
 
@@ -99,5 +119,5 @@ Trois points à savoir expliquer :
 
 ## Prochaine action
 
-- Espace 5 : charger la consommation d'espaces du Cerema (conso_com.csv, 32,6 Mo), carte et graphiques liés, trajectoire ZAN citée dans la loi.
+- Espace 6 : rôles agent, élu, public dans l'API ; brouillon de zonage dans le schéma `edition` ; Terra Draw avec accrochage ; contrôle CNIG avant enregistrement ; historique, comparaison et retour arrière.
 - Revenir au GPU (archive ZIP, version du 05/03/2026, modèle cnig_PLUi_2024 du validateur) pour la comparaison avec ignf/validator.
