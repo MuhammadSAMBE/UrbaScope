@@ -77,7 +77,10 @@ export function Controle({ etat, maj }: Props) {
   useEffect(() => setPage(0), [etat.jeu, filtres]);
   useEffect(() => {
     setListe(null);
-    anomalies(etat.jeu, filtres, PAGE, page * PAGE).then(setListe).catch(() => setErreur("Liste des anomalies indisponible."));
+    // Une réponse lente d'un filtre précédent ne doit pas écraser la liste en cours.
+    let actif = true;
+    anomalies(etat.jeu, filtres, PAGE, page * PAGE).then((l) => actif && setListe(l)).catch(() => actif && setErreur("Liste des anomalies indisponible."));
+    return () => { actif = false; };
   }, [etat.jeu, filtres, page]);
 
   // Couches : ajout une fois, masquage des couches de l'explorateur, retrait au départ de l'espace.

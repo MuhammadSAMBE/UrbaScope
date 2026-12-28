@@ -154,13 +154,18 @@ function VuePrix({ etat, maj }: Props) {
   }, []);
   useEffect(() => {
     setGroupes(null);
-    prix("commune", typologie, etat.annee).then(setGroupes).catch(() => setErreur("Prix DVF indisponibles. Lancez make charger."));
-    prix("typezone", typologie, etat.annee).then(setZones).catch(() => setZones([]));
-    serie("metropole", "200040715", typologie).then(setMetropole).catch(() => setMetropole([]));
+    // Ignore les réponses d'une typologie ou d'une période déjà quittée.
+    let actif = true;
+    prix("commune", typologie, etat.annee).then((g) => actif && setGroupes(g)).catch(() => actif && setErreur("Prix DVF indisponibles. Lancez make charger."));
+    prix("typezone", typologie, etat.annee).then((z) => actif && setZones(z)).catch(() => actif && setZones([]));
+    serie("metropole", "200040715", typologie).then((s) => actif && setMetropole(s)).catch(() => actif && setMetropole([]));
+    return () => { actif = false; };
   }, [typologie, etat.annee]);
   useEffect(() => {
     if (!focus) return setSerieCommune([]);
-    serie("commune", focus, typologie).then(setSerieCommune).catch(() => setSerieCommune([]));
+    let actif = true;
+    serie("commune", focus, typologie).then((s) => actif && setSerieCommune(s)).catch(() => actif && setSerieCommune([]));
+    return () => { actif = false; };
   }, [focus, typologie]);
 
   const seuils = useMemo(() => quintiles((groupes ?? []).map((g) => g.prix_m2_median)), [groupes]);

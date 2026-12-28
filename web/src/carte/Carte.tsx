@@ -59,7 +59,8 @@ export function Carte({ centre, zoom, onDeplacement, children }: Props) {
     });
     m.addControl(new NavigationControl({ visualizePitch: true }), "top-right");
     m.addControl(new ScaleControl({ unit: "metric", maxWidth: 120 }), "bottom-left");
-    m.on("load", () => {
+    // style.load et non load : load attend toutes les tuiles du fond, une tuile IGN lente bloquerait l'interface.
+    m.once("style.load", () => {
       // En démo, plusieurs couches partagent le même fichier PMTiles : une source par fichier.
       for (const nom of COUCHES_VECTEUR) {
         const url = urlSource(nom);
