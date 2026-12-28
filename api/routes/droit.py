@@ -97,17 +97,40 @@ def preemption(idu: str, insee: str) -> dict:
             "notice_url": PREEMPTION + "5A_Notice_annexes_preemption.pdf", "atlas_url": PREEMPTION + "5B_ATLAS_PREEMPTION.pdf"}
 
 
+ANNEXES_RISQUES = "https://sitdl.lametro.fr/urba_posplu/PLUI_GAM/5_Annexes/01_Servitudes_Utilite_publique/"
+# Taxe d'aménagement : valeur forfaitaire hors Île-de-France, lue sur service-public.gouv.fr (fiche F23263).
+VALEUR_FORFAITAIRE = {"annee": 2026, "euros_m2": 892, "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F23263",
+                      "verifie": "Fiche vérifiée le 01/01/2026 par la DILA ; lue le 28/12/2026"}
+
+
+def risques(idu: str, insee: str) -> dict:
+    """Bloc D : PPR connus, zonage des PPRT, argiles, sols pollués, séisme, radon, taxe d'aménagement."""
+    return {
+        "commune": ligne("SELECT sismicite_code, sismicite, radon_classe FROM diffusion.commune_risque WHERE insee = %s", (insee,)),
+        "ppr": lignes("""SELECT id_gaspar, famille, libelle, modele, date_modification, zonage_existe, types
+                         FROM diffusion.ppr_commune WHERE insee = %s ORDER BY famille, libelle""", (insee,)),
+        "pprt": lignes("""SELECT id_gaspar, nom, codezone, typereg, urlfic, part FROM diffusion.parcelle_pprt
+                          WHERE idu = %s ORDER BY part DESC""", (idu,)),
+        "argile": lignes("SELECT classe, part FROM diffusion.parcelle_argile WHERE idu = %s ORDER BY classe DESC", (idu,)),
+        "sis": lignes("SELECT id_inventaire, nom, part FROM diffusion.parcelle_sis WHERE idu = %s", (idu,)),
+        "taxe": ligne("""SELECT taux_communal, origine, date_effet, taux_departemental, date_effet_departement
+                         FROM diffusion.parcelle_ta WHERE idu = %s""", (idu,)),
+        "valeur_forfaitaire": VALEUR_FORFAITAIRE,
+        "annexes_url": ANNEXES_RISQUES,
+    }
+
+
 LISTE_SUP = ("https://sitdl.lametro.fr/urba_posplu/PLUI_GAM/5_Annexes/01_Servitudes_Utilite_publique/"
              "1A_Liste_SUP/1A1_Liste_Recap_SUP.pdf")
 SOURCES = ("gpu_plui", "gam_reglement", "etalab_cadastre", "gpu_sup", "gpu_sup_actes", "gam_liste_sup",
-           "gam_notice_preemption", "gam_atlas_preemption")
+           "gam_notice_preemption", "gam_atlas_preemption", "georisques_api", "georisques_wfs", "ddt38_pprt", "dgfip_ta")
 
 
 @router.get("/parcelles/{idu}", summary="Faits de droit de l'urbanisme d'une parcelle",
-            description="Règles du PLUi avec leur effet, leur code CNIG et leur page du règlement ; servitudes d'utilité publique avec acte et gestionnaire ; préemption.")
+            description="Règles du PLUi avec leur effet, leur code CNIG et leur page du règlement ; servitudes d'utilité publique avec acte et gestionnaire ; préemption ; risques et taxe d'aménagement.")
 def faits(idu: str = Path(..., pattern=IDU)) -> dict:
     p = _parcelle(idu)
     sources = lignes("""SELECT source_id, nom, producteur, licence, version, date_version, date_telechargement, url
                         FROM ref.source WHERE source_id = ANY(%s) ORDER BY source_id""", (list(SOURCES),))
     return {"parcelle": p, "regles": regles(idu), "servitudes": servitudes(idu, p["insee"]),
-            "preemption": preemption(idu, p["insee"]), "sources": sources, "mention": MENTION}
+            "preemption": preemption(idu, p["insee"]), "risques": risques(idu, p["insee"]), "sources": sources, "mention": MENTION}

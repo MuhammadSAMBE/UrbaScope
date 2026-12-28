@@ -75,3 +75,25 @@ def test_preemption_planches_calees(admin):
         cur.execute("SELECT count(*), max(erreur_p90_m) FROM foncier.preemption_planche WHERE statut = 'calée'")
         n, p90 = cur.fetchone()
     assert n >= 200 and p90 < 2
+
+
+def test_risques_pprt_et_taxe(client):
+    r = client.get("/droit/parcelles/38200000BC0013").json()["risques"]
+    assert any(z["typereg"] == "04" for z in r["pprt"])
+    assert r["commune"]["sismicite_code"] == "4"
+    assert r["taxe"]["taux_departemental"] == 2.5 and r["taxe"]["taux_communal"] >= 1
+    assert r["valeur_forfaitaire"]["euros_m2"] == 892
+
+
+def test_taxe_par_section(admin):
+    # Trois sections de Grenoble ont un taux majoré de 17 % sans numéro de parcelle.
+    with admin.cursor() as cur:
+        cur.execute("SELECT count(*), min(taux_communal) FROM foncier.parcelle_ta WHERE origine = 'section'")
+        n, t = cur.fetchone()
+    assert n > 0 and t == 17
+
+
+def test_argile_classes(admin):
+    with admin.cursor() as cur:
+        cur.execute("SELECT array_agg(DISTINCT classe ORDER BY classe) FROM planif.argile")
+        assert cur.fetchone()[0] == [1, 2, 3]

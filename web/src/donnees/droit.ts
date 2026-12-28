@@ -55,11 +55,25 @@ export interface Preemption {
   commune: { part_calee: number; planches_calees: number; planches_non_calees: number } | null;
   notice_url: string; atlas_url: string;
 }
+export interface TypeReg { code: string; libelle: string; nom?: string; codeZone?: string }
+export interface Risques {
+  commune: { sismicite_code: string | null; sismicite: string | null; radon_classe: string | null } | null;
+  ppr: { id_gaspar: string; famille: "PPRN" | "PPRT" | "PPRM"; libelle: string | null; modele: string | null;
+    date_modification: string | null; zonage_existe: boolean | null; types: TypeReg[] }[];
+  pprt: { id_gaspar: string; nom: string | null; codezone: string | null; typereg: string | null; urlfic: string | null; part: number }[];
+  argile: { classe: 1 | 2 | 3; part: number }[];
+  sis: { id_inventaire: string; nom: string | null; part: number }[];
+  taxe: { taux_communal: number | null; origine: "parcelle" | "section" | "commune" | null; date_effet: string | null;
+    taux_departemental: number | null; date_effet_departement: string | null } | null;
+  valeur_forfaitaire: { annee: number; euros_m2: number; source: string; verifie: string };
+  annexes_url: string;
+}
 export interface FaitsDroit {
   parcelle: { idu: string; insee: string; commune: string; section: string; numero: string; contenance: number | null; surface_m2: number; bbox: BBox; geometrie?: Geometry };
   regles: { zones: ZoneDroit[]; prescriptions: PrescriptionDroit[]; document: { idurba: string; datappro: string; nomproc: string | null } | null };
   servitudes?: { touchees: ServitudeDroit[]; absentes: SupAbsente[]; liste_url: string };
   preemption?: Preemption;
+  risques?: Risques;
   sources: (Source & { url?: string | null })[];
   mention: string;
 }
@@ -196,6 +210,48 @@ export function avisServitude(s: ServitudeDroit, projet: Projet, toutes: Servitu
   return r("sous_conditions", s.resume ?? s.titre ?? "servitude, règles fixées par l'acte.");
 }
 
+// Types de zone réglementaire des PPRT, libellés par Géorisques (base Gaspar).
+const INTERDICTION_PPRT = new Set(["03", "04", "05", "06"]);
+const STRICTE_PPRT = new Set(["04", "05", "06"]);
+
+/** Avis d'une zone de PPRT. Le règlement du PPRT fixe la règle exacte : on renvoie vers lui. */
+export function avisPprt(z: Risques["pprt"][number], projet: Projet, libelles: Map<string, string>): Raison | null {
+  if (projet === "demolition") return null;
+  const type = z.typereg ?? "";
+  const libelle = libelles.get(type) ?? `type ${type}`;
+  const nom = `PPRT, ${z.nom ?? z.codezone ?? "zone"} (${libelle}, ${pct(z.part)} de la parcelle)`;
+  const r = (niveau: Niveau, texte: string): Raison => ({ niveau, bloc: "D", texte: `${nom} : ${texte}`, regle: `PPRT ${z.codezone ?? ""}`.trim(), lien: z.urlfic });
+  if (!INTERDICTION_PPRT.has(type)) return r("sous_conditions", "règlement du PPRT à respecter.");
+  if (z.part < PART_DECISIVE) return r("sous_conditions", "implanter le projet hors de cette zone.");
+  if (projet === "maison" || projet === "division")
+    return z.part >= PART_ENTIERE ? r("defavorable", "construction nouvelle interdite par le zonage du PPRT.")
+      : r("sous_conditions", "implanter le projet hors de cette zone.");
+  if (projet === "extension") return r(STRICTE_PPRT.has(type) ? "defavorable" : "a_verifier", "extension à confronter au règlement du PPRT.");
+  return r("a_verifier", "clôture à confronter au règlement du PPRT.");
+}
+
+export function avisRisques(f: FaitsDroit, projet: Projet): Raison[] {
+  const r = f.risques;
+  if (!r) return [];
+  const libelles = new Map(r.ppr.filter((p) => p.famille === "PPRT").flatMap((p) => p.types.map((t) => [t.code, t.libelle] as [string, string])));
+  const out = r.pprt.map((z) => avisPprt(z, projet, libelles)).filter((x): x is Raison => !!x);
+  if (projet !== "demolition" && projet !== "cloture")
+    for (const s of r.sis)
+      out.push({ niveau: "a_verifier", bloc: "D", regle: "SIS",
+        texte: `Secteur d'information sur les sols ${s.nom ?? s.id_inventaire} (${pct(s.part)} de la parcelle) : état du sol à vérifier avec le service instructeur.` });
+  return out;
+}
+
+/** Exemple chiffré de taxe d'aménagement : maison de 120 m² en résidence principale, sans stationnement ni piscine. */
+export function exempleTaxe(r: Risques, surface = 120): { base: number; communal: number; departemental: number } | null {
+  const t = r.taxe;
+  if (!t || t.taux_communal == null || t.taux_departemental == null) return null;
+  const v = r.valeur_forfaitaire.euros_m2;
+  // Abattement de 50 % sur les 100 premiers m² d'une résidence principale (service-public.gouv.fr, fiche F23263).
+  const base = Math.min(surface, 100) * v * 0.5 + Math.max(surface - 100, 0) * v;
+  return { base, communal: Math.round((base * t.taux_communal) / 100), departemental: Math.round((base * t.taux_departemental) / 100) };
+}
+
 const pire = (a: Niveau, b: Niveau): Niveau => (RANG[b] > RANG[a] ? b : a);
 
 /** Combine les zones : une parcelle sur deux zones peut accueillir le projet dans la plus favorable. */
@@ -227,6 +283,7 @@ export function evaluer(f: FaitsDroit, projet: Projet): Avis {
     const r = avisServitude(s, projet, sup.touchees, sup.liste_url);
     if (r) raisons.push(r);
   }
+  raisons.push(...avisRisques(f, projet));
   const niveau = raisons.reduce<Niveau>((n, r) => pire(n, r.niveau), "favorable");
   raisons.sort((a, b) => RANG[b.niveau] - RANG[a.niveau]);
   return { niveau, raisons };

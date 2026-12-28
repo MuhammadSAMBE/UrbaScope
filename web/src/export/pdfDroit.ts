@@ -1,5 +1,5 @@
 import type { Map as CarteML } from "maplibre-gl";
-import { LIBELLES_NIVEAU, PROJETS, lienPage, type Avis, type FaitsDroit, type Projet } from "../donnees/droit";
+import { LIBELLES_NIVEAU, PROJETS, exempleTaxe, lienPage, type Avis, type FaitsDroit, type Projet } from "../donnees/droit";
 
 // Fiche PDF A4 : avis en tête, raisons, règles, sources et dates, mention légale.
 export async function exporterDroitPdf(f: FaitsDroit, avis: Avis, projet: Projet, carte: CarteML): Promise<void> {
@@ -59,6 +59,18 @@ export async function exporterDroitPdf(f: FaitsDroit, avis: Avis, projet: Projet
       ligne(`${d.type} ${d.secteur || "commune"} : délibération du ${d.dates}. Notice 5A, page ${d.page}.`, 8);
     for (const k of f.preemption.planches)
       ligne(`Atlas 5B, planche ${k.planche} (page ${k.page}) : ${k.statut}${k.erreur_mediane_m != null ? `, écart médian ${k.erreur_mediane_m} m, 90 % sous ${k.erreur_p90_m} m` : ""}.`, 8);
+  }
+  if (f.risques) {
+    const r = f.risques;
+    ligne("D. Risques et taxe d'aménagement", 12, true);
+    for (const p of r.ppr) ligne(`${p.famille} : ${p.libelle ?? p.id_gaspar}${p.date_modification ? `, mis à jour le ${new Date(p.date_modification).toLocaleDateString("fr-FR")}` : ""}.`, 8);
+    for (const z of r.pprt) ligne(`Zone de PPRT ${z.nom ?? z.codezone} : ${(z.part * 100).toFixed(1)} % de la parcelle. ${z.urlfic ?? ""}`, 8);
+    ligne(`Argiles : ${r.argile.length ? r.argile.map((a) => `classe ${a.classe} sur ${(a.part * 100).toFixed(0)} %`).join(", ") : "hors zones exposées cartographiées"}. `
+      + `SIS : ${r.sis.length ? r.sis.map((s) => s.nom ?? s.id_inventaire).join(", ") : "aucun trouvé dans les données publiées"}. `
+      + `Sismicité : ${r.commune?.sismicite ?? "?"}. Radon : catégorie ${r.commune?.radon_classe ?? "?"}.`, 8);
+    const ex = exempleTaxe(r);
+    if (r.taxe) ligne(`Taxe d'aménagement : part intercommunale ${r.taxe.taux_communal} %, part départementale ${r.taxe.taux_departemental} %.`
+      + (ex ? ` Exemple, maison de 120 m² en résidence principale : ${ex.communal} € + ${ex.departemental} € = ${ex.communal + ex.departemental} €.` : ""), 8);
   }
   ligne("Sources et dates", 12, true);
   for (const s of f.sources) ligne(`${s.nom}, ${s.producteur}, ${s.licence}${s.version ? `, ${s.version}` : ""}. Téléchargé le ${s.date_telechargement ? new Date(s.date_telechargement).toLocaleDateString("fr-FR") : "?"}.`, 8);

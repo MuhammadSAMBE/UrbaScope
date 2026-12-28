@@ -118,7 +118,8 @@ Volet droit de l'urbanisme, demandé le 28/12/2026 (section 14 du cahier des cha
 3. Fait. Bloc B, servitudes : actes, gestionnaires, annexe 1A1 (28 catégories), catégories absentes par commune. 49 communes.
 4. Fait. Bloc C, préemption : 219 planches calées sur 242 ; DPU par le zonage, DPUR et ZAD par l'atlas. 49 communes.
    Reste : couche des périmètres sur la carte (avec la démo).
-5. Bloc D, risques et taxes : zonage des PPR distinct de l'enveloppe, séisme, radon, argiles, sols pollués ; taxe d'aménagement.
+5. Fait. Bloc D : PPRT par zone, enveloppe des PPRN, argiles, SIS, séisme, radon ; taxe d'aménagement avec exemple. 49 communes.
+   Bloqué : zonage des PPRN de l'Isère (WFS « Unauthorized »). L'avis reste « à vérifier » dans l'enveloppe.
 6. Bloc E, autorisations : projet simple, article du Code de l'urbanisme vérifié, avis ABF, permis Sitadel proches.
 7. Bloc F, ce qui a changé : deux versions du PLUi, avant, après, conséquence.
 8. Fiche parcelle avec un avis en tête ; contrôle sur 15 parcelles ; tests.
@@ -136,4 +137,9 @@ Chaque bloc : 3 communes pilotes, puis les 49. Captures ordinateur et téléphon
 
 ## Prochaine action
 
-- Bloc D, risques et taxes : zonage des PPR (annexes 1D, 1E, 1F), séisme, radon, argiles, sols pollués ; taxe d'aménagement.
+- Bloc E, autorisations : formalité du projet, articles du Code de l'urbanisme, avis ABF, permis Sitadel proches.
+
+## Écarts aux consignes, pour le bilan final
+
+- Au début du projet, `python3 --version` et `python3 -c 1` ont été lancés sur la machine hôte par erreur. Sans effet.
+- Le 28/12/2026, `python3 -c 1` a de nouveau été lancé sur l'hôte par erreur, dans un tube. Sans effet.

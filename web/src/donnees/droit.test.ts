@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluer, type FaitsDroit, type PrescriptionDroit, type ServitudeDroit, type SupAbsente, type ZoneDroit } from "./droit";
+import { evaluer, exempleTaxe, type FaitsDroit, type PrescriptionDroit, type Risques, type ServitudeDroit, type SupAbsente, type ZoneDroit } from "./droit";
 
 const zone = (libelle: string, typezone: string, part: number): ZoneDroit =>
   ({ libelle, libelong: null, typezone, urlfic: `https://exemple/${libelle}.pdf`, surface_m2: Math.round(part * 1000), part });
@@ -158,5 +158,42 @@ describe("servitudes d'utilité publique", () => {
   it("catégorie absente des données : l'avis ne change pas", () => {
     const f = avecSup(faits([zone("UC1", "U", 1)]), [], [{ code: "PT3", titre: "Communications", page: 49, plan: null }]);
     expect(evaluer(f, "maison").niveau).toBe("favorable");
+  });
+});
+
+const risques = (extra: Partial<Risques> = {}): Risques => ({
+  commune: { sismicite_code: "4", sismicite: "4 - MOYENNE", radon_classe: "1" },
+  ppr: [{ id_gaspar: "X", famille: "PPRT", libelle: "PPRT", modele: "PPRT", date_modification: null, zonage_existe: true,
+    types: [{ code: "02", libelle: "Prescriptions" }, { code: "04", libelle: "Interdiction stricte" }] }],
+  pprt: [], argile: [{ classe: 2, part: 1 }], sis: [],
+  taxe: { taux_communal: 5, origine: "commune", date_effet: "2026-01-01", taux_departemental: 2.5, date_effet_departement: "2022-01-01" },
+  valeur_forfaitaire: { annee: 2026, euros_m2: 892, source: "https://exemple", verifie: "" }, annexes_url: "https://exemple/", ...extra,
+});
+const zonePprt = (typereg: string, part: number) => ({ id_gaspar: "X", nom: "Zone", codezone: "R", typereg, urlfic: null, part });
+
+describe("risques et taxe", () => {
+  it("zone d'interdiction stricte d'un PPRT sur toute la parcelle : maison défavorable", () => {
+    const f = { ...faits([zone("UC1", "U", 1)]), risques: risques({ pprt: [zonePprt("04", 1)] }) };
+    const a = evaluer(f, "maison");
+    expect(a.niveau).toBe("defavorable");
+    expect(a.raisons[0].texte).toMatch(/Interdiction stricte/);
+  });
+
+  it("zone de prescriptions d'un PPRT : sous conditions", () => {
+    expect(evaluer({ ...faits([zone("UC1", "U", 1)]), risques: risques({ pprt: [zonePprt("02", 1)] }) }, "maison").niveau).toBe("sous_conditions");
+  });
+
+  it("secteur d'information sur les sols : à vérifier", () => {
+    const f = { ...faits([zone("UC1", "U", 1)]), risques: risques({ sis: [{ id_inventaire: "38SIS1", nom: "Site", part: 0.5 }] }) };
+    expect(evaluer(f, "maison").niveau).toBe("a_verifier");
+  });
+
+  it("argiles, séisme et radon ne changent pas l'avis", () => {
+    expect(evaluer({ ...faits([zone("UC1", "U", 1)]), risques: risques() }, "maison").niveau).toBe("favorable");
+  });
+
+  it("taxe : maison de 120 m², abattement sur 100 m², taux 5 % et 2,5 %", () => {
+    // 100 × 892 × 0,5 + 20 × 892 = 62 440 € ; 5 % = 3 122 € ; 2,5 % = 1 561 €.
+    expect(exempleTaxe(risques())).toEqual({ base: 62440, communal: 3122, departemental: 1561 });
   });
 });

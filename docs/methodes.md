@@ -382,3 +382,39 @@ Situation d'une parcelle (`foncier.parcelle_preemption`) :
 
 Part de chaque commune sur des planches calées : Grenoble 99,98 %, Meylan 84 %, Vaulnaveys-le-Haut 53 %.
 Les parties non couvertes sont surtout des forêts et des alpages.
+
+### Bloc D, risques et taxe d'aménagement
+
+Plans de prévention :
+
+- La servitude PM1 ou PM3 du GPU est l'enveloppe du plan. Elle ne dit pas si l'on peut construire.
+- La base Gaspar de Géorisques liste les plans de chaque commune et indique si un zonage existe.
+- Le zonage réglementaire des PPRT de l'Isère est chargé (DDT de l'Isère). Ses types viennent de Gaspar :
+  01 prescriptions hors zone d'aléa, 02 prescriptions, 03 interdiction, 04 interdiction stricte,
+  05 délaissement possible, 06 expropriation possible.
+- Avis pour une maison ou une division : défavorable si une zone 03 à 06 couvre toute la parcelle ;
+  sous conditions si elle n'en couvre qu'une partie ; sous conditions en zone 01 ou 02.
+  Extension : défavorable en zone 04 à 06, à vérifier en zone 03. Le lien mène au règlement du PPRT.
+- Le zonage réglementaire des PPRN de l'Isère n'est pas servi en accès libre le 28/12/2026 :
+  le WFS répond « Unauthorized » et la couche n'est pas dans le WMS. L'avis reste « à vérifier »
+  dans l'enveloppe, avec un lien vers les annexes 1D et 1E du PLUi.
+
+Autres risques :
+
+- Argiles : la couche `ALEARG_REALISE` n'a pas de champ de classe nommé. Son champ `id` vaut 1, 2 ou 3.
+  En 10 points tirés dans les trois valeurs, l'API `/rga` donne la même classe : 1 faible, 2 moyenne, 3 forte.
+  Hors des polygones, l'API ne rend rien. La fiche dit alors « hors des zones exposées cartographiées ».
+- Secteurs d'information sur les sols : une parcelle touchée donne « à vérifier » pour un projet de construction.
+- Séisme et radon : valeur de la commune, affichée sans effet sur l'avis.
+- Argiles, séisme et radon ne changent pas l'avis : ils fixent des règles de construction, pas un droit à construire.
+
+Taxe d'aménagement :
+
+- Taux de la Métropole (SIREN 200040715) : 5 % dans chaque commune, majorés par parcelle ou par section
+  dans certains secteurs (6 à 20 %). Trois sections de Grenoble (HV, HR, HO) ont un taux de 17 % sans numéro de parcelle.
+- Taux du département de l'Isère (SIREN 223800012) : 2,5 % depuis le 01/01/2022.
+- Taux retenu : la délibération la plus récente entrée en vigueur, au niveau de la parcelle, sinon de la section,
+  sinon de la commune. Le jeu ne contient pas encore de taux 2027 pour la Métropole.
+- 30 lignes de 2026 citent une parcelle absente du cadastre chargé : leur taux n'est pas reporté.
+- Exemple : maison de 120 m² en résidence principale, valeur 2026 de 892 € par m², abattement de 50 %
+  sur les 100 premiers m² (service-public.gouv.fr). Base 62 440 €. À 5 % et 2,5 % : 3 122 € et 1 561 €.

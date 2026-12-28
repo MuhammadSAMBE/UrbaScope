@@ -97,3 +97,60 @@ CREATE TABLE IF NOT EXISTS planif.sup_gestionnaire (
     nomgest text,
     PRIMARY KEY (partition, idgest)
 );
+
+-- Bloc D : risques et taxe d'aménagement.
+-- Séisme et radon par commune (API Géorisques).
+CREATE TABLE IF NOT EXISTS ref.commune_risque (
+    insee char(5) PRIMARY KEY,
+    sismicite_code text,
+    sismicite text,
+    radon_classe text
+);
+-- Plans de prévention des risques connus de la base Gaspar, par commune.
+CREATE TABLE IF NOT EXISTS planif.ppr (
+    id_gaspar text NOT NULL,
+    insee char(5) NOT NULL,
+    famille text NOT NULL CHECK (famille IN ('PPRN', 'PPRT', 'PPRM')),
+    libelle text,
+    modele text,
+    date_modification date,
+    zonage_existe boolean,
+    types jsonb,
+    PRIMARY KEY (id_gaspar, insee)
+);
+-- Zonage réglementaire des PPRT de l'Isère (DDT de l'Isère, standard CNIG PPR).
+CREATE TABLE IF NOT EXISTS planif.pprt_zone (
+    gid int PRIMARY KEY,
+    id_gaspar text,
+    nom text,
+    codezone text,
+    typereg text,
+    urlfic text,
+    geom geometry(MultiPolygon, 2154) NOT NULL
+);
+-- Exposition au retrait-gonflement des argiles : 1 faible, 2 moyenne, 3 forte.
+CREATE TABLE IF NOT EXISTS planif.argile (
+    gid int PRIMARY KEY,
+    classe smallint NOT NULL CHECK (classe IN (1, 2, 3)),
+    geom geometry(MultiPolygon, 2154) NOT NULL
+);
+-- Secteurs d'information sur les sols.
+CREATE TABLE IF NOT EXISTS planif.sis (
+    id_inventaire text PRIMARY KEY,
+    nom text,
+    insee char(5),
+    geom geometry(MultiPolygon, 2154) NOT NULL
+);
+-- Taux de taxe d'aménagement votés (DGFiP, application DELTA). Ni parcelle ni section : taux de la commune.
+CREATE TABLE IF NOT EXISTS foncier.ta_taux (
+    siren text NOT NULL,
+    zone_application text NOT NULL,
+    insee char(5),
+    idu char(14),
+    -- Préfixe et section quand le taux vaut pour une section entière, sans numéro de parcelle.
+    section char(5),
+    date_effet date NOT NULL,
+    date_fin date,
+    taux numeric NOT NULL,
+    def_prov text
+);
