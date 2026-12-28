@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import sys
 
-from . import ads, foncier, plui, referentiels, schema, sobriete
+from . import ads, foncier, plui, preemption, referentiels, reglement, schema, servitudes, sobriete
 
 ETAPES = {
     "schema": schema.appliquer,
@@ -17,6 +17,9 @@ ETAPES = {
     "parcelles": referentiels.parcelles,
     "communes_cadastre": referentiels.communes_cadastre,
     "servitudes": referentiels.servitudes,
+    "servitudes_actes": servitudes.charger,
+    "reglement": reglement.charger,
+    "preemption": preemption.charger,
     "dvf": foncier.dvf,
     "batiments": foncier.batiments,
     "emprises": foncier.emprises,

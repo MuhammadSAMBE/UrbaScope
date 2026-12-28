@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluer, type FaitsDroit, type PrescriptionDroit, type ZoneDroit } from "./droit";
+import { evaluer, type FaitsDroit, type PrescriptionDroit, type ServitudeDroit, type SupAbsente, type ZoneDroit } from "./droit";
 
 const zone = (libelle: string, typezone: string, part: number): ZoneDroit =>
   ({ libelle, libelong: null, typezone, urlfic: `https://exemple/${libelle}.pdf`, surface_m2: Math.round(part * 1000), part });
@@ -111,5 +111,52 @@ describe("article 1.1 des zones urbaines", () => {
     const ud = { ...zone("UD3", "U", 1), urlfic: "https://exemple/UD3.pdf", logement: "interdit" as const, logement_secteur: "UD3v", logement_page: 5, logement_extrait: "x" };
     expect(evaluer(faits([ud]), "maison").niveau).toBe("favorable");
     expect(evaluer(faits([{ ...ud, libelle: "UD3v" }]), "maison").niveau).toBe("defavorable");
+  });
+});
+
+const sup = (categorie: string, part: number, extra: Partial<ServitudeDroit> = {}): ServitudeDroit => ({
+  categorie, nom: `Servitude ${categorie}`, typeass: null, typegen: null, geometrie_fictive: false, protection: null,
+  gestionnaire: "DDT38", actes: [], surface_m2: part * 1000, part, titre: null, effet: "limite", resume: "résumé",
+  document: "1A1", document_page: 10, page_liste: 10, plan: null, ...extra,
+});
+const avecSup = (f: FaitsDroit, touchees: ServitudeDroit[], absentes: SupAbsente[] = []) =>
+  ({ ...f, servitudes: { touchees, absentes, liste_url: "https://exemple/1A1.pdf" } });
+
+describe("servitudes d'utilité publique", () => {
+  it("plusieurs servitudes : sous conditions, une raison par servitude", () => {
+    const a = evaluer(avecSup(faits([zone("UC1", "U", 1)]), [sup("I4", 0.3), sup("T1", 0.1)]), "maison");
+    expect(a.niveau).toBe("sous_conditions");
+    expect(a.raisons.filter((r) => r.bloc === "B")).toHaveLength(2);
+  });
+
+  it("enveloppe de PPR : à vérifier", () => {
+    expect(evaluer(avecSup(faits([zone("UC1", "U", 1)]), [sup("PM1", 1)]), "maison").niveau).toBe("a_verifier");
+  });
+
+  it("géométrie fictive : pas de raison", () => {
+    const a = evaluer(avecSup(faits([zone("UC1", "U", 1)]), [sup("A4", 1, { geometrie_fictive: true })]), "maison");
+    expect(a.niveau).toBe("favorable");
+  });
+
+  it("abords AC1 dans le SPR : ne s'appliquent pas, le monument reste", () => {
+    const abords = sup("AC1", 1, { typeass: "Périmètre des abords" });
+    const monument = sup("AC1", 0.2, { typeass: "Monument historique" });
+    const a = evaluer(avecSup(faits([zone("UC1", "U", 1)]), [abords, monument, sup("AC4", 1)]), "maison");
+    expect(a.raisons.filter((r) => r.regle === "AC1")).toHaveLength(1);
+    expect(a.raisons.filter((r) => r.regle === "AC4")).toHaveLength(1);
+  });
+
+  it("site inscrit : avis conforme de l'ABF pour une démolition", () => {
+    const a = evaluer(avecSup(faits([zone("UC1", "U", 1)]), [sup("AC2", 1, { protection: "inscrit" })]), "demolition");
+    expect(a.raisons.find((r) => r.bloc === "B")?.texte).toMatch(/avis conforme/);
+  });
+
+  it("démolition : une ligne électrique ne compte pas", () => {
+    expect(evaluer(avecSup(faits([zone("UC1", "U", 1)]), [sup("I4", 1)]), "demolition").niveau).toBe("favorable");
+  });
+
+  it("catégorie absente des données : l'avis ne change pas", () => {
+    const f = avecSup(faits([zone("UC1", "U", 1)]), [], [{ code: "PT3", titre: "Communications", page: 49, plan: null }]);
+    expect(evaluer(f, "maison").niveau).toBe("favorable");
   });
 });

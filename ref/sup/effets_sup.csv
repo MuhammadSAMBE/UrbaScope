@@ -1,0 +1,11 @@
+code;effet;resume;document;page
+A4;oblige;Passage pour l'entretien du cours d'eau. Règles fixées par l'acte d'institution.;1A1;6
+AC1;protège;Protection d'un monument historique ou de ses abords. Règles fixées par l'acte de protection.;1A1;9
+AC2;protège;Site classé ou inscrit. Travaux modifiant l'état ou l'aspect du site : autorisation spéciale. Site inscrit : avis simple de l'ABF, avis conforme pour une démolition.;T1_3;45
+AC3;protège;Réserve naturelle. Règles fixées par l'acte de classement.;1A1;17
+AC4;protège;Site patrimonial remarquable. Le projet doit être conforme aux règles du SPR (annexe 1C).;T1_1;19
+I4;limite;Servitude autour d'une ligne électrique. Règles fixées par l'acte et le gestionnaire du réseau.;1A1;34
+PM1;limite;Enveloppe d'un plan de prévention des risques naturels. Le zonage et le règlement du PPR disent si l'on peut construire (annexes 1D et 1E).;1A1;39
+PM2;limite;Installation classée ou site menaçant la sécurité ou la salubrité publique. Règles fixées par l'arrêté.;1A1;41
+PM3;limite;Enveloppe d'un plan de prévention des risques technologiques. Le zonage et le règlement du PPRT disent si l'on peut construire (annexe 1F).;1A1;43
+T1;limite;Bordure d'emprise ferroviaire où peuvent s'appliquer des servitudes et obligations propres au chemin de fer.;1A1;52

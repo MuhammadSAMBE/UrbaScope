@@ -13,6 +13,7 @@ import {
 } from "../donnees/droit";
 import type { EtatVue } from "../etat/url";
 import { exporterDroitPdf } from "../export/pdfDroit";
+import { BlocServitudes } from "./DroitServitudes";
 
 const ZOOM_PARCELLES = 15;
 const COUCHES_AUTRES = ["zonage-fond", "zonage-contour", "zonage-libelle", "psc-surf", "psc-surf-contour", "psc-lin", "psc-pct",
@@ -178,6 +179,8 @@ export function Droit({ etat, maj }: Props) {
             {!faits.regles.prescriptions.length && <p>Aucune prescription du PLUi sur la parcelle.</p>}
           </details>
 
+          <BlocServitudes faits={faits} />
+
           <h3>Sources</h3>
           <ul className="aide">
             {faits.sources.map((s) => (
@@ -198,7 +201,7 @@ export function Droit({ etat, maj }: Props) {
   return (
     <>
       {cible && createPortal(panneau, cible)}
-      <PiedCarte ids={["gpu_plui", "gam_reglement", "etalab_cadastre"]} />
+      <PiedCarte ids={["gpu_plui", "gam_reglement", "gpu_sup", "gam_liste_sup", "etalab_cadastre"]} />
     </>
   );
 }

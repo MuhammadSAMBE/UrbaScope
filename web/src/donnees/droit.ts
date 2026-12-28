@@ -37,9 +37,19 @@ export interface PrescriptionDroit {
   libelle_cnig: string | null; page_cnig: number | null; document: string | null; url: string | null; page: number | null;
   methode: string; surface_m2: number | null; part: number | null; longueur_m: number | null;
 }
+export interface ActeSup { type: string | null; decision: string | null; date: string | null; url: string | null }
+export interface ServitudeDroit {
+  categorie: string; nom: string | null; typeass: string | null; typegen: string | null; geometrie_fictive: boolean;
+  protection: "classé" | "inscrit" | null; gestionnaire: string | null; actes: ActeSup[]; surface_m2: number; part: number;
+  titre: string | null; effet: Effet | null; resume: string | null; document: string | null; document_page: number | null;
+  page_liste: number | null; plan: string | null;
+}
+// Catégorie citée pour la commune par l'annexe 1A1 du PLUi, sans périmètre dans les données publiées.
+export interface SupAbsente { code: string; titre: string; page: number; plan: string | null }
 export interface FaitsDroit {
   parcelle: { idu: string; insee: string; commune: string; section: string; numero: string; contenance: number | null; surface_m2: number; bbox: BBox; geometrie?: Geometry };
   regles: { zones: ZoneDroit[]; prescriptions: PrescriptionDroit[]; document: { idurba: string; datappro: string; nomproc: string | null } | null };
+  servitudes?: { touchees: ServitudeDroit[]; absentes: SupAbsente[]; liste_url: string };
   sources: (Source & { url?: string | null })[];
   mention: string;
 }
@@ -140,6 +150,42 @@ export function avisPrescription(x: PrescriptionDroit, projet: Projet): Raison |
   return r("sous_conditions", `${nom}${partTxt} : ${x.resume ?? x.libelle_cnig ?? ""}`);
 }
 
+const REGLEMENT = "https://sitdl.lametro.fr/urba_posplu/PLUI_GAM/3_1_Reglement_ecrit/";
+/** Lien vers le texte qui fonde le résumé d'une servitude : liste 1A1 ou tome du règlement. */
+export function lienServitude(s: ServitudeDroit, listeUrl: string): string | null {
+  if (s.document === "T1_1") return lienPage(`${REGLEMENT}T1_1_REGLES_COMMUNES_LEXIQUE.pdf`, s.document_page);
+  if (s.document === "T1_3") return lienPage(`${REGLEMENT}T1_3_REGLEMENT_PATRIMOINE.pdf`, s.document_page);
+  return lienPage(listeUrl, s.document_page ?? s.page_liste);
+}
+
+const PATRIMOINE = new Set(["AC1", "AC2", "AC4"]);
+const PPR = new Set(["PM1", "PM3"]);
+
+/**
+ * Avis d'une servitude d'utilité publique. L'effet précis est fixé par l'acte : la servitude donne
+ * au mieux « sous conditions ». L'enveloppe d'un PPR ne dit pas si l'on peut construire : « à vérifier ».
+ */
+export function avisServitude(s: ServitudeDroit, projet: Projet, toutes: ServitudeDroit[], listeUrl: string): Raison | null {
+  if (s.geometrie_fictive) return null;
+  // Annexe 1A1, d'après l'article L.621-30 du code du patrimoine : pas d'AC1 dans le périmètre du SPR.
+  // Seul le périmètre des abords tombe : le monument lui-même reste protégé.
+  if (s.categorie === "AC1" && s.typeass === "Périmètre des abords" && toutes.some((t) => t.categorie === "AC4" && t.part >= PART_ENTIERE)) return null;
+  if (projet === "demolition" && !PATRIMOINE.has(s.categorie) && !PPR.has(s.categorie)) return null;
+  const nom = `${s.categorie} ${s.nom ?? s.titre ?? ""}`.trim();
+  const partTxt = ` (${pct(s.part)} de la parcelle)`;
+  const service = s.gestionnaire ? ` Gestionnaire : ${s.gestionnaire}.` : "";
+  const r = (niveau: Niveau, texte: string): Raison =>
+    ({ niveau, bloc: "B", texte: `${nom}${partTxt} : ${texte}${service}`, regle: s.categorie, lien: lienServitude(s, listeUrl) });
+  if (PPR.has(s.categorie)) return r("a_verifier", s.resume ?? "enveloppe d'un plan de prévention des risques.");
+  if (s.categorie === "AC2" && s.protection === "inscrit")
+    return r("sous_conditions", projet === "demolition"
+      ? "site inscrit, démolition soumise à l'avis conforme de l'ABF."
+      : "site inscrit, projet soumis à l'avis simple de l'ABF.");
+  if (s.categorie === "AC2" && s.protection === "classé")
+    return r("sous_conditions", "site classé, travaux modifiant l'état ou l'aspect du site soumis à autorisation spéciale.");
+  return r("sous_conditions", s.resume ?? s.titre ?? "servitude, règles fixées par l'acte.");
+}
+
 const pire = (a: Niveau, b: Niveau): Niveau => (RANG[b] > RANG[a] ? b : a);
 
 /** Combine les zones : une parcelle sur deux zones peut accueillir le projet dans la plus favorable. */
@@ -164,6 +210,11 @@ export function evaluer(f: FaitsDroit, projet: Projet): Avis {
   const raisons: Raison[] = [...avisZones(f.regles.zones, projet)];
   for (const x of f.regles.prescriptions) {
     const r = avisPrescription(x, projet);
+    if (r) raisons.push(r);
+  }
+  const sup = f.servitudes;
+  if (sup) for (const s of sup.touchees) {
+    const r = avisServitude(s, projet, sup.touchees, sup.liste_url);
     if (r) raisons.push(r);
   }
   const niveau = raisons.reduce<Niveau>((n, r) => pire(n, r.niveau), "favorable");

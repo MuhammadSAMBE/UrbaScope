@@ -38,6 +38,18 @@ export async function exporterDroitPdf(f: FaitsDroit, avis: Avis, projet: Projet
   for (const z of f.regles.zones) ligne(`Zone ${z.libelle} (${z.typezone}) : ${(z.part * 100).toFixed(1)} % de la parcelle. ${z.urlfic ?? ""}`, 9);
   for (const x of f.regles.prescriptions)
     ligne(`${x.effet} : ${x.typepsc}-${x.stypepsc} ${x.libelle}. ${lienPage(x.url, x.page) ?? "page non trouvée"}`, 8);
+  if (f.servitudes) {
+    ligne("B. Servitudes d'utilité publique", 12, true);
+    const reelles = f.servitudes.touchees.filter((s) => !s.geometrie_fictive);
+    if (!reelles.length) ligne("Aucune servitude trouvée dans les données publiées.", 9);
+    for (const s of reelles) {
+      const a = s.actes[0];
+      ligne(`${s.categorie} ${s.nom ?? ""} : ${(s.part * 100).toFixed(1)} % de la parcelle. Gestionnaire : ${s.gestionnaire ?? "non publié"}.`
+        + (a ? ` ${a.type ?? "Acte"} du ${a.date ? new Date(a.date).toLocaleDateString("fr-FR") : "?"}. ${a.url ?? ""}` : " Acte non publié."), 8);
+    }
+    if (f.servitudes.absentes.length)
+      ligne(`Catégories citées pour la commune sans périmètre publié (annexe 1A1, plans 1B) : ${f.servitudes.absentes.map((a) => a.code).join(", ")}.`, 8);
+  }
   ligne("Sources et dates", 12, true);
   for (const s of f.sources) ligne(`${s.nom}, ${s.producteur}, ${s.licence}${s.version ? `, ${s.version}` : ""}. Téléchargé le ${s.date_telechargement ? new Date(s.date_telechargement).toLocaleDateString("fr-FR") : "?"}.`, 8);
   doc.save(`fiche_droit_${p.idu}.pdf`);

@@ -99,7 +99,8 @@ th, td { text-align: left; padding: 4px; border-bottom: 1px solid var(--trait); 
   .mode { display: none; }
   .entete nav { flex: 1; min-width: 0; }
   .entete nav select { width: 100%; text-overflow: ellipsis; }
-  .pied-carte { left: 0; bottom: 18px; }
+  /* Sur téléphone, le pied reste lisible sans masquer la carte : trois lignes, le reste au défilement. */
+  .pied-carte { left: 0; bottom: 18px; max-height: 4.5em; overflow-y: auto; }
 }
 @media print {
   .entete, .replier, .actions { display: none; }

@@ -1,0 +1,52 @@
+"""Volet droit de l'urbanisme : faits d'une parcelle rendus par l'API (blocs A et B)."""
+import json
+
+# Parcelle de la collégiale Saint-André à Grenoble : SPR, monument, site inscrit, PPRI.
+SAINT_ANDRE = "38185000BE0070"
+
+
+def test_regles_plui(client):
+    f = client.get("/droit/parcelles/38229000AK0276").json()
+    assert f["regles"]["zones"], "au moins une zone du PLUi"
+    assert "sans valeur juridique" in f["mention"]
+
+
+def test_servitudes_plusieurs(client):
+    s = client.get(f"/droit/parcelles/{SAINT_ANDRE}").json()["servitudes"]
+    cats = {t["categorie"] for t in s["touchees"] if not t["geometrie_fictive"]}
+    assert {"AC1", "AC2", "AC4", "PM1"} <= cats
+    ac2 = next(t for t in s["touchees"] if t["categorie"] == "AC2")
+    assert ac2["protection"] == "inscrit"
+    assert ac2["gestionnaire"]
+    assert ac2["actes"] and ac2["actes"][0]["url"].startswith("https://data.geopf.fr/annexes/gpu/documents/")
+    assert all(0 < t["part"] <= 1 for t in s["touchees"])
+
+
+def test_servitude_geometrie_fictive(client):
+    s = client.get(f"/droit/parcelles/{SAINT_ANDRE}").json()["servitudes"]
+    # L'assiette A4 couvre tout le département : elle ne dit pas si la parcelle est riveraine.
+    assert any(t["categorie"] == "A4" and t["geometrie_fictive"] for t in s["touchees"])
+
+
+def test_categories_absentes(client):
+    s = client.get(f"/droit/parcelles/{SAINT_ANDRE}").json()["servitudes"]
+    absentes = {a["code"] for a in s["absentes"]}
+    assert "PT3" in absentes
+    assert not absentes & {t["categorie"] for t in s["touchees"]}
+
+
+def test_aucune_coordonnee_de_gestionnaire(client, admin):
+    texte = json.dumps(client.get(f"/droit/parcelles/{SAINT_ANDRE}").json())
+    for cle in ("courriel", "numtel", "nomcorres"):
+        assert cle not in texte
+    with admin.cursor() as cur:
+        cur.execute("""SELECT column_name FROM information_schema.columns
+                       WHERE table_schema = 'planif' AND table_name = 'sup_gestionnaire'""")
+        assert {r[0] for r in cur.fetchall()} == {"partition", "idgest", "nomgest"}
+
+
+def test_liste_1a1(admin):
+    with admin.cursor() as cur:
+        cur.execute("SELECT count(*), count(references_texte), count(services) FROM ref.sup_categorie")
+        n, refs, serv = cur.fetchone()
+    assert n == 28 and refs == 28 and serv >= 27

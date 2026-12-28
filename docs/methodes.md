@@ -288,3 +288,54 @@ Les logements autorisés de Sitadel (2021 à 2024, hors annulations) donnent un 
 - Le millésime 2025 du Cerema s'arrête au 1er janvier 2025.
 - La destination « inconnue » n'est pas définie par le dictionnaire du Cerema.
 - L'artificialisation nette, objectif de la période après 2031, n'est pas traitée.
+
+## Volet droit de l'urbanisme, fiche parcelle
+
+L'API rend les faits de la parcelle. L'interface calcule l'avis avec une seule fonction testée (`evaluer`).
+L'avis prend la valeur la plus grave des raisons : défavorable, puis à vérifier, puis sous conditions.
+
+### Bloc A, règles du PLUi
+
+- Effet de chaque type de prescription : `ref/plui/effets_prescriptions.csv`, lu dans le règlement.
+- Page du règlement : par identifiant (emplacements réservés), par catégorie (patrimoine), sinon par le sommaire.
+- 50 prescriptions restent sans page : 41 en 16-01, 8 en 19-00, 1 servitude SL_1_POI absente du tome 6.1.
+- Logement neuf : article 1.1 des 48 règlements de zone, transcrit dans `ref/plui/zones_logement.csv`.
+- Une zone ou une prescription sous 5 % de la parcelle ne décide pas seule de l'avis.
+
+### Bloc B, servitudes d'utilité publique
+
+- Assiettes, générateurs, actes et gestionnaires viennent du flux `wfs_sup` du GPU.
+- Les partitions nationales et régionales sont lues avec celles de l'Isère.
+- Sur les 49 communes, 10 catégories ont une assiette : A4, AC1, AC2, AC3, AC4, I4, PM1, PM2, PM3, T1.
+- Publiées ailleurs mais hors des 49 communes : A9, PT1, PT2, T5, I1 (Isère), I3 (région), EL3, EL10 (France).
+- L'annexe 1A1 du PLUi cite 28 catégories. Les 18 autres n'ont pas de périmètre dans les données publiées.
+- Pour chaque commune, la fiche liste les catégories citées par l'annexe 1A1 et absentes des données.
+- Ces catégories ne changent pas l'avis : elles renvoient aux plans de l'annexe 1B.
+  Sinon presque toutes les parcelles seraient « à vérifier » pour PT3, citée dans 33 communes.
+- Sans assiette sur la parcelle, la fiche écrit « aucune servitude trouvée dans les données publiées ».
+- Du gestionnaire, on garde le nom de l'organisme. Le correspondant, le téléphone et le courriel ne sont pas chargés.
+
+Effet de chaque catégorie (`ref/sup/effets_sup.csv`) :
+
+- Le résumé reprend le titre officiel de l'annexe 1A1, ou un passage cité du règlement.
+- AC2 : avis simple de l'ABF en site inscrit, avis conforme pour une démolition (tome 1.3, page 45 du PDF).
+- AC4 : conformité aux règles du SPR (tome 1.1, page 19 du PDF).
+- AC1 : dans le SPR de Grenoble, le périmètre des abords ne s'applique pas (annexe 1A1, page 9).
+  Le monument lui-même reste protégé.
+- PM1 et PM3 : l'assiette est l'enveloppe du plan. Elle ne dit pas si l'on peut construire : « à vérifier ».
+- Les autres catégories donnent « sous conditions » : la règle précise est dans l'acte, lié depuis la fiche.
+
+Écarts relevés dans les données :
+
+- L'assiette A4 a une géométrie fictive : elle couvre tout le département. La fiche ne la compte pas.
+  L'annexe 1A1 dit aussi que l'A4 n'est pas reportée sur les plans.
+- Les générateurs AC3 portent le type « Parc National ». L'annexe 1A1 classe l'AC3 en réserves naturelles.
+  Les trois sites sont l'étang de Haute-Jarrie, les Isles du Drac et le lac Luitel.
+- Le lac Luitel touche Vaulnaveys-le-Haut. L'annexe 1A1 ne cite pas cette commune pour l'AC3.
+- AC2 : classé ou inscrit se lit dans l'identifiant du générateur (SC, SI), abréviations de l'annexe 1A1.
+- La recherche des communes citées dans l'annexe 1A1 se fait sur le texte : une commune citée en passage compte.
+
+### Limites
+
+- Les articles de loi des servitudes viennent de l'annexe 1A1. Ils n'ont pas été relus sur Légifrance.
+- L'effet d'une servitude dépend de son acte. La fiche ne lit pas les actes.
