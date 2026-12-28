@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluer, exempleTaxe, type FaitsDroit, type PrescriptionDroit, type Risques, type ServitudeDroit, type SupAbsente, type ZoneDroit } from "./droit";
+import { evaluer, exempleTaxe, formalite, type FaitsDroit, type PrescriptionDroit, type Risques, type ServitudeDroit, type SupAbsente, type ZoneDroit } from "./droit";
 
 const zone = (libelle: string, typezone: string, part: number): ZoneDroit =>
   ({ libelle, libelong: null, typezone, urlfic: `https://exemple/${libelle}.pdf`, surface_m2: Math.round(part * 1000), part });
@@ -196,4 +196,42 @@ describe("risques et taxe", () => {
     // 100 × 892 × 0,5 + 20 × 892 = 62 440 € ; 5 % = 3 122 € ; 2,5 % = 1 561 €.
     expect(exempleTaxe(risques())).toEqual({ base: 62440, communal: 3122, departemental: 1561 });
   });
+});
+
+describe("autorisation à prévoir", () => {
+  const avecSup = (z: ZoneDroit[], s: ServitudeDroit[], p: PrescriptionDroit[] = []): FaitsDroit => ({ ...faits(z, p), servitudes: { touchees: s, absentes: [], liste_url: "x" } });
+
+  it("extension en zone U : seuils de 20 et 40 m²", () => {
+    const f = formalite(faits([zone("UC1", "U", 1)]), "extension");
+    expect(f.regles.join(" ")).toMatch(/De 20 à 40 m²/);
+    expect(f.abf).toBeNull();
+  });
+  it("extension en zone N : permis au-delà de 20 m²", () => {
+    expect(formalite(faits([zone("N", "N", 1)]), "extension").regles.join(" ")).toMatch(/Plus de 20 m² : permis/);
+  });
+  it("démolition d'un élément de patrimoine protégé par le PLUi : permis de démolir", () => {
+    const f = formalite(faits([zone("UC1", "U", 1)], [psc("07", "01", "protège", 1)]), "demolition");
+    expect(f.titre).toBe("Permis de démolir");
+    expect(f.sources[0].url).toMatch(/T1_3_REGLEMENT_PATRIMOINE\.pdf#page=12$/);
+  });
+  it("démolition sans protection : à vérifier en mairie", () => {
+    expect(formalite(faits([zone("UC1", "U", 1)]), "demolition").titre).toBe("À vérifier en mairie");
+  });
+  it("clôture aux abords d'un monument : déclaration préalable et ABF signalé", () => {
+    const f = formalite(avecSup([zone("UC1", "U", 1)], [sup("AC1", 1)]), "cloture");
+    expect(f.titre).toBe("Déclaration préalable");
+    expect(f.abf).toMatch(/ABF/);
+  });
+  it("division en secteur protégé : à vérifier", () => {
+    expect(formalite(avecSup([zone("UC1", "U", 1)], [sup("AC4", 1)]), "division").regles.join(" ")).toMatch(/À vérifier/);
+  });
+  it("une servitude à géométrie fictive ne déclenche pas l'ABF", () => {
+    expect(formalite(avecSup([zone("UC1", "U", 1)], [sup("AC1", 1, { geometrie_fictive: true })]), "maison").abf).toBeNull();
+  });
+});
+
+it("site inscrit dans un SPR : les deux mentions ABF", () => {
+  const f = formalite({ ...faits([zone("UA1", "U", 1)]), servitudes: { touchees: [sup("AC2", 1, { protection: "inscrit" }), sup("AC4", 1)], absentes: [], liste_url: "x" } }, "cloture");
+  expect(f.abf).toMatch(/avis simple/);
+  expect(f.abf).toMatch(/Secteur protégé/);
 });

@@ -418,3 +418,34 @@ Taxe d'aménagement :
 - 30 lignes de 2026 citent une parcelle absente du cadastre chargé : leur taux n'est pas reporté.
 - Exemple : maison de 120 m² en résidence principale, valeur 2026 de 892 € par m², abattement de 50 %
   sur les 100 premiers m² (service-public.gouv.fr). Base 62 440 €. À 5 % et 2,5 % : 3 122 € et 1 561 €.
+
+### Bloc E, autorisation à prévoir
+
+Sources des règles :
+
+- Maison : permis de construire au-delà de 20 m² (F1986). Architecte au-delà de 150 m² de surface de plancher (F20568).
+- Extension (F36777) : en zone urbaine, déclaration jusqu'à 20 m² ; de 20 à 40 m², déclaration si le total reste sous 150 m² ;
+  au-delà de 40 m², permis. Hors zone urbaine, permis au-delà de 20 m².
+- La zone urbaine est celle du PLUi : la fiche retient les zones U si elles couvrent au moins la moitié de la parcelle.
+- Division (F37932) : déclaration pour détacher des lots à bâtir, permis d'aménager pour un lotissement avec voies communes.
+  En secteur protégé, la page cite un changement du 28/09/2026 (décret n° 2026-674) et reste incohérente : la fiche dit « à vérifier ».
+- Démolition : permis de démolir pour un élément de patrimoine protégé par le PLUi (tome 1.3, pages 7 et 12).
+  Sans protection repérée, la fiche dit « à vérifier en mairie ». La page F1987 n'existait plus le 28/12/2026.
+- Clôture (F3131) : en principe aucune formalité. Déclaration en secteur protégé, dans un secteur délimité par le PLU, ou pour un mur de 2 m ou plus.
+
+Architecte des Bâtiments de France :
+
+- Signalé si la parcelle touche une servitude AC1, AC2 ou AC4 à géométrie réelle.
+- Site inscrit : avis simple, avis conforme pour une démolition (tome 1.3, page 45). Ailleurs, la consultation est dite « à confirmer ».
+
+Autorisations voisines :
+
+- Sitadel, agrégé par carreau de 200 m (décision 013). La fiche somme les 9 carreaux autour de la parcelle, sur 5 ans.
+- Aucun nom, aucune adresse, aucun numéro de dossier.
+
+Limites :
+
+- Les articles du Code de l'urbanisme sont ceux que citent service-public.gouv.fr et le tome 1.3.
+  Légifrance a refusé la lecture automatique (403) le 28/12/2026 : ils n'ont pas été relus.
+- La fiche ne connaît ni la surface du projet ni sa hauteur. Elle donne les seuils, pas la réponse.
+- Les délibérations communales qui imposent une déclaration pour les clôtures ou le permis de démolir ne sont pas dans les données chargées.

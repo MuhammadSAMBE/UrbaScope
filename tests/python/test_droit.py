@@ -1,4 +1,4 @@
-"""Volet droit de l'urbanisme : faits d'une parcelle rendus par l'API (blocs A et B)."""
+"""Volet droit de l'urbanisme : faits d'une parcelle rendus par l'API (blocs A à E)."""
 import json
 
 # Parcelle de la collégiale Saint-André à Grenoble : SPR, monument, site inscrit, PPRI.
@@ -97,3 +97,11 @@ def test_argile_classes(admin):
     with admin.cursor() as cur:
         cur.execute("SELECT array_agg(DISTINCT classe ORDER BY classe) FROM planif.argile")
         assert cur.fetchone()[0] == [1, 2, 3]
+
+
+def test_autorisations_sitadel_agregees(client):
+    a = client.get(f"/droit/parcelles/{SAINT_ANDRE}").json()["autorisations"]
+    assert a["fenetre_m"] == 600 and a["sitadel"]
+    # Décision 013 : aucune colonne nominative ni adresse, seulement des comptes par type.
+    assert set(a["sitadel"][0]) == {"fichier", "type_dau", "annee", "nb", "nb_annule", "nb_lgt"}
+    assert {x["type_dau"] for x in a["sitadel"]} <= {"PC", "DP", "PA", "PD"}

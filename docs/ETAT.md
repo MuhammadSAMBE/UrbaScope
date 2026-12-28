@@ -120,7 +120,8 @@ Volet droit de l'urbanisme, demandé le 28/12/2026 (section 14 du cahier des cha
    Reste : couche des périmètres sur la carte (avec la démo).
 5. Fait. Bloc D : PPRT par zone, enveloppe des PPRN, argiles, SIS, séisme, radon ; taxe d'aménagement avec exemple. 49 communes.
    Bloqué : zonage des PPRN de l'Isère (WFS « Unauthorized »). L'avis reste « à vérifier » dans l'enveloppe.
-6. Bloc E, autorisations : projet simple, article du Code de l'urbanisme vérifié, avis ABF, permis Sitadel proches.
+6. Fait. Bloc E : formalité des cinq projets, ABF signalé, autorisations Sitadel autour de la parcelle. 49 communes.
+   Limite : articles cités par service-public.gouv.fr et le tome 1.3, non relus sur Légifrance (403).
 7. Bloc F, ce qui a changé : deux versions du PLUi, avant, après, conséquence.
 8. Fiche parcelle avec un avis en tête ; contrôle sur 15 parcelles ; tests.
 9. Publication : intégration continue, README, contrôle des secrets, dépôt public, GitHub Pages, vérification de la démo.
@@ -137,7 +138,7 @@ Chaque bloc : 3 communes pilotes, puis les 49. Captures ordinateur et téléphon
 
 ## Prochaine action
 
-- Bloc E, autorisations : formalité du projet, articles du Code de l'urbanisme, avis ABF, permis Sitadel proches.
+- Bloc F, ce qui a changé : charger les archives du PLUi de mars et de septembre 2026, comparer par parcelle.
 
 ## Écarts aux consignes, pour le bilan final
 

@@ -13,6 +13,7 @@ import {
 } from "../donnees/droit";
 import type { EtatVue } from "../etat/url";
 import { exporterDroitPdf } from "../export/pdfDroit";
+import { BlocAutorisations } from "./DroitAutorisations";
 import { BlocPreemption } from "./DroitPreemption";
 import { BlocRisques } from "./DroitRisques";
 import { BlocServitudes } from "./DroitServitudes";
@@ -184,6 +185,7 @@ export function Droit({ etat, maj }: Props) {
           <BlocServitudes faits={faits} />
           <BlocPreemption faits={faits} />
           <BlocRisques faits={faits} />
+          <BlocAutorisations faits={faits} projet={projet} />
 
           <h3>Sources</h3>
           <ul className="aide">
@@ -205,7 +207,7 @@ export function Droit({ etat, maj }: Props) {
   return (
     <>
       {cible && createPortal(panneau, cible)}
-      <PiedCarte ids={["gpu_plui", "gam_reglement", "gpu_sup", "gam_liste_sup", "gam_atlas_preemption", "georisques_wfs", "ddt38_pprt", "etalab_cadastre"]} />
+      <PiedCarte ids={["gpu_plui", "gam_reglement", "gpu_sup", "gam_liste_sup", "gam_atlas_preemption", "georisques_wfs", "ddt38_pprt", "sdes_sitadel", "etalab_cadastre"]} />
     </>
   );
 }

@@ -120,10 +120,28 @@ def risques(idu: str, insee: str) -> dict:
     }
 
 
+def autorisations(idu: str) -> dict:
+    """Bloc E : autorisations Sitadel des carreaux de 200 m autour de la parcelle (3 × 3 carreaux).
+
+    Aucune autorisation individuelle : les comptes viennent des carreaux déjà agrégés (décision 013).
+    """
+    proches = lignes("""
+        WITH p AS (SELECT floor(ST_X(c) / 200)::int AS cx, floor(ST_Y(c) / 200)::int AS cy
+                   FROM (SELECT ST_PointOnSurface(geom) AS c FROM diffusion.parcelle_l93 WHERE idu = %s) s)
+        SELECT k.fichier, k.type_dau, k.annee, sum(k.nb)::int AS nb, sum(k.nb_annule)::int AS nb_annule,
+               sum(k.nb_lgt)::int AS nb_lgt
+        FROM diffusion.sitadel_carreau k, p
+        WHERE floor((k.x - 100) / 200)::int BETWEEN p.cx - 1 AND p.cx + 1
+          AND floor((k.y - 100) / 200)::int BETWEEN p.cy - 1 AND p.cy + 1
+          AND k.annee >= extract(year FROM current_date)::int - 4
+        GROUP BY 1, 2, 3 ORDER BY 3 DESC, 1, 2""", (idu,))
+    return {"sitadel": proches, "fenetre_m": 600}
+
+
 LISTE_SUP = ("https://sitdl.lametro.fr/urba_posplu/PLUI_GAM/5_Annexes/01_Servitudes_Utilite_publique/"
              "1A_Liste_SUP/1A1_Liste_Recap_SUP.pdf")
 SOURCES = ("gpu_plui", "gam_reglement", "etalab_cadastre", "gpu_sup", "gpu_sup_actes", "gam_liste_sup",
-           "gam_notice_preemption", "gam_atlas_preemption", "georisques_api", "georisques_wfs", "ddt38_pprt", "dgfip_ta")
+           "gam_notice_preemption", "gam_atlas_preemption", "georisques_api", "georisques_wfs", "ddt38_pprt", "dgfip_ta", "sdes_sitadel")
 
 
 @router.get("/parcelles/{idu}", summary="Faits de droit de l'urbanisme d'une parcelle",
@@ -133,4 +151,5 @@ def faits(idu: str = Path(..., pattern=IDU)) -> dict:
     sources = lignes("""SELECT source_id, nom, producteur, licence, version, date_version, date_telechargement, url
                         FROM ref.source WHERE source_id = ANY(%s) ORDER BY source_id""", (list(SOURCES),))
     return {"parcelle": p, "regles": regles(idu), "servitudes": servitudes(idu, p["insee"]),
-            "preemption": preemption(idu, p["insee"]), "risques": risques(idu, p["insee"]), "sources": sources, "mention": MENTION}
+            "preemption": preemption(idu, p["insee"]), "risques": risques(idu, p["insee"]),
+            "autorisations": autorisations(idu), "sources": sources, "mention": MENTION}

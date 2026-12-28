@@ -1,5 +1,5 @@
 import type { Map as CarteML } from "maplibre-gl";
-import { LIBELLES_NIVEAU, PROJETS, exempleTaxe, lienPage, type Avis, type FaitsDroit, type Projet } from "../donnees/droit";
+import { LIBELLES_NIVEAU, PROJETS, exempleTaxe, formalite, lienPage, type Avis, type FaitsDroit, type Projet } from "../donnees/droit";
 
 // Fiche PDF A4 : avis en tête, raisons, règles, sources et dates, mention légale.
 export async function exporterDroitPdf(f: FaitsDroit, avis: Avis, projet: Projet, carte: CarteML): Promise<void> {
@@ -72,6 +72,13 @@ export async function exporterDroitPdf(f: FaitsDroit, avis: Avis, projet: Projet
     if (r.taxe) ligne(`Taxe d'aménagement : part intercommunale ${r.taxe.taux_communal} %, part départementale ${r.taxe.taux_departemental} %.`
       + (ex ? ` Exemple, maison de 120 m² en résidence principale : ${ex.communal} € + ${ex.departemental} € = ${ex.communal + ex.departemental} €.` : ""), 8);
   }
+  const fo = formalite(f, projet);
+  ligne("E. Autorisation à prévoir", 12, true);
+  ligne(`${fo.titre}. ${fo.regles.join(" ")}`, 9);
+  if (fo.abf) ligne(`ABF : ${fo.abf}`, 8);
+  ligne(`Sources : ${fo.sources.map((x) => `${x.libelle} ${x.url}`).join(", ")}.${fo.articles.length ? ` Articles cités par ces pages, non relus sur Légifrance : ${fo.articles.join(", ")}.` : ""}`, 8);
+  const sit = f.autorisations?.sitadel ?? [];
+  if (sit.length) ligne(`Sitadel autour de la parcelle : ${["PC", "DP", "PA", "PD"].map((t) => `${t} ${sit.filter((x) => x.type_dau === t).reduce((a, x) => a + x.nb, 0)}`).join(", ")}, depuis ${Math.min(...sit.map((x) => x.annee))}.`, 8);
   ligne("Sources et dates", 12, true);
   for (const s of f.sources) ligne(`${s.nom}, ${s.producteur}, ${s.licence}${s.version ? `, ${s.version}` : ""}. Téléchargé le ${s.date_telechargement ? new Date(s.date_telechargement).toLocaleDateString("fr-FR") : "?"}.`, 8);
   doc.save(`fiche_droit_${p.idu}.pdf`);

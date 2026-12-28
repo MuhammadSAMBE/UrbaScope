@@ -74,6 +74,7 @@ export interface FaitsDroit {
   servitudes?: { touchees: ServitudeDroit[]; absentes: SupAbsente[]; liste_url: string };
   preemption?: Preemption;
   risques?: Risques;
+  autorisations?: { sitadel: { fichier: string; type_dau: string; annee: number; nb: number; nb_annule: number; nb_lgt: number }[]; fenetre_m: number };
   sources: (Source & { url?: string | null })[];
   mention: string;
 }
@@ -302,4 +303,59 @@ export function faitsDroit(idu: string): Promise<FaitsDroit> {
     }).catch((e) => { memo.delete(url); throw e; }));
   }
   return memo.get(url)!;
+}
+
+// Bloc E : formalité d'urbanisme du projet. Seuils lus sur service-public.gouv.fr (DILA) et dans le tome 1.3 du PLUi.
+// Les articles cités sont ceux que ces pages citent ; ils n'ont pas été relus sur Légifrance (bloqué aux lectures automatiques).
+const SP = "https://www.service-public.gouv.fr/particuliers/vosdroits/";
+export interface Formalite { titre: string; regles: string[]; articles: string[]; sources: { libelle: string; url: string }[]; abf: string | null }
+
+export function formalite(f: FaitsDroit, projet: Projet): Formalite {
+  const zoneU = f.regles.zones.filter((z) => z.typezone === "U").reduce((s, z) => s + z.part, 0);
+  const sup = (f.servitudes?.touchees ?? []).filter((s) => !s.geometrie_fictive);
+  const spr = sup.some((s) => s.categorie === "AC4" && s.part >= PART_ENTIERE);
+  const abords = sup.some((s) => s.categorie === "AC1" && !(spr && s.typeass === "Périmètre des abords"));
+  const site = sup.find((s) => s.categorie === "AC2");
+  const protege = spr || abords || !!site || sup.some((s) => s.categorie === "AC4");
+  const patrimoine = f.regles.prescriptions.some((x) => x.typepsc === "07" && x.stypepsc === "01");
+  const T1_3 = `${REGLEMENT}T1_3_REGLEMENT_PATRIMOINE.pdf`;
+  const avisSite = site?.protection === "inscrit"
+    ? (projet === "demolition" ? "Site inscrit : démolition soumise à l'avis conforme de l'ABF (tome 1.3, page 45)." : "Site inscrit : projet soumis à l'avis simple de l'ABF (tome 1.3, page 45).") : null;
+  const secteur = abords || sup.some((s) => s.categorie === "AC4") || (!!site && site.protection !== "inscrit")
+    ? "Secteur protégé (abords de monument, SPR ou site) : dossier en 3 exemplaires de plus, délai allongé d'un mois. Consultation de l'ABF à confirmer auprès du service instructeur." : null;
+  const abf = !protege ? null : [avisSite, secteur].filter(Boolean).join(" ");
+  switch (projet) {
+    case "maison":
+      return { titre: "Permis de construire", abf, articles: ["R*431-2 (recours à l'architecte)"],
+        regles: ["Construction de plus de 20 m² : permis de construire.", "Surface de plancher de plus de 150 m² : plans établis par un architecte."],
+        sources: [{ libelle: "Permis de construire (F1986)", url: `${SP}F1986` }, { libelle: "Recours à l'architecte (F20568)", url: `${SP}F20568` }] };
+    case "extension":
+      return { titre: zoneU >= 0.5 ? "Déclaration préalable ou permis de construire, selon la surface créée" : "Déclaration préalable jusqu'à 20 m², permis de construire au-delà", abf, articles: [],
+        regles: zoneU >= 0.5
+          ? ["Parcelle en zone urbaine du PLUi.", "Jusqu'à 20 m² : déclaration préalable.",
+             "De 20 à 40 m² : déclaration préalable si le total reste sous 150 m², sinon permis de construire et architecte.",
+             "Plus de 40 m² : permis de construire."]
+          : ["Parcelle hors zone urbaine du PLUi.", "Jusqu'à 20 m² : déclaration préalable.", "Plus de 20 m² : permis de construire."],
+        sources: [{ libelle: "Agrandir une construction (F36777)", url: `${SP}F36777` }] };
+    case "division":
+      return { titre: "Déclaration préalable ou permis d'aménager", abf, articles: ["L115-3", "R*421-19", "R*421-23"],
+        regles: ["Détacher un ou plusieurs lots en vue de construire : déclaration préalable.",
+          "Lotissement avec voies ou espaces communs : permis d'aménager.",
+          ...(protege ? ["Secteur protégé : la règle a changé le 28/09/2026 et la fiche officielle est en cours de mise à jour. À vérifier."] : [])],
+        sources: [{ libelle: "Diviser un terrain (F37932)", url: `${SP}F37932` }] };
+    case "demolition":
+      return patrimoine
+        ? { titre: "Permis de démolir", abf, articles: ["R.421-23 h", "R.421-28 e"],
+            regles: ["Élément de patrimoine bâti protégé par le PLUi : démolition totale ou partielle précédée d'un permis de démolir."],
+            sources: [{ libelle: "PLUi, tome 1.3, pages 7 et 12", url: `${T1_3}#page=12` }] }
+        : { titre: "À vérifier en mairie", abf, articles: [],
+            regles: ["Aucun élément de patrimoine protégé par le PLUi sur la parcelle.", "Le permis de démolir dépend aussi des protections et des décisions de la commune."],
+            sources: [{ libelle: "PLUi, tome 1.3, page 7", url: `${T1_3}#page=7` }] };
+    case "cloture":
+      return { titre: protege ? "Déclaration préalable" : "En principe aucune formalité, à vérifier", abf, articles: [],
+        regles: ["En principe, pas de formalité pour un mur de clôture.",
+          "Déclaration préalable en secteur protégé, dans un secteur délimité par le PLU, ou si la commune l'impose.",
+          "Mur de 2 m ou plus : déclaration préalable."],
+        sources: [{ libelle: "Construire une clôture (F3131)", url: `${SP}F3131` }] };
+  }
 }
