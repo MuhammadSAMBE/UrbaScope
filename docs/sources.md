@@ -27,7 +27,7 @@ Un projet de révision v2024 rev. 2026-12 existe (08/12/2026). Il n'est pas publ
 | DVF géolocalisées | DGFiP, retraité par Etalab | `https://files.data.gouv.fr/geo-dvf/latest/csv/<année>/departements/38.csv.gz` | Licence Ouverte 2.0, avec conditions DVF | mutations du 04/01/2021 au 31/12/2025, mise à jour 16/12/2026 | CSV gz | 1,7 à 2,4 Mo par année ; 108 176 lignes sur les 49 communes | Utilisable, voir conditions |
 | Sitadel, autorisations créant des logements | SDES | `https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/8b35affb-55fc-4c1f-915b-7750f974446a/csv` | Licence Ouverte 2.0 | millésime 2026-11 (le 2026-12 sort le 30/12/2026) ; autorisations du 02/01/2013 au 29/10/2026, téléchargées le 23/12/2026 | CSV filtré par l'API DiDo (département 38, 49 communes, colonnes choisies) | 5 286 autorisations | Chargé (`sdes_sitadel`) |
 | Sitadel, locaux non résidentiels, aménager, démolir | SDES | même API, fichiers `f8f0700f-806c-40a7-83b1-f21cf507e7c4`, `96883f50-538b-41f9-a059-c6eb97e6a23a`, `1a9a2f0c-56fe-4e69-84a7-fbbda2121f02` | Licence Ouverte 2.0 | millésime 2026-11, téléchargé le 23/12/2026 | CSV filtré | 2 575 locaux, 433 aménager, 540 démolir | Chargé. Ni demandeur, ni SIREN, ni numéro de dossier, ni adresse ne sont demandés à l'API. La note du SDES classe la localisation et le numéro parmi les données indirectement personnelles |
-| Consommation d'espaces NAF 2011 à 2025 | Cerema | `https://www.data.gouv.fr/datasets/consommation-despaces-naturels-agricoles-et-forestiers-du-1er-janvier-2011-au-1er-janvier-2025` | Licence Ouverte 2.0 | 24/07/2026 | CSV (`conso_com.csv`) | 32,6 Mo | Utilisable |
+| Consommation d'espaces NAF 2011 à 2025 | Cerema, d'après les fichiers fonciers | `https://www.data.gouv.fr/datasets/consommation-despaces-naturels-agricoles-et-forestiers-du-1er-janvier-2011-au-1er-janvier-2025` | Licence Ouverte 2.0 | 24/07/2026 | CSV (`conso_com.csv`) | 32,6 Mo | Chargé (`cerema_conso`), le 28/12/2026. Surfaces en m² dans le fichier, alors que le dictionnaire annonce des hectares : la part publiée `artcom1125` ne se retrouve qu'avec des m². Un flux négatif de -1 m² (Meylan, 2013) gardé tel quel |
 
 Conditions DVF (article R112 A-3 du livre des procédures fiscales) : aucune réidentification indirecte des personnes, aucune indexation par les moteurs de recherche externes.
 UrbaScope n'affiche que des médianes de groupes d'au moins 5 ventes. La démo publique interdit l'indexation (`robots.txt` et balise `noindex`).
@@ -47,6 +47,7 @@ UrbaScope n'affiche que des médianes de groupes d'au moins 5 ventes. La démo p
 | Source | Producteur | Lien | Licence | Version | Format | Taille | Statut |
 |---|---|---|---|---|---|---|---|
 | Recensement : logement, population, ménages | INSEE | API Melodi `https://api.insee.fr/melodi/` (jeux `DS_RP_LOGEMENT_COMP`, `DS_POPULATIONS_HISTORIQUES`, `DS_RP_FAMILLE_COMP`) | Licence Ouverte 2.0 | mises à jour 2026 | API JSON et CSV, sans clé | quelques Mo | Utilisable |
+| Série historique du recensement | INSEE | API Melodi `https://api.insee.fr/melodi/data/DS_RP_SERIE_HISTORIQUE`, une requête par commune | Licence Ouverte 2.0 | recensements 1968 à 2023 | API JSON | 2 205 valeurs pour 49 communes | Chargé (`insee_rp_serie`) le 28/12/2026 : population, logements, résidences principales et secondaires, vacants |
 | Base permanente des équipements, dénombrement | INSEE | `https://api.insee.fr/melodi/file/DS_BPE/DS_BPE_2025_CSV_FR` | Licence Ouverte 2.0 | BPE 2025, 17/11/2026 | CSV | à mesurer | Utilisable |
 | BPE géolocalisée, région 84 | INSEE | `donnees-2025-reg84.parquet` sur data.gouv.fr | Licence Ouverte 2.0 | 18/08/2026 | Parquet | 1,97 Go | Lecture partielle par requêtes HTTP (DuckDB), pas de téléchargement complet |
 | LOVAC, logements vacants du parc privé | Ministère de la Transition écologique | `https://www.data.gouv.fr/datasets/logements-vacants-du-parc-prive-par-commune-departement-region-france-de-2020-a-2026` | Licence Ouverte 2.0 | 2020 à 2026, publié 25/06/2026 | CSV | 7,6 Mo | Utilisable, secret statistique appliqué par le producteur |
@@ -92,3 +93,14 @@ Les seuils de 5 % de bâti, 20 % de pente et 10 m de largeur ne viennent d'aucun
 | Localisation Sitadel | Référence cadastrale du dépôt, souvent disparue après division | Logements : 52,7 % à la parcelle, 42,1 % à la section, 5,2 % à la commune. Carte en carreaux de 200 m |
 | Unités foncières | Les fichiers fonciers du Cerema les donnent, mais ne sont ouverts qu'aux ayants droit | Potentiel calculé par parcelle cadastrale, limite affichée |
 | Espaces communs des copropriétés | RNIC incomplet sur la référence cadastrale | Exclusion des parcelles trouées ; les autres restent « à vérifier » |
+
+## Textes de loi de l'espace 5
+
+Vérifiés le 28/12/2026 sur les pages suivantes. Le texte de Légifrance n'a pas été lu directement.
+
+| Texte | Page lue | Ce qui en est repris |
+|---|---|---|
+| Loi n° 2021-1104 du 22 août 2021, articles 191 et 194 | `https://www.anil.org/aj-loi-artificialisation-sols-zan/` (à jour au 11/06/2024) | ZAN en 2050 ; réduction de moitié sur 2021-2031 par rapport à 2011-2021 ; définition de la consommation ; déclinaison SRADDET, SCoT, PLUi |
+| Loi n° 2023-630 du 20 juillet 2023 | même page | Surface minimale d'un hectare sur 2021-2031 pour une commune couverte par un PLU. Numéro d'article non lu |
+| Loi n° 2026-403 du 26 mai 2026, décision n° 2026-903 DC du 21 mai 2026 | `https://www.reglementation-environnement.com/loi-trace-zan-mai-2026-decrets-application-collectivites/` (mise à jour du 19/10/2026) | Dispositions ZAN censurées ; cadre de 2021 et 2023 seul applicable |
+| Proposition de loi TRACE | `https://www.senat.fr/questions/base/2026/qSEQ26060949G.html` (question et réponse du 24/06/2026) | Adoptée par le Sénat, non inscrite à l'Assemblée nationale |

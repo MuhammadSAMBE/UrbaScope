@@ -247,3 +247,44 @@ La fiche n'a pas la valeur d'un certificat d'urbanisme.
 - La zone d'opération (lotissement, ZAC) est trop peu renseignée pour être exploitée.
 - Les dossiers fictifs ne reproduisent ni la charge réelle d'un service ni les délais réels.
 - Le changement de statut d'un dossier n'est pas proposé ici : il demande les rôles de l'espace 6.
+
+## Espace 5, sobriété foncière
+
+### Consommation d'espaces
+
+Le Cerema mesure la consommation d'espaces naturels, agricoles et forestiers (NAF) à partir des fichiers fonciers.
+Une parcelle compte quand sa nature de culture passe de NAF à urbanisé. C'est une mesure fiscale, pas une photo-interprétation.
+Chaque flux annuel va du 1er janvier au 1er janvier suivant : l'année 2011 du tableau couvre 2011.
+Six destinations : habitat, activité, mixte, routes, voies ferrées, inconnue.
+La densification d'un terrain déjà urbanisé n'est pas comptée. Grenoble consomme donc peu, alors qu'elle construit beaucoup.
+
+Le fichier donne des m², alors que le dictionnaire annonce des hectares. La preuve : la part publiée `artcom1125` vaut 100 × `naf11art25` / `surfcom2025` avec des m², à 0,06 point près.
+Avec des hectares, Grenoble aurait consommé 959 % de sa surface. Le contrôle est automatisé.
+La somme des flux annuels redonne les totaux publiés (344,1 ha pour 2011-2021, 111,0 ha pour 2021-2025).
+
+### Trajectoire indicative
+
+La loi Climat et résilience fixe une réduction de moitié sur 2021-2031, par rapport à 2011-2021 (article 191).
+Cet objectif national est décliné par le SRADDET, puis le SCoT, puis le PLUi (article 194). L'enveloppe d'une commune n'est donc pas la moitié de sa propre consommation.
+UrbaScope montre une trajectoire indicative : la moitié de la consommation 2011-2021 de chaque commune, au moins un hectare (loi du 20 juillet 2023).
+Les 49 communes sont couvertes par le PLUi : la garantie d'un hectare s'applique à toutes. Elle joue pour 10 d'entre elles.
+L'enveloppe de la métropole est la moitié de sa consommation 2011-2021 : 172,1 ha. La somme des enveloppes communales fait 177,0 ha, à cause de la garantie.
+Au 1er janvier 2025, après 4 années sur 10, la métropole a consommé 64 % de son enveloppe indicative. 8 communes en ont consommé 100 % ou plus.
+
+Classes de la carte : moins de 40 %, 40 à 70 %, 70 à 100 %, 100 % et plus. Le seuil de 40 % est le rythme régulier après 4 ans sur 10.
+
+### Habitants et logements
+
+Les recensements 2012 et 2023 de l'INSEE encadrent les flux du Cerema du 1er janvier 2012 au 1er janvier 2023.
+Sur la métropole, la population gagne 10 634 habitants. Le parc gagne 26 592 logements, dont 7 733 vacants de plus.
+Le ratio « m² d'habitat consommés par logement supplémentaire » n'est calculé que si le parc augmente.
+Il mêle extension et renouvellement : un logement construit par démolition ou division ne consomme pas d'espace NAF.
+Les logements autorisés de Sitadel (2021 à 2024, hors annulations) donnent un repère sur la période en cours.
+
+### Limites
+
+- L'enveloppe légale de chaque commune, fixée par le SRADDET Auvergne-Rhône-Alpes et le SCoT de la région grenobloise, n'est pas chargée.
+- Les textes de loi ont été lus sur des pages de l'ANIL, du Sénat et d'un site spécialisé, pas sur Légifrance.
+- Le millésime 2025 du Cerema s'arrête au 1er janvier 2025.
+- La destination « inconnue » n'est pas définie par le dictionnaire du Cerema.
+- L'artificialisation nette, objectif de la période après 2031, n'est pas traitée.

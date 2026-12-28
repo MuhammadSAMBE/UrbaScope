@@ -8,7 +8,7 @@ export const ESPACES: Espace[] = [
   { id: "controle", titre: "2. Contrôle CNIG", etape: "Noyau", pret: true, demo: true },
   { id: "foncier", titre: "3. Foncier", etape: "Métier", pret: true, demo: true },
   { id: "ads", titre: "4. Droit des sols", etape: "Métier", pret: true, demo: true },
-  { id: "sobriete", titre: "5. Sobriété foncière", etape: "Métier", pret: false, demo: true },
+  { id: "sobriete", titre: "5. Sobriété foncière", etape: "Métier", pret: true, demo: true },
   { id: "edition", titre: "6. Édition en ligne", etape: "Métier", pret: false, demo: false, absentDemo: "L'édition demande l'API et des comptes. Elle n'existe qu'en mode complet." },
   { id: "habitat", titre: "7. Habitat et population", etape: "Observatoire", pret: false, demo: true },
   { id: "risques", titre: "8. Risques et environnement", etape: "Observatoire", pret: false, demo: true },

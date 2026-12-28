@@ -251,3 +251,36 @@ classDiagram
     dossier "1" -- "*" evenement
     dossier "1" -- "*" consultation
 ```
+
+## Sobriété foncière (espace 5)
+
+```mermaid
+classDiagram
+    direction LR
+    class conso_flux {
+        insee, annee, usage PK
+        surface_m2
+    }
+    class conso_commune {
+        insee PK
+        totaux publiés
+        surface_commune_m2
+    }
+    class rp_serie {
+        insee, annee, mesure PK
+        valeur
+    }
+    class sitadel {
+        logements autorisés
+    }
+    class conso_bilan {
+        vue diffusion
+        enveloppe indicative
+        part consommée
+        m² par logement
+    }
+    conso_commune "1" -- "*" conso_flux : contrôle des sommes
+    conso_flux "*" -- "1" conso_bilan
+    rp_serie "*" -- "1" conso_bilan : 2012 et 2023
+    sitadel "*" -- "1" conso_bilan : 2021 à 2024
+```

@@ -162,7 +162,7 @@ def potentiel(p: Parametres = Depends(parametres)) -> dict:
 
 
 @router.get("/potentiel/parcelles", summary="Parcelles retenues d'une commune, en GeoJSON EPSG:4326")
-def potentiel_parcelles(insee: str = Query(..., pattern=r"^[0-9]{2}[0-9AB][0-9]{2}$"),
+def potentiel_parcelles(insee: str = Query(..., pattern=r"^(?:[0-9]{2}|2[AB])[0-9]{3}$"),
                         p: Parametres = Depends(parametres)) -> dict:
     where, params = filtre_potentiel(p)
     params["insee"] = insee

@@ -47,7 +47,7 @@ def _filtre(jeu: str, regle: str | None, gravite: str | None, insee: str | None,
 
 
 FiltreRegle = Query(None, pattern=r"^[A-Z][0-9]{2}$")
-FiltreInsee = Query(None, pattern=r"^[0-9]{2}[0-9AB][0-9]{2}$")
+FiltreInsee = Query(None, pattern=r"^(?:[0-9]{2}|2[AB])[0-9]{3}$")
 FiltreCouche = Query(None, pattern=r"^[A-Z_]{3,20}$")
 
 
