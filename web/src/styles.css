@@ -154,3 +154,18 @@ tr.choisie td { background: var(--fond-2); }
 .comparaison-secteurs { font-size: 0.85rem; }
 .comparaison-secteurs td.nombre { white-space: nowrap; }
 .pastille.hachure { background: repeating-linear-gradient(135deg, transparent 0 3px, #7a7a7a 3px 4px); border: 1px solid #7a7a7a; }
+/* Espace 4 : frise Sitadel, légende des cercles, dossiers fictifs. */
+input[type="text"], input:not([type]) { font: inherit; color: var(--texte); padding: 5px 6px; border: 1px solid var(--trait); border-radius: 3px; background: var(--fond); }
+.frise { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; margin: 8px 0; }
+.frise .case { grid-column: 1 / -1; }
+.legende-cercles { display: flex; gap: 14px; align-items: flex-end; list-style: none; padding: 0; margin: 6px 0; }
+.legende-cercles li { display: flex; align-items: center; gap: 6px; }
+.cercle { display: inline-block; border-radius: 50%; background: #4477AA8c; border: 1px solid #ffffff; outline: 1px solid #4477AA; }
+.alertes { list-style: none; padding: 0; margin: 4px 0 10px; }
+.alertes li { border-left: 3px solid var(--ocre); padding: 4px 8px; margin-bottom: 4px; background: var(--fond-2); }
+.alertes .aide { display: block; }
+.retard { color: #CC3311; }
+:root[data-theme="sombre"] .retard { color: #EE7766; }
+.etapes { padding-left: 18px; margin: 6px 0; }
+.etapes li { margin-bottom: 2px; }
+.pastille.alerte { background: #ffffff; border: 2.5px solid #CC3311; border-radius: 50%; }

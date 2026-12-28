@@ -209,6 +209,30 @@ def foncier() -> None:
     fermer()
 
 
+def ads() -> None:
+    """Espace 4 : carreaux et séries Sitadel, règles d'alerte, dossiers fictifs.
+
+    Les fonctions de l'API produisent les fichiers : la démo et le mode complet lisent les mêmes données.
+    """
+    from api.routes import ads as api
+    dossier = SORTIE / "ads"
+    if dossier.exists():
+        shutil.rmtree(dossier)
+    for f in ("logements", "locaux", "amenager", "demolir"):
+        _ecrire(dossier / f"carreaux_{f}.json", api.sitadel_carreaux(f))
+        _ecrire(dossier / f"communes_{f}.json", api.sitadel_communes(f, None))
+    _ecrire(dossier / "precision.json", api.sitadel_precision())
+    _ecrire(dossier / "regles.json", api.regles())
+    liste = api.dossiers(None, None, None, False)
+    _ecrire(dossier / "dossiers.json", liste)
+    _ecrire(dossier / "details.json", {str(d["id"]): api.dossier(d["id"]) for d in liste["dossiers"]})
+    with connexion() as cnx:
+        _sources(cnx)
+    log.info("ads : %d dossiers fictifs, %.1f Mo", len(liste["dossiers"]), sum(f.stat().st_size for f in dossier.rglob("*")) / 1e6)
+    from api.db import fermer
+    fermer()
+
+
 def main(etapes: list[str]) -> None:
     if not etapes:
         if SORTIE.exists():
@@ -223,6 +247,8 @@ def main(etapes: list[str]) -> None:
         controle()
     if not etapes or "foncier" in etapes:
         foncier()
+    if not etapes or "ads" in etapes:
+        ads()
     trop_gros = [f for f in SORTIE.rglob("*") if f.is_file() and f.stat().st_size > MAX_OCTETS]
     total = sum(f.stat().st_size for f in SORTIE.rglob("*") if f.is_file())
     log.info("démo : %.1f Mo au total", total / 1e6)

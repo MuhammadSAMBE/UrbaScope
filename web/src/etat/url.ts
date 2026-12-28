@@ -71,7 +71,7 @@ export function lireEtat(fragment: string, defaut: EtatVue = ETAT_DEFAUT): EtatV
     jeu: (JEUX as readonly string[]).includes(p.get("jeu") ?? "") ? (p.get("jeu") as EtatVue["jeu"]) : defaut.jeu,
     regle: /^[A-Z][0-9]{2}$/.test(p.get("regle") ?? "") ? p.get("regle") : null,
     gravite: GRAVITES.includes(p.get("grav") ?? "") ? p.get("grav") : null,
-    onglet: /^[a-z]{3,12}$/.test(p.get("onglet") ?? "") ? (p.get("onglet") as string) : defaut.onglet,
+    onglet: /^[a-z]{3,16}$/.test(p.get("onglet") ?? "") ? (p.get("onglet") as string) : defaut.onglet,
     typologie: TYPOLOGIES.includes(p.get("typo") ?? "") ? (p.get("typo") as string) : defaut.typologie,
     annee: /^20[0-9]{2}$/.test(p.get("an") ?? "") ? Number(p.get("an")) : null,
     potentiel: /^[0-9]{1,5},[0-9]{1,2},[0-9]{1,3},[0-9]{1,2},[A-Za-z.]*,[a-z_.]*$/.test(p.get("pf") ?? "") ? p.get("pf") : null,
@@ -95,6 +95,10 @@ export function ecrireEtat(e: EtatVue): string {
     if (e.regle) p.set("regle", e.regle);
     if (e.gravite) p.set("grav", e.gravite);
     if (e.onglet !== "anomalies") p.set("onglet", e.onglet);
+  }
+  if (e.espace === "ads") {
+    if (e.onglet !== "anomalies") p.set("onglet", e.onglet);
+    if (e.annee) p.set("an", String(e.annee));
   }
   if (e.espace === "foncier") {
     if (e.onglet !== "anomalies") p.set("onglet", e.onglet);
