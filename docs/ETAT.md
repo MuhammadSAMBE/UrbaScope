@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 23/12/2026, fin de l'espace 3.
+Mis à jour le 28/12/2026, début du volet droit de l'urbanisme.
 
 ## Fait
 
@@ -111,7 +111,23 @@ Trois points à savoir expliquer :
 
 ## En cours
 
-- Espace 6, édition en ligne.
+Volet droit de l'urbanisme, demandé le 28/12/2026 (section 14 du cahier des charges). Question : que peut-on faire sur la parcelle, qu'est-ce qui l'empêche, qu'est-ce qui a changé ?
+
+1. GPU : finir le travail en cours (archive du document en production, versions disponibles).
+2. Bloc A, règles du PLUi : prescriptions classées par effet (interdit, limite, oblige, protège, informe), code CNIG, page du règlement.
+3. Bloc B, servitudes : assiettes, générateurs, actes, gestionnaires ; partitions nationales et régionales ; catégories absentes.
+4. Bloc C, préemption : DPU simple, DPU renforcé, ZAD, depuis la notice 5A et l'atlas 5B ; numérisation sur les 3 communes pilotes.
+5. Bloc D, risques et taxes : zonage des PPR distinct de l'enveloppe, séisme, radon, argiles, sols pollués ; taxe d'aménagement.
+6. Bloc E, autorisations : projet simple, article du Code de l'urbanisme vérifié, avis ABF, permis Sitadel proches.
+7. Bloc F, ce qui a changé : deux versions du PLUi, avant, après, conséquence.
+8. Fiche parcelle avec un avis en tête ; contrôle sur 15 parcelles ; tests.
+9. Publication : intégration continue, README, contrôle des secrets, dépôt public, GitHub Pages, vérification de la démo.
+
+Chaque bloc : 3 communes pilotes, puis les 49. Captures ordinateur et téléphone après chaque bloc.
+
+## En attente
+
+- Espace 6, édition en ligne, mis en attente le 28/12/2026. Reprise après la publication, puis espaces 7 à 11.
 
 ## Bloqué
 
@@ -119,5 +135,4 @@ Trois points à savoir expliquer :
 
 ## Prochaine action
 
-- Espace 6 : rôles agent, élu, public dans l'API ; brouillon de zonage dans le schéma `edition` ; Terra Draw avec accrochage ; contrôle CNIG avant enregistrement ; historique, comparaison et retour arrière.
-- Reprendre le GPU, qui répond depuis le 28/12/2026 : archive ZIP du document en production, contrôle de `lib_idzone`, modèle cnig_PLUi_2024 du validateur, comparaison avec ignf/validator. Tester si une version supprimée reste téléchargeable.
+- GPU : télécharger l'archive du document en production et lister les versions encore servies, puis bloc A.
