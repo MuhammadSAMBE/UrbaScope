@@ -48,6 +48,7 @@ export function Guide({ fermer, ouvrir }: { fermer: () => void; ouvrir: (idu: st
       <ul>
         <li>Document d'information sans valeur juridique. Seul le document approuvé par la collectivité fait foi.</li>
         <li>{couverture}</li>
+        <li>Zonage des plans de prévention des risques naturels lu à Grenoble et Meylan seulement. Ailleurs, dans l'enveloppe d'un plan, l'avis reste « à vérifier ».</li>
       </ul>
       <h3>Exemple</h3>
       <button type="button" className="guide-exemple" onClick={() => ouvrir("38529000AK0002")}>

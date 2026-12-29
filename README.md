@@ -35,7 +35,7 @@ Document d'information sans valeur juridique. Seul le document approuvé par la 
 | Versions du PLUi | archives CNIG du GPU, 05/03/2026 et 15/09/2026 | Licence Ouverte 2.0 | deux versions comparées |
 | Servitudes | GPU, flux du 28/12/2026 ; annexe 1A1 du PLUi | Licence Ouverte 2.0 | catégories sans périmètre publié |
 | Préemption | annexes 5A et 5B du PLUi, mise à jour du 05/03/2026 | Licence Ouverte 2.0 | atlas en images, 219 planches calées sur 242 |
-| Risques | Géorisques et DDT de l'Isère, 28/12/2026 | Licence Ouverte 2.0 | zonage des PPRN non servi |
+| Risques | Géorisques et DDT de l'Isère, 28 et 29/12/2026 | Licence Ouverte 2.0 | zonage des PPRN croisé à Grenoble et Meylan seulement |
 | Cadastre | Etalab | Licence Ouverte 2.0 | parcelle, pas unité foncière |
 | Taxe d'aménagement | DGFiP, jeu du 03/03/2026 | Licence Ouverte 2.0 | pas de taux 2027 |
 | Autorisations | Sitadel (SDES), millésime 2026-11 | Licence Ouverte 2.0 | ni refus, ni dossiers en cours |
@@ -62,6 +62,8 @@ flowchart LR
   Elles ne distinguent pas une parcelle et n'abaissent pas l'avis.
 - Changements : un objet retracé à l'identique diffère de 0,01 m² au plus. Le seuil de 1 m² ne garde que les vrais changements.
 - Préemption : planches de l'atlas calées sur le cadastre, écart médian de 0,50 m. Au-delà de 2,5 m : « non ».
+- PPRN de Grenoble et Meylan : zonage de la DDT contrôlé contre les plans PDF, de 94,5 % à 99,8 % d'accord.
+  Une limite à moins d'un demi-millimètre du plan (2,5 à 12,5 m) laisse l'avis « à vérifier ».
 - Avis : la raison la plus grave l'emporte. Tout doute donne « à vérifier ».
 
 Détail des seuils : [docs/methodes.md](docs/methodes.md). Une parcelle de la question à la réponse : [docs/etude_de_cas.md](docs/etude_de_cas.md).
@@ -87,7 +89,7 @@ Chiffres recalculés depuis la base le 29/12/2026.
 |---|---|
 | 163 857 parcelles dans 49 communes | la fiche couvre tout le territoire |
 | 24 184 objets du PLUi : 2 808 zones et 21 376 prescriptions | règles croisées avec chaque parcelle |
-| 23 625 fiches pilotes, projet de maison : 634 favorables, 955 sous conditions, 16 740 à vérifier, 5 296 défavorables | 97 % des parcelles de Grenoble et 99,8 % de celles de Meylan sont dans l'enveloppe d'un PPRN dont le zonage n'est pas servi : l'avis y reste « à vérifier » |
+| 23 625 fiches pilotes, projet de maison : 634 favorables, 13 819 sous conditions, 3 533 à vérifier, 5 639 défavorables | avant le croisement du zonage des PPRN, 16 740 avis restaient « à vérifier » ; 2 074 des restants sont des parcelles en limite de zone |
 | 130 parcelles à règle changée, dans 30 communes | entre mars et septembre 2026 ; 126 sur au moins 5 % de leur surface |
 | 8 144 parcelles touchées par une correction d'écriture ou un lien seulement | la fiche les sépare des vrais changements |
 | 27 915 anomalies CNIG, dont 26 992 sur 3 règles systématiques | le reste se lit règle par règle sur la carte |
@@ -104,7 +106,7 @@ Chiffres recalculés depuis la base le 29/12/2026.
   et les servitudes. Les trois parcelles d'exemple ont été relues à la main dans les règlements.
 - Tests : pytest, tests SQL, Vitest et Playwright en local. L'intégration continue lance le contrôle d'écriture,
   pytest sans base, les types, Vitest et la construction de la démo.
-- Limites : zonage des PPRN de l'Isère non servi, d'où « à vérifier » dans les enveloppes PM1.
+- Limites : zonage des PPRN croisé à Grenoble et Meylan seulement. Ailleurs dans une enveloppe PM1, et en limite de zone, l'avis reste « à vérifier ».
   Articles du code de l'urbanisme cités par service-public.gouv.fr, non relus sur Légifrance.
   Hauteurs maximales du plan affichées, sans comparaison au projet. Emprise au sol du règlement non lue.
 - Démo : toutes les parcelles de Grenoble, Meylan et Vaulnaveys-le-Haut, et les parcelles à règle changée.

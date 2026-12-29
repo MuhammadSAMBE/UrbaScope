@@ -1,4 +1,5 @@
 // Bloc D de la fiche parcelle : plans de prévention, argiles, sols pollués, séisme, radon, taxe d'aménagement.
+import { Pourquoi } from "../composants/Explication";
 import { exempleTaxe, type FaitsDroit } from "../donnees/droit";
 
 const pct = (p: number) => `${(p * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %`;
@@ -13,6 +14,10 @@ export function BlocRisques({ faits }: { faits: FaitsDroit }) {
   if (!r) return null;
   const enveloppes = (faits.servitudes?.touchees ?? []).filter((s) => (s.categorie === "PM1" || s.categorie === "PM3") && !s.geometrie_fictive);
   const pprn = r.ppr.filter((p) => p.famille === "PPRN");
+  const plans = [...new Set((r.pprn ?? []).map((z) => z.id_gaspar))].map((id) => {
+    const zones = (r.pprn ?? []).filter((z) => z.id_gaspar === id && z.present);
+    return { ...zones[0], zones };
+  }).filter((p) => p.zones.length);
   const argile = r.argile.filter((a) => a.part >= 0.05);
   const ex = exempleTaxe(r);
   return (
@@ -31,9 +36,24 @@ export function BlocRisques({ faits }: { faits: FaitsDroit }) {
         Enveloppes de plan sur la parcelle (servitudes PM1 et PM3) :{" "}
         {enveloppes.length ? enveloppes.map((s) => `${s.nom} (${pct(s.part)})`).join(", ") : "aucune trouvée dans les données publiées"}.
       </p>
-      {pprn.length > 0 && (
+      {plans.map((p) => (
+        <p key={p.id_gaspar} className="aide">
+          <strong>{p.libelle}</strong> : {p.zones.map((z) => `${z.typereg === "00" ? "hors zone réglementée" : `zone ${z.codes}`} ${z.part >= 0.01 ? `(${pct(z.part)})` : `à moins de ${p.tolerance_m.toLocaleString("fr-FR")} m`}`).join(", ")}.
+          {" "}{p.zonage}. Limite lue à {p.tolerance_m.toLocaleString("fr-FR")} m près.{" "}
+          <a href={p.reglement} target="_blank" rel="noopener noreferrer">Règlement</a>.
+        </p>
+      ))}
+      {plans.length > 0 && (
+        <>
+          <p className="aide">Zonage vectoriel publié par la DDT de l'Isère, contrôlé par UrbaScope contre les plans PDF. Seul le plan approuvé fait foi.</p>
+          <Pourquoi source="méthodes d'UrbaScope, zonage des PPRN" lien="https://github.com/MuhammadSAMBE/UrbaScope/blob/main/docs/methodes.md">
+            La tolérance vaut un demi-millimètre sur le plan opposable. Une limite tracée à moins de cette distance de la parcelle peut la traverser : l'avis reste « à vérifier ».
+          </Pourquoi>
+        </>
+      )}
+      {pprn.length > 0 && plans.length === 0 && (
         <p className="aide">
-          Le zonage réglementaire des PPRN de l'Isère n'est pas servi en accès libre : seul le règlement du plan dit si l'on peut construire.
+          Le zonage réglementaire de ces PPRN n'est pas chargé pour cette commune : seul le règlement du plan dit si l'on peut construire.
           Voir les <a href={r.annexes_url} target="_blank" rel="noopener noreferrer">annexes 1D et 1E du PLUi</a>.
         </p>
       )}

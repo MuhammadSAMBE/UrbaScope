@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const demo = () => (process.env.URBA_URL ?? "").includes("4173");
+// La démo locale (vite preview) et la démo en ligne servent les mêmes fichiers statiques, sans API.
+const demo = () => /4173|github\.io/.test(process.env.URBA_URL ?? "");
 
 test("prix DVF : choroplèthe, tableau et courbe liés", async ({ page }) => {
   await page.goto("./#espace=foncier&onglet=prix&lon=5.75&lat=45.17&z=10.5");

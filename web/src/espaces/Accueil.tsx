@@ -12,7 +12,7 @@ import { chiffresCles, type ChiffresCles } from "../donnees/acces";
 // Les faits décrits sont ceux de la donnée, pas l'avis : l'avis reste calculé par la fiche.
 const EXEMPLES = [
   { idu: "38529000AK0002", titre: "Vaulnaveys-le-Haut, AK 2", texte: "Terrain nu de 1 002 m² en zone pavillonnaire UD3d, sans servitude." },
-  { idu: "38185000AB0013", titre: "Grenoble, AB 13", texte: "Parc urbain (zone UV) sous l'emplacement réservé de l'A480, dans l'enveloppe du PPRI de l'Isère amont." },
+  { idu: "38185000AB0013", titre: "Grenoble, AB 13", texte: "Parc urbain (zone UV) sous l'emplacement réservé de l'A480, en limite d'une zone rouge du PPRI Drac aval." },
   { idu: "38421000BC0083", titre: "Saint-Martin-d'Hères, BC 83", texte: "Zone UZ1 devenue AUCRU10 au PLUi du 15/09/2026, avec une zone humide ajoutée." },
 ];
 const FOND_PLAN = new Set(["fond-plan", "fond-ortho"]);

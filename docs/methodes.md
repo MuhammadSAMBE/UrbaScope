@@ -324,18 +324,26 @@ L'avis prend la valeur la plus grave des raisons : défavorable, puis à vérifi
 ### Répartition des avis sur les communes pilotes
 
 Calcul du 29/12/2026 sur les 23 625 fiches de la démo, avec la fonction `evaluer` de l'interface.
+Avant : enveloppes PM1 seules. Après : zonage des PPRN croisé à Grenoble et Meylan.
 
 | Projet | Favorable | Sous conditions | À vérifier | Défavorable |
 |---|---|---|---|---|
-| Maison | 634 | 955 | 16 740 | 5 296 |
-| Extension | 634 | 2 594 | 19 738 | 659 |
-| Division | 634 | 955 | 21 479 | 557 |
+| Maison, avant | 634 | 955 | 16 740 | 5 296 |
+| Maison, après | 634 | 13 819 | 3 533 | 5 639 |
+| Extension, avant | 634 | 2 594 | 19 738 | 659 |
+| Extension, après | 634 | 16 480 | 5 782 | 729 |
+| Division, avant | 634 | 955 | 21 479 | 557 |
+| Division, après | 634 | 13 819 | 7 240 | 1 932 |
 
-- Grenoble : 12 478 parcelles sur 12 895 sont dans l'enveloppe d'un PPRN (PM1). Meylan : 5 839 sur 5 852.
-  Le zonage des PPRN de l'Isère n'est pas servi : ces parcelles restent « à vérifier ».
+- Maison, « à vérifier » : Grenoble passe de 11 121 à 1 117, Meylan de 4 297 à 1 094. Vaulnaveys-le-Haut ne change pas.
+- Raisons des avis restés « à vérifier » à Grenoble et Meylan : parcelle en limite de zone d'un PPRN (2 074),
+  parcelles sans zone du PLUi (63), secteurs d'information sur les sols (52), zones violettes BT de Meylan (25), enveloppe PM1 d'un autre plan (14).
+- Grenoble n'a aucun avis favorable : presque toute la ville est en zone bleue d'un PPRI, constructible sous prescriptions.
+- Une division compte comme un projet nouveau, comme pour les PPRT : en zone rouge, elle est défavorable.
 - Vaulnaveys-le-Haut : 1 884 parcelles sur 4 878 dans une enveloppe PM1. Les 634 avis favorables y sont tous.
-- Avis défavorables pour une maison, par première raison : zones N (1 800) et A (1 470),
+- Avis défavorables pour une maison avant le croisement, par première raison : zones N (1 800) et A (1 470),
   zones U qui interdisent le logement neuf (1 557), emplacements réservés (426), zones AUs (26), espaces boisés classés (15).
+  Le croisement en ajoute 343, tous en zone rouge d'un PPRN.
 
 ### En tête de la fiche
 
@@ -437,9 +445,59 @@ Plans de prévention :
 - Avis pour une maison ou une division : défavorable si une zone 03 à 06 couvre toute la parcelle ;
   sous conditions si elle n'en couvre qu'une partie ; sous conditions en zone 01 ou 02.
   Extension : défavorable en zone 04 à 06, à vérifier en zone 03. Le lien mène au règlement du PPRT.
-- Le zonage réglementaire des PPRN de l'Isère n'est pas servi en accès libre le 28/12/2026 :
-  le WFS répond « Unauthorized » et la couche n'est pas dans le WMS. L'avis reste « à vérifier »
-  dans l'enveloppe, avec un lien vers les annexes 1D et 1E du PLUi.
+- Le WFS du zonage des PPRN de l'Isère répond « Unauthorized ». La DDT publie aussi chaque plan en
+  téléchargement simple (Atom Géo-IDE), référencé sur data.gouv.fr. Ce canal est lu pour trois plans :
+  PPRI Isère amont, PPRI Drac aval et PPRN de Meylan (`etl/python/pprn.py`).
+  Ailleurs, l'avis reste « à vérifier » dans l'enveloppe, avec un lien vers les annexes 1D et 1E du PLUi.
+
+#### Zonage des PPRN de Grenoble et Meylan
+
+Le vecteur est celui de la DDT, au standard COVADIS : code de zone et type 01, 02 ou 03.
+UrbaScope ne le redessine pas. Il le contrôle contre les plans PDF approuvés, puis le croise avec le cadastre.
+
+Contrôle contre les plans PDF (planches rendues en image, calées sur le vecteur, couleurs comparées pixel à pixel) :
+
+| Plan, planche | Échelle | Pixel | Accord des couleurs |
+|---|---|---|---|
+| Isère amont, Sud A (Meylan) | 1/10 000 | 1,27 m | 99,76 % sur 9,4 millions de pixels |
+| Isère amont, Sud B (Grenoble) | 1/25 000 | 3,175 m | 94,5 % |
+| Drac aval, planches 18 à 24 (Grenoble) | 1/5 000 | 1,69 m | 99,38 %, de 98,35 % à 99,89 % par planche |
+| PPRN de Meylan | 1/5 000 | plan scanné | interdiction pleine : 99,8 % en zone 03 du vecteur |
+
+- Sur Sud A, 94 % des pixels en désaccord sont à moins de 2,5 m d'une limite, 98,5 % à moins de 3,8 m.
+- Sur Sud A, 30 parcelles relues : 20 en cœur de zone, toutes concordantes ; 10 en limite,
+  parts concordantes. Deux sont hachurées sur le plan, une est une bande sous la voirie : relues sur vignette.
+- Sur Sud B, l'écart vient de l'échelle : la bande rouge le long de l'Isère a quelques pixels de large.
+- Sur Meylan, le vecteur met en interdiction une partie de la montagne au nord-ouest, blanche sur le plan cadastral.
+  Elle est au-delà de la « limite du report cadastral ». Le plan topographique la colore en rouge.
+
+Croisement avec la parcelle (`foncier.parcelle_pprn`) :
+
+- Les limites de zone suivent l'aléa, pas le parcellaire. On mesure l'écart médian à la limite de parcelle la plus proche.
+  Il va de 4,4 m (PPRN de Meylan) à 30,6 m (Isère amont à Grenoble).
+  Aucun décalage d'ensemble n'a été trouvé.
+- Tolérance par plan et par commune : un demi-millimètre sur la planche opposable, soit 12,5 m au 1/25 000,
+  5 m au 1/10 000, 2,5 m au 1/5 000. Une limite tracée à moins de cette distance peut traverser la parcelle.
+  Chaque régime trouvé dans la parcelle ou à moins de la tolérance autour est donc « présent ».
+- Un régime compte s'il reste quelque chose après une érosion de 0,5 m. Les jointures entre polygones
+  voisins ne font pas un régime de plus.
+- Hors des zones, aucun des trois règlements ne prescrit rien : la ligne « hors zone » ne donne pas de raison.
+
+Avis :
+
+- Un seul régime présent : la règle de la zone s'applique. Le lien mène à la page du règlement.
+- Plusieurs régimes présents : la parcelle est en limite de zone, « à vérifier ». La zone se lit sur le plan au droit du projet.
+- Le zonage remplace l'enveloppe PM1 du même plan. Une enveloppe d'un autre plan reste « à vérifier ».
+- Règles lues dans les règlements en vigueur (page du PDF dans le lien) :
+  - Isère amont : zones bleues sous conditions ; zones rouges : maison et division défavorables,
+    extension limitée à une mise aux normes (verticale en BIu), clôture sous conditions.
+  - Drac aval : zones Bc sous conditions ; RC5 et RCn4 : logement neuf et extension défavorables ;
+    RCn1 à 3 et RCu3 : logement neuf défavorable, extension verticale seulement ; RCu4 : extension défavorable.
+  - Meylan : zones bleues sous conditions ; zones rouges : construction neuve défavorable, extension limitée, clôture « à vérifier » ;
+    zones violettes BT : « à vérifier », car la réalisation des travaux de protection n'est pas publiée.
+  - Toute zone non lue reste « à vérifier ».
+- La fiche dit « Zonage vectoriel publié par la DDT de l'Isère ; seul le plan approuvé fait foi. »
+- Vaulnaveys-le-Haut : le plan R111-3 de 1990 (Gaspar 38RTM19900007) n'est pas traité. Dans son enveloppe, l'avis reste « à vérifier ».
 
 Autres risques :
 

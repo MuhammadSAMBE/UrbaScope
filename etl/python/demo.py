@@ -263,8 +263,8 @@ PARTAGE = [("sources",), ("mention",), ("regles", "document"), ("servitudes", "a
            ("risques", "annexes_url"), ("evolution", "versions"), ("autorisations", "fenetre_m")]
 # Listes dont les objets se répètent d'une parcelle à l'autre : chaque objet est écrit une fois par section,
 # la parcelle ne garde que son indice et ses mesures. web/src/donnees/droit.ts refait la fiche.
-LISTES = [("regles", "zones"), ("regles", "prescriptions"), ("servitudes", "touchees")]
-MESURES = {"surface_m2", "part", "longueur_m"}
+LISTES = [("regles", "zones"), ("regles", "prescriptions"), ("servitudes", "touchees"), ("risques", "pprn")]
+MESURES = {"surface_m2", "part", "longueur_m", "present"}
 
 
 def _fiche_compacte(f: dict, commune: dict, objets: list, index: dict) -> dict:

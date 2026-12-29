@@ -85,6 +85,26 @@ def test_risques_pprt_et_taxe(client):
     assert r["valeur_forfaitaire"]["euros_m2"] == 892
 
 
+
+def test_pprn_zonage_charge(admin):
+    # Trois plans couvrent Grenoble et Meylan ; chacun relie une enveloppe PM1 des SUP.
+    with admin.cursor() as cur:
+        cur.execute("""SELECT count(DISTINCT z.id_gaspar), count(*) FILTER (WHERE z.typereg NOT IN ('01', '02', '03'))
+                       FROM planif.pprn_zone z JOIN planif.pprn_plan p USING (id_gaspar)""")
+        assert cur.fetchone() == (3, 0)
+        cur.execute("SELECT count(*) FROM (SELECT 1 FROM foncier.parcelle_pprn WHERE typereg = '00' GROUP BY idu, id_gaspar HAVING count(*) > 1) x")
+        assert cur.fetchone()[0] == 0
+
+
+def test_pprn_parcelle_en_limite(client):
+    # Grenoble AB 13 : dans la zone Bi3 de l'Isère amont, en limite de la zone RC5 du Drac aval.
+    z = client.get("/droit/parcelles/38185000AB0013").json()["risques"]["pprn"]
+    isere = [x for x in z if x["id_gaspar"] == "38DDT20040028" and x["present"]]
+    drac = {x["typereg"] for x in z if x["id_gaspar"] == "38DDT20190003" and x["present"]}
+    assert [x["codes"] for x in isere] == ["Bi3"] and isere[0]["tolerance_m"] == 12.5
+    assert drac == {"00", "03"}
+
+
 def test_taxe_par_section(admin):
     # Trois sections de Grenoble ont un taux majoré de 17 % sans numéro de parcelle.
     with admin.cursor() as cur:

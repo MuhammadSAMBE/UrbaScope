@@ -102,8 +102,11 @@ Parts de 0 à 1, surfaces en m². Les dates CNIG gardent le format `AAAAMMJJ`.
 | ref.commune_risque | insee, sismicite_code, sismicite, radon_classe | API Géorisques |
 | planif.ppr | id_gaspar, insee, famille (PPRN, PPRT, PPRM), libelle, modele, date_modification, zonage_existe, types | API Géorisques, base Gaspar |
 | planif.pprt_zone | gid, id_gaspar, nom, codezone, typereg, urlfic, geom | WFS de la DDT de l'Isère |
+| planif.pprn_plan | id_gaspar, idsup (enveloppe PM1 du GPU), libelle, zonage (date et échelle), reglement (lien) | arrêtés et notes de modification des trois plans |
+| planif.pprn_zone | gid, id_gaspar, idsup, codezone, typereg (01, 02, 03), nom, geom | Atom Géo-IDE de la DDT de l'Isère |
 | planif.argile, planif.sis | classe ou id_inventaire et nom, geom | WFS Géorisques |
 | foncier.parcelle_argile, parcelle_sis, parcelle_pprt | idu, classe ou objet, part | calcul |
+| foncier.parcelle_pprn | idu, id_gaspar, typereg (00 hors zone), codes, part, present (régime dans la parcelle ou à moins de la tolérance), tolerance_m | calcul |
 | foncier.ta_taux | siren, zone_application, insee, idu, section, date_effet, date_fin, taux (%), def_prov | DGFiP, DELTA |
 | foncier.parcelle_ta | idu, taux_communal, origine (parcelle, section, commune), date_effet, taux_departemental, date_effet_departement | calcul : taux en vigueur |
 | planif.plui_version_objet | gid, version (AAAAMMJJ), geom_type, libelle, libelong, typezone, typepsc, stypepsc, txt, urlfic, geom | archives CNIG du GPU (05/03/2026 et 15/09/2026) |
@@ -125,6 +128,6 @@ Espace 4 : `sitadel_precision`, `sitadel_commune` (vues d'agrégats) ; `sitadel_
 Espace 5 : `conso_annuelle` (flux en ha par commune, année et destination) ; `conso_bilan` (par commune : consommation 2011-2021 et 2021-2025, enveloppe indicative, part consommée, recensements 2012 et 2023, m² d'habitat par logement supplémentaire, logements autorisés 2021-2024).
 Fiche parcelle, blocs A et B : `prescription_droit`, `zone_logement`, `parcelle_servitude_droit`, `sup_absente`.
 Bloc C : `parcelle_preemption`, `preemption_planche`, `preemption_deliberation`, `preemption_commune`, `preemption_tuile` (vue matérialisée en EPSG:3857).
-Bloc D : `parcelle_argile`, `parcelle_sis`, `parcelle_pprt`, `ppr_commune`, `commune_risque`, `parcelle_ta`.
+Bloc D : `parcelle_argile`, `parcelle_sis`, `parcelle_pprt`, `parcelle_pprn`, `ppr_commune`, `commune_risque`, `parcelle_ta`.
 Bloc F : `parcelle_evolution` (avec `en_limite` sous 5 % de la parcelle), `evolution_commune` (`change_regle`, `change_regle_net`), `evolution_versions`.
 Accueil : `chiffres_cles` (parcelles, communes, zones, prescriptions, parcelles dont la règle a changé, dates des deux versions).

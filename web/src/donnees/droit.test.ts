@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changementsDeRegle, evaluer, refaireFiche, exempleTaxe, formalite, libelleLisible, pointsDecisifs, resteAVerifier, type Changement, type FaitsDroit, type PrescriptionDroit, type Risques, type ServitudeDroit, type SupAbsente, type ZoneDroit } from "./droit";
+import { changementsDeRegle, evaluer, refaireFiche, exempleTaxe, formalite, libelleLisible, pointsDecisifs, resteAVerifier, type Changement, type FaitsDroit, type PrescriptionDroit, type Risques, type ServitudeDroit, type SupAbsente, type ZoneDroit, type ZonePprn } from "./droit";
 
 const zone = (libelle: string, typezone: string, part: number): ZoneDroit =>
   ({ libelle, libelong: null, typezone, urlfic: `https://exemple/${libelle}.pdf`, surface_m2: Math.round(part * 1000), part });
@@ -263,6 +263,13 @@ describe("fiches de la démo", () => {
     // Une valeur propre à la parcelle l'emporte sur celle de la commune.
     expect(f.risques.ppr).toEqual([{ famille: "PPRN" }]);
   });
+
+  it("refait les zones PPRN : objet partagé, part et présence propres à la parcelle", () => {
+    const objets = [{ id_gaspar: "38DDT20190003", codes: "RC5" }];
+    const p = { parcelle: {}, regles: { zones: [], prescriptions: [] }, risques: { pprn: [{ $: 0, part: 0.3, present: false }] } };
+    const f = refaireFiche({}, objets, p) as unknown as Record<string, Record<string, unknown>>;
+    expect(f.risques.pprn).toEqual([{ id_gaspar: "38DDT20190003", codes: "RC5", part: 0.3, present: false }]);
+  });
 });
 
 describe("règles générales et zones AUc", () => {
@@ -320,5 +327,61 @@ describe("lecture de la fiche", () => {
     const reste = resteAVerifier(f, a);
     expect(reste.filter((t) => /PPRI/.test(t))).toHaveLength(1);
     expect(reste.some((t) => /T7/.test(t))).toBe(true);
+  });
+});
+
+describe("zonage réglementaire des PPRN", () => {
+  const DRAC = "38DDT20190003";
+  const ISERE = "38DDT20040028";
+  const zp = (id_gaspar: string, typereg: ZonePprn["typereg"], codes: string | null, part: number, present = true): ZonePprn => ({
+    id_gaspar, idsup: `PM1-${id_gaspar}`, libelle: `PPRI ${id_gaspar}`, zonage: "Zonage approuvé", reglement: "https://exemple/reglement.pdf",
+    typereg, codes, part, present, tolerance_m: 2.5,
+  });
+  const avec = (pprn: ZonePprn[], touchees: ServitudeDroit[] = []): FaitsDroit =>
+    ({ ...avecSup(faits([zone("UC1", "U", 1)]), touchees), risques: risques({ pprn }) });
+
+  it("zone RC5 du Drac aval sur toute la parcelle : maison défavorable, lien vers la page du règlement", () => {
+    const a = evaluer(avec([zp(DRAC, "03", "RC5", 1)]), "maison");
+    expect(a.niveau).toBe("defavorable");
+    const r = a.raisons.find((x) => x.regle === "PPRN RC5");
+    expect(r?.lien).toMatch(/#page=28$/);
+    expect(r?.texte).toMatch(/seul le plan approuvé fait foi/);
+  });
+
+  it("zone Bi3 de l'Isère amont : sous conditions", () => {
+    expect(evaluer(avec([zp(ISERE, "02", "Bi3", 1)]), "maison").niveau).toBe("sous_conditions");
+  });
+
+  it("parcelle en limite de deux régimes : à vérifier, avec la tolérance", () => {
+    const a = evaluer(avec([zp(DRAC, "03", "RC5", 0.32), zp(DRAC, "00", null, 0.68)]), "maison");
+    expect(a.niveau).toBe("a_verifier");
+    expect(a.raisons.some((x) => /en limite de zone.*2,5 m près/.test(x.texte))).toBe(true);
+  });
+
+  it("zone tracée à moins de la tolérance, hors de la parcelle : à vérifier", () => {
+    const a = evaluer(avec([zp(DRAC, "02", "Bc1", 1), zp(DRAC, "03", "RC5", 0)]), "maison");
+    expect(a.niveau).toBe("a_verifier");
+    expect(a.raisons.some((x) => /zone RC5 à moins de 2,5 m/.test(x.texte))).toBe(true);
+  });
+
+  it("un régime absent du voisinage ne compte pas", () => {
+    expect(evaluer(avec([zp(DRAC, "02", "Bc1", 1), zp(DRAC, "03", "RC5", 0, false)]), "maison").niveau).toBe("sous_conditions");
+  });
+
+  it("parcelle hors de toute zone du plan : pas de raison du plan", () => {
+    const a = evaluer(avec([zp(DRAC, "00", null, 1)]), "maison");
+    expect(a.niveau).toBe("favorable");
+    expect(a.raisons.some((x) => x.bloc === "D" && /PPRN/.test(x.regle ?? ""))).toBe(false);
+  });
+
+  it("le zonage remplace l'enveloppe PM1 du même plan, pas celle d'un autre plan", () => {
+    const meme = sup("PM1", 1, { nom: "PPRI Drac", idsup: `PM1-${DRAC}` });
+    const autre = sup("PM1", 1, { nom: "PPRN autre", idsup: "PM1-autre" });
+    expect(evaluer(avec([zp(DRAC, "00", null, 1)], [meme]), "maison").niveau).toBe("favorable");
+    expect(evaluer(avec([zp(DRAC, "00", null, 1)], [meme, autre]), "maison").niveau).toBe("a_verifier");
+  });
+
+  it("démolition : le zonage ne donne pas de règle", () => {
+    expect(evaluer(avec([zp(DRAC, "03", "RC5", 1)]), "demolition").raisons.some((x) => /PPRN/.test(x.regle ?? ""))).toBe(false);
   });
 });
