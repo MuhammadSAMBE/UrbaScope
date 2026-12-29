@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changementsDeRegle, evaluer, exempleTaxe, formalite, type Changement, type FaitsDroit, type PrescriptionDroit, type Risques, type ServitudeDroit, type SupAbsente, type ZoneDroit } from "./droit";
+import { changementsDeRegle, evaluer, refaireFiche, exempleTaxe, formalite, type Changement, type FaitsDroit, type PrescriptionDroit, type Risques, type ServitudeDroit, type SupAbsente, type ZoneDroit } from "./droit";
 
 const zone = (libelle: string, typezone: string, part: number): ZoneDroit =>
   ({ libelle, libelong: null, typezone, urlfic: `https://exemple/${libelle}.pdf`, surface_m2: Math.round(part * 1000), part });
@@ -247,5 +247,20 @@ describe("ce qui a changé", () => {
     const f = faits([zone("UC1", "U", 1)]);
     const e = { versions: { avant: "20260305", apres: "20260915" }, changements: [ch("ajout")] };
     expect(evaluer({ ...f, evolution: e }, "maison")).toEqual(evaluer(f, "maison"));
+  });
+});
+
+describe("fiches de la démo", () => {
+  it("refait la fiche : parties de la commune et objets partagés", () => {
+    const commune = { mention: "Document d'information sans valeur juridique.", "servitudes/absentes": [{ categorie: "T5" }], "risques/ppr": [] };
+    const objets = [{ libelle: "UC1", typezone: "U" }];
+    const p = { parcelle: { idu: "38185000AB0012" }, regles: { zones: [{ $: 0, part: 0.4, surface_m2: 400 }], prescriptions: [] },
+      servitudes: { touchees: [], liste_url: "x" }, risques: { ppr: [{ famille: "PPRN" }] }, sources: [] };
+    const f = refaireFiche(commune, objets, p) as unknown as Record<string, Record<string, unknown>>;
+    expect(f.regles.zones).toEqual([{ libelle: "UC1", typezone: "U", part: 0.4, surface_m2: 400 }]);
+    expect(f.servitudes.absentes).toEqual([{ categorie: "T5" }]);
+    expect(f.mention).toMatch(/sans valeur juridique/);
+    // Une valeur propre à la parcelle l'emporte sur celle de la commune.
+    expect(f.risques.ppr).toEqual([{ famille: "PPRN" }]);
   });
 });

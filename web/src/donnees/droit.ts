@@ -291,19 +291,50 @@ export function evaluer(f: FaitsDroit, projet: Projet): Avis {
   return { niveau, raisons };
 }
 
-const memo = new Map<string, Promise<FaitsDroit>>();
-export function faitsDroit(idu: string): Promise<FaitsDroit> {
-  const url = MODE === "demo" ? `${DEMO}/droit/${idu.slice(0, 5)}/${idu}.json` : `${API}/droit/parcelles/${idu}`;
-  if (!memo.has(url)) {
-    memo.set(url, fetch(url).then((r) => {
-      if (r.status === 404) throw new Error(MODE === "demo"
-        ? "Parcelle hors des trois communes pilotes : la fiche n'existe qu'en mode complet."
-        : "Parcelle inconnue.");
+const memoJson = new Map<string, Promise<unknown>>();
+function json<T>(url: string, introuvable: string): Promise<T> {
+  if (!memoJson.has(url)) {
+    memoJson.set(url, fetch(url).then((r) => {
+      if (r.status === 404) throw new Error(introuvable);
       if (!r.ok) throw new Error(`Erreur ${r.status} du service.`);
-      return r.json() as Promise<FaitsDroit>;
-    }).catch((e) => { memo.delete(url); throw e; }));
+      return r.json();
+    }).catch((e) => { memoJson.delete(url); throw e; }));
   }
-  return memo.get(url)!;
+  return memoJson.get(url) as Promise<T>;
+}
+
+type Compacte = Record<string, unknown>;
+// Démo : etl/python/demo.py écrit les parties communes une fois par commune, et chaque objet répété
+// une fois par section (clé « $ »). Cette fonction refait la fiche telle que l'API la rend.
+export function refaireFiche(commune: Record<string, unknown>, objets: Compacte[], p: Compacte): FaitsDroit {
+  const f = structuredClone(p) as Record<string, Record<string, unknown>>;
+  for (const [chemin, valeur] of Object.entries(commune)) {
+    const cles = chemin.split("/");
+    let parent: Record<string, unknown> = f;
+    for (const c of cles.slice(0, -1)) {
+      if (parent[c] == null) parent[c] = {};
+      parent = parent[c] as Record<string, unknown>;
+    }
+    if (!(cles[cles.length - 1] in parent)) parent[cles[cles.length - 1]] = structuredClone(valeur);
+  }
+  for (const [a, b] of [["regles", "zones"], ["regles", "prescriptions"], ["servitudes", "touchees"]]) {
+    const liste = f[a]?.[b] as Compacte[] | undefined;
+    if (liste) f[a][b] = liste.map(({ $, ...mesures }) => ({ ...objets[$ as number], ...mesures }));
+  }
+  return f as unknown as FaitsDroit;
+}
+
+const HORS_PILOTES = "Parcelle hors des trois communes pilotes : la fiche n'existe qu'en mode complet.";
+export async function faitsDroit(idu: string): Promise<FaitsDroit> {
+  if (MODE !== "demo") return json<FaitsDroit>(`${API}/droit/parcelles/${idu}`, "Parcelle inconnue.");
+  const insee = idu.slice(0, 5);
+  const [commune, section] = await Promise.all([
+    json<Record<string, unknown>>(`${DEMO}/droit/${insee}/commune.json`, HORS_PILOTES),
+    json<{ objets: Compacte[]; parcelles: Record<string, Compacte> }>(`${DEMO}/droit/${insee}/${idu.slice(5, 10)}.json`, HORS_PILOTES),
+  ]);
+  const p = section.parcelles[idu];
+  if (!p) throw new Error("Parcelle absente du cadastre chargé pour la démo.");
+  return refaireFiche(commune, section.objets, p);
 }
 
 // Bloc E : formalité d'urbanisme du projet. Seuils lus sur service-public.gouv.fr (DILA) et dans le tome 1.3 du PLUi.
@@ -378,9 +409,6 @@ export interface EvolutionCommune {
 export const changementsDeRegle = (e?: Evolution) => (e?.changements ?? []).filter((c) => c.nature !== "correction" && c.nature !== "pièce");
 
 export function evolutionCommune(insee: string): Promise<EvolutionCommune> {
-  const url = MODE === "demo" ? `${DEMO}/droit/${insee}/evolution.json` : `${API}/droit/communes/${insee}/evolution`;
-  return fetch(url).then((r) => {
-    if (!r.ok) throw new Error(`Erreur ${r.status} du service.`);
-    return r.json() as Promise<EvolutionCommune>;
-  });
+  return json<EvolutionCommune>(MODE === "demo" ? `${DEMO}/droit/${insee}/evolution.json` : `${API}/droit/communes/${insee}/evolution`,
+    HORS_PILOTES);
 }

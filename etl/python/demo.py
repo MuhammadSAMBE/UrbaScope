@@ -46,9 +46,14 @@ def _pmtiles(nom: str, couches: dict[str, tuple[str, int]], maxzoom: int) -> Pat
     return sortie
 
 
+def _defaut(v):
+    """Dates en ISO 8601 avec « T » : Safari ne lit pas la forme avec une espace."""
+    return v.isoformat() if hasattr(v, "isoformat") else str(v)
+
+
 def _ecrire(chemin: Path, donnees) -> None:
     chemin.parent.mkdir(parents=True, exist_ok=True)
-    chemin.write_text(json.dumps(donnees, ensure_ascii=False, separators=(",", ":"), default=str), encoding="utf-8")
+    chemin.write_text(json.dumps(donnees, ensure_ascii=False, separators=(",", ":"), default=_defaut), encoding="utf-8")
 
 
 def _sources(cnx) -> None:
@@ -250,6 +255,89 @@ def sobriete() -> None:
     fermer()
 
 
+PILOTES = ("38185", "38229", "38529")
+# Parties d'une fiche communes à toute la commune : écrites une fois dans commune.json.
+PARTAGE = [("sources",), ("mention",), ("regles", "document"), ("servitudes", "absentes"), ("servitudes", "liste_url"),
+           ("preemption", "deliberations"), ("preemption", "commune"), ("preemption", "notice_url"),
+           ("preemption", "atlas_url"), ("risques", "commune"), ("risques", "ppr"), ("risques", "valeur_forfaitaire"),
+           ("risques", "annexes_url"), ("evolution", "versions"), ("autorisations", "fenetre_m")]
+# Listes dont les objets se répètent d'une parcelle à l'autre : chaque objet est écrit une fois par section,
+# la parcelle ne garde que son indice et ses mesures. web/src/donnees/droit.ts refait la fiche.
+LISTES = [("regles", "zones"), ("regles", "prescriptions"), ("servitudes", "touchees")]
+MESURES = {"surface_m2", "part", "longueur_m"}
+
+
+def _fiche_compacte(f: dict, commune: dict, objets: list, index: dict) -> dict:
+    f = json.loads(json.dumps(f, default=_defaut))
+    f["parcelle"].pop("geometrie", None)
+    for chemin in PARTAGE:
+        parent = f
+        for cle in chemin[:-1]:
+            parent = parent.get(cle) or {}
+        if chemin[-1] in parent and parent[chemin[-1]] == commune.get("/".join(chemin)):
+            del parent[chemin[-1]]
+    for a, b in LISTES:
+        liste = (f.get(a) or {}).get(b)
+        if not liste:
+            continue
+        compacte = []
+        for o in liste:
+            fixe = {k: v for k, v in o.items() if k not in MESURES}
+            cle = json.dumps(fixe, sort_keys=True, ensure_ascii=False)
+            if cle not in index:
+                index[cle] = len(objets)
+                objets.append(fixe)
+            compacte.append({"$": index[cle], **{k: v for k, v in o.items() if k in MESURES}})
+        f[a][b] = compacte
+    return f
+
+
+def droit(communes: tuple[str, ...] = PILOTES) -> None:
+    """Fiche parcelle du volet droit : faits des trois communes pilotes, par section cadastrale.
+
+    Les fonctions de l'API produisent les fichiers : la démo calcule l'avis avec les mêmes faits que le mode complet.
+    """
+    import os
+    from concurrent.futures import ThreadPoolExecutor
+    # Requêtes courtes et nombreuses : la compilation JIT coûte plus qu'elle ne rapporte.
+    os.environ["PGOPTIONS"] = "-c jit=off"
+    from api.db import fermer, lignes
+    from api.routes import droit as api
+    dossier = SORTIE / "droit"
+    total = 0
+    for insee in communes:
+        if (dossier / insee).exists():
+            shutil.rmtree(dossier / insee)
+        idus = [r["idu"] for r in lignes("SELECT idu FROM diffusion.parcelle_l93 WHERE insee = %s ORDER BY idu", (insee,))]
+        with ThreadPoolExecutor(6) as pool:
+            fiches = list(pool.map(api.faits, idus))
+        # Valeur de commune : la plus fréquente, une parcelle qui diffère garde la sienne.
+        commune: dict = {}
+        for chemin in PARTAGE:
+            valeurs: dict[str, int] = defaultdict(int)
+            for f in fiches:
+                v = f
+                for cle in chemin:
+                    v = (v or {}).get(cle) if isinstance(v, dict) else None
+                valeurs[json.dumps(v, sort_keys=True, default=_defaut)] += 1
+            commune["/".join(chemin)] = json.loads(max(valeurs, key=valeurs.get))
+        sections: dict[str, dict] = defaultdict(lambda: {"objets": [], "index": {}, "parcelles": {}})
+        for idu, f in zip(idus, fiches):
+            s = sections[idu[5:10]]
+            s["parcelles"][idu] = _fiche_compacte(f, commune, s["objets"], s["index"])
+        _ecrire(dossier / insee / "commune.json", commune)
+        for code, s in sections.items():
+            _ecrire(dossier / insee / f"{code}.json", {"objets": s["objets"], "parcelles": s["parcelles"]})
+        _ecrire(dossier / insee / "evolution.json", api.evolution_commune(insee))
+        taille = sum(f.stat().st_size for f in (dossier / insee).rglob("*"))
+        total += len(idus)
+        log.info("droit %s : %d fiches, %d sections, %.1f Mo", insee, len(idus), len(sections), taille / 1e6)
+    with connexion() as cnx:
+        _sources(cnx)
+    log.info("droit : %d fiches", total)
+    fermer()
+
+
 def main(etapes: list[str]) -> None:
     if not etapes:
         if SORTIE.exists():
@@ -268,6 +356,11 @@ def main(etapes: list[str]) -> None:
         ads()
     if not etapes or "sobriete" in etapes:
         sobriete()
+    if not etapes or "droit" in etapes:
+        droit()
+    # « droit:38529 » refait une seule commune, par exemple après une interruption.
+    if seules := tuple(e.split(":", 1)[1] for e in etapes if e.startswith("droit:")):
+        droit(seules)
     trop_gros = [f for f in SORTIE.rglob("*") if f.is_file() and f.stat().st_size > MAX_OCTETS]
     total = sum(f.stat().st_size for f in SORTIE.rglob("*") if f.is_file())
     log.info("démo : %.1f Mo au total", total / 1e6)
