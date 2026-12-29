@@ -1,6 +1,7 @@
-# Consignes de session, gardées hors du dépôt
-PROMPT_CLAUDE_CODE.md
-docs/entretien.md
+# Fichiers de travail locaux, hors du dépôt
+CLAUDE.md
+.claude/
+docs/ETAT.md
 
 # Données brutes et dérivées : seules les commandes de téléchargement sont versionnées
 data/
@@ -31,5 +32,4 @@ web/playwright-report/
 
 # Systeme
 .DS_Store
-.claude/settings.local.json
 *.tmp.*
