@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("filtre par gravité et par règle, liste liée à la carte", async ({ page }) => {
-  await page.goto("/#espace=controle&lon=5.73&lat=45.17&z=11");
+  await page.goto("./#espace=controle&lon=5.73&lat=45.17&z=11");
   await expect(page.getByRole("heading", { name: "Contrôle CNIG" })).toBeVisible();
   await expect(page.getByText("Document d'information sans valeur juridique").first()).toBeVisible();
   await page.getByRole("button", { name: /^Information/ }).click();
@@ -18,12 +18,12 @@ test("filtre par gravité et par règle, liste liée à la carte", async ({ page
 });
 
 test("règle systématique signalée sans recopier la couche", async ({ page }) => {
-  await page.goto("/#espace=controle&jeu=plui&regle=Z06");
+  await page.goto("./#espace=controle&jeu=plui&regle=Z06");
   await expect(page.getByText(/touche les 2.808 objets de ZONE_URBA/)).toBeVisible();
 });
 
 test("jeu de test : une anomalie par règle et export CSV", async ({ page }) => {
-  await page.goto("/#espace=controle&jeu=test_erreurs&lon=5.83&lat=45.12&z=13");
+  await page.goto("./#espace=controle&jeu=test_erreurs&lon=5.83&lat=45.12&z=13");
   await expect(page.getByText(/Données fictives construites pour tester les règles/)).toBeVisible();
   await expect(page.getByRole("heading", { name: /Anomalies \(46\)/ })).toBeVisible();
   const telechargement = page.waitForEvent("download");
@@ -38,7 +38,7 @@ test("jeu de test : une anomalie par règle et export CSV", async ({ page }) => 
 });
 
 test("migration : rapport et curseur avant après", async ({ page }) => {
-  await page.goto("/#espace=controle&onglet=migration&lon=5.72&lat=45.19&z=14");
+  await page.goto("./#espace=controle&onglet=migration&lon=5.72&lat=45.19&z=14");
   await expect(page.getByRole("heading", { name: "Table de correspondance" })).toBeVisible();
   await expect(page.getByText(/27.915 anomalies avant, 3.730 après/)).toBeVisible();
   await page.getByRole("button", { name: "M14", exact: true }).click();

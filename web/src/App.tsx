@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Carte } from "./carte/Carte";
-import { MODE } from "./config";
 import { ESPACES } from "./espaces/registre";
 import { Accueil } from "./espaces/Accueil";
+import { Guide } from "./composants/Guide";
 import { Ads } from "./espaces/Ads";
 import { Sobriete } from "./espaces/Sobriete";
 import { Controle } from "./espaces/Controle";
@@ -20,12 +20,38 @@ export default function App() {
     matchMedia("(prefers-color-scheme: dark)").matches ? "sombre" : "clair",
   );
 
+  const [guide, setGuide] = useState(false);
+  // Changement d'adresse venu de l'extérieur (lien, Retour, lien collé) : les espaces repartent de l'URL.
+  const [generation, setGeneration] = useState(0);
+  const [saut, setSaut] = useState<{ centre: [number, number]; zoom: number } | null>(null);
+  const courant = useRef(etat);
+
   const maj: MajEtat = useCallback((p) => setEtat((e) => ({ ...e, ...p })), []);
 
-  // replaceState : le déplacement de la carte ne doit pas remplir l'historique du navigateur.
+  // Un changement d'espace ou de parcelle crée une entrée d'historique, pour le bouton Retour.
+  // Le déplacement de la carte remplace l'entrée : il ne doit pas remplir l'historique.
   useEffect(() => {
-    history.replaceState(null, "", ecrireEtat(etat));
+    const precedent = courant.current;
+    courant.current = etat;
+    const adresse = ecrireEtat(etat);
+    if (adresse === location.hash) return;
+    if (precedent.espace !== etat.espace || precedent.idu !== etat.idu) history.pushState(null, "", adresse);
+    else history.replaceState(null, "", adresse);
   }, [etat]);
+
+  useEffect(() => {
+    const relire = () => {
+      if (location.hash === ecrireEtat(courant.current)) return;
+      const e = lireEtat(location.hash, ETAT_DEFAUT);
+      courant.current = e;
+      setEtat(e);
+      setGeneration((g) => g + 1);
+      setSaut({ centre: [e.lon, e.lat], zoom: e.zoom });
+    };
+    addEventListener("hashchange", relire);
+    addEventListener("popstate", relire);
+    return () => { removeEventListener("hashchange", relire); removeEventListener("popstate", relire); };
+  }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
@@ -47,9 +73,7 @@ export default function App() {
             ))}
           </select>
         </nav>
-        <span className="mode" title={MODE === "demo" ? "Démo statique, en consultation" : "Mode complet, API locale"}>
-          {MODE === "demo" ? "Démo publique" : "Mode complet"}
-        </span>
+        <button type="button" className="bouton-guide" onClick={() => setGuide(true)} aria-haspopup="dialog">Guide</button>
         <button type="button" onClick={() => setTheme(theme === "clair" ? "sombre" : "clair")} aria-label="Changer de thème">
           {theme === "clair" ? "Thème sombre" : "Thème clair"}
         </button>
@@ -63,16 +87,25 @@ export default function App() {
       </aside>
 
       <main className="principal">
-        <Carte centre={[etat.lon, etat.lat]} zoom={etat.zoom} onDeplacement={deplacement}>
-          {espace.id === "controle" && <Controle etat={etat} maj={maj} />}
-          {espace.id === "foncier" && <Foncier etat={etat} maj={maj} />}
-          {espace.id === "ads" && <Ads etat={etat} maj={maj} />}
-          {espace.id === "sobriete" && <Sobriete etat={etat} maj={maj} />}
-          {espace.id === "droit" && <Droit etat={etat} maj={maj} />}
-          {espace.id === "explorateur" && <Explorateur etat={etat} maj={maj} />}
-          {espace.id === "accueil" && <Accueil maj={maj} />}
+        <Carte key="carte" centre={[etat.lon, etat.lat]} zoom={etat.zoom} saut={saut} onDeplacement={deplacement}>
+          <EspaceActif key={generation} espace={espace.id} etat={etat} maj={maj} />
         </Carte>
       </main>
+      {guide && <Guide fermer={() => setGuide(false)} ouvrir={(idu) => { setGuide(false); maj({ espace: "droit", idu, projet: "maison" }); }} />}
     </div>
+  );
+}
+
+function EspaceActif({ espace, etat, maj }: { espace: string; etat: EtatVue; maj: MajEtat }) {
+  return (
+    <>
+      {espace === "controle" && <Controle etat={etat} maj={maj} />}
+      {espace === "foncier" && <Foncier etat={etat} maj={maj} />}
+      {espace === "ads" && <Ads etat={etat} maj={maj} />}
+      {espace === "sobriete" && <Sobriete etat={etat} maj={maj} />}
+      {espace === "droit" && <Droit etat={etat} maj={maj} />}
+      {espace === "explorateur" && <Explorateur etat={etat} maj={maj} />}
+      {espace === "accueil" && <Accueil maj={maj} />}
+    </>
   );
 }

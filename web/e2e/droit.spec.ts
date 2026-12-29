@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("fiche parcelle : avis, trois points décisifs, reste à vérifier, détail replié", async ({ page }) => {
-  await page.goto("/#espace=droit&idu=38185000AB0013&projet=maison");
+  await page.goto("./#espace=droit&idu=38185000AB0013&projet=maison");
   await expect(page.getByRole("heading", { name: /Parcelle AB 13, Grenoble/ })).toBeVisible();
   await expect(page.locator(".verdict .verdict-niveau")).toHaveText("Défavorable");
   await expect(page.locator("h3 + .raisons").first().locator("li")).toHaveCount(3);
@@ -18,14 +18,14 @@ test("fiche parcelle : avis, trois points décisifs, reste à vérifier, détail
 });
 
 test("libellés bruts rendus lisibles", async ({ page }) => {
-  await page.goto("/#espace=droit&idu=38185000AD0300&projet=maison");
+  await page.goto("./#espace=droit&idu=38185000AD0300&projet=maison");
   await page.locator("summary", { hasText: "A. Règles du PLUi" }).click();
   await expect(page.locator(".effet strong").filter({ hasText: /^\d+(,\d+)?m$/ })).toHaveCount(0);
   await expect(page.locator(".effet strong", { hasText: /^Hauteur maximale : \d+ m$/ }).first()).toBeVisible();
 });
 
 test("sources repliées sous la carte", async ({ page }) => {
-  await page.goto("/#espace=droit&idu=38529000AK0002&projet=maison");
+  await page.goto("./#espace=droit&idu=38529000AK0002&projet=maison");
   const pied = page.locator("details.pied-carte");
   await expect(pied).toBeVisible();
   await expect(pied).not.toHaveAttribute("open");
@@ -34,11 +34,11 @@ test("sources repliées sous la carte", async ({ page }) => {
 });
 
 test("autorisation : la clôture en secteur protégé demande une déclaration et signale l'ABF", async ({ page }) => {
-  await page.goto("/#espace=droit&idu=38185000BE0070&projet=maison");
+  await page.goto("./#espace=droit&idu=38185000BE0070&projet=maison");
   await page.getByRole("radio", { name: /clôture/i }).check();
   await expect(page).toHaveURL(/projet=cloture/);
   const bloc = page.locator("details", { has: page.locator("summary", { hasText: "E. Autorisation à prévoir" }) });
-  await bloc.locator("summary").click();
+  await bloc.locator("summary").first().click();
   // Le premier texte en gras du bloc est la formalité ; le tableau Sitadel cite aussi ce type.
   await expect(bloc.locator("p > strong").first()).toHaveText("Déclaration préalable");
   await expect(bloc.getByText(/Architecte des Bâtiments de France/)).toBeVisible();
@@ -46,9 +46,9 @@ test("autorisation : la clôture en secteur protégé demande une déclaration e
 });
 
 test("ce qui a changé : zonage modifié et parcelles touchées de la commune", async ({ page }) => {
-  await page.goto("/#espace=droit&idu=38421000BC0265&projet=maison");
+  await page.goto("./#espace=droit&idu=38421000BC0265&projet=maison");
   const bloc = page.locator("details", { has: page.locator("summary", { hasText: "F. Ce qui a changé" }) });
-  await bloc.locator("summary").click();
+  await bloc.locator("summary").first().click();
   await expect(bloc.getByText("Zonage modifié")).toBeVisible();
   await expect(bloc.getByRole("cell", { name: /AUCRU10 100 %/ })).toBeVisible();
   await bloc.getByRole("button", { name: /Voir les parcelles touchées/ }).click();
@@ -58,7 +58,7 @@ test("ce qui a changé : zonage modifié et parcelles touchées de la commune", 
 });
 
 test("export PDF de la fiche", async ({ page }) => {
-  await page.goto("/#espace=droit&idu=38229000AM0124&projet=extension");
+  await page.goto("./#espace=droit&idu=38229000AM0124&projet=extension");
   await expect(page.getByRole("heading", { name: /Parcelle AM 124,/ })).toBeVisible();
   const telechargement = page.waitForEvent("download");
   await page.getByRole("button", { name: "Exporter la fiche en PDF" }).click();

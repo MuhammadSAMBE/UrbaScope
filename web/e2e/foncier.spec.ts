@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 const demo = () => (process.env.URBA_URL ?? "").includes("4173");
 
 test("prix DVF : choroplèthe, tableau et courbe liés", async ({ page }) => {
-  await page.goto("/#espace=foncier&onglet=prix&lon=5.75&lat=45.17&z=10.5");
+  await page.goto("./#espace=foncier&onglet=prix&lon=5.75&lat=45.17&z=10.5");
   await expect(page.getByRole("heading", { name: "Foncier", exact: true })).toBeVisible();
   await expect(page.getByText("Aucune vente individuelle n'est affichée.")).toBeVisible();
   await page.getByLabel("Type de bien").selectOption("maison");
@@ -19,11 +19,13 @@ test("prix DVF : choroplèthe, tableau et courbe liés", async ({ page }) => {
 });
 
 test("potentiel : curseurs, hypothèses et parcelles", async ({ page }) => {
-  await page.goto("/#espace=foncier&onglet=potentiel&lon=5.7790&lat=45.2090&z=15");
+  await page.goto("./#espace=foncier&onglet=potentiel&lon=5.7790&lat=45.2090&z=15");
   await expect(page.getByText(/Potentiel à vérifier/).first()).toBeVisible();
   const resultat = page.locator(".chiffre-cle");
   await expect(resultat).toContainText("parcelles");
   const avant = await resultat.textContent();
+  // La justification du seuil est repliée sous « Pourquoi ? ».
+  await page.locator("details.pourquoi summary").first().click();
   await expect(page.getByText(/65 % des logements/)).toBeVisible();
   const curseur = page.getByLabel(/Surface minimale/);
   await curseur.focus();
@@ -46,7 +48,7 @@ async function tracer(page: Page, points: [number, number][]) {
 }
 
 test("secteurs : deux contours dessinés et comparés", async ({ page }) => {
-  await page.goto("/#espace=foncier&onglet=secteurs&lon=5.7300&lat=45.1850&z=14");
+  await page.goto("./#espace=foncier&onglet=secteurs&lon=5.7300&lat=45.1850&z=14");
   await page.getByRole("button", { name: /Dessiner le secteur A/ }).click();
   await tracer(page, [[300, 250], [500, 250], [500, 450], [300, 450]]);
   await expect(page.getByRole("columnheader", { name: "Secteur A" })).toBeVisible();

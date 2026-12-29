@@ -18,6 +18,7 @@ import {
   type BilanDvf, type Critere, type GroupePrix, type Hypotheses, type Parametres, type Potentiel, type ResultatSecteur, type Typologie, type Zone,
 } from "../donnees/foncier";
 import type { EtatVue } from "../etat/url";
+import { Pourquoi, Question } from "../composants/Explication";
 
 const COUCHES_EXPLORATEUR = ["zonage-fond", "zonage-libelle", "psc-surf", "psc-surf-contour", "psc-lin", "psc-pct", "sup-fond", "sup-contour", "parcelle-contour"];
 const COUCHES_PRIX = ["fon-prix", "fon-prix-secret", "fon-prix-contour", "fon-prix-survol"];
@@ -121,6 +122,7 @@ export function Foncier({ etat, maj }: Props) {
       {cible && createPortal(
         <div className="foncier">
           <h1>Foncier</h1>
+          <Question question="Où étudier un potentiel foncier, et à quel prix ?" pour="aménageur, collectivité" />
           <p className="mention">{MENTION}</p>
           {onglets}
           {onglet === "prix" && <VuePrix etat={etat} maj={maj} />}
@@ -247,6 +249,9 @@ function VuePrix({ etat, maj }: Props) {
         </p>
       )}
       <p className="avis">Aucune vente individuelle n'est affichée. Un groupe de moins de 5 ventes reste gris et sans valeur.</p>
+      <Pourquoi source="conditions d'usage de DVF, article R112 A-3 du livre des procédures fiscales">
+        Un groupe trop petit permettrait de retrouver une vente et son acheteur. Le seuil de 5 ventes est la règle du projet.
+      </Pourquoi>
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
 
       <div className="legende-panneau" aria-label="Légende du prix médian">
@@ -379,13 +384,14 @@ function VuePotentiel({ parametres, majParametres }: { parametres: Parametres; m
       <fieldset>
         <legend>Seuils</legend>
         <Curseur id="pot-surface" libelle="Surface minimale" valeur={parametres.surface_min} min={150} max={5000} pas={50} unite="m²" onChange={(v) => majParametres({ surface_min: v })} />
-        {h && <p className="aide">{h.hypotheses.surface_min.justification} <a href={h.hypotheses.surface_min.source} target="_blank" rel="noreferrer">Source</a></p>}
+        {h && <Pourquoi source="Cerema, JNDF 2025" lien={h.hypotheses.surface_min.source}>{h.hypotheses.surface_min.justification}</Pourquoi>}
         <Curseur id="pot-bati" libelle="Part bâtie maximale" valeur={parametres.bati_max} min={0} max={29} pas={1} unite="%" onChange={(v) => majParametres({ bati_max: v })} />
-        {h && <p className="aide">{h.hypotheses.bati_max.justification}</p>}
+        {h && <Pourquoi source="hypothèse UrbaScope">{h.hypotheses.bati_max.justification}</Pourquoi>}
         <Curseur id="pot-pente" libelle="Pente moyenne maximale" valeur={parametres.pente_max} min={0} max={100} pas={1} unite="%" onChange={(v) => majParametres({ pente_max: v })} />
-        <p className="aide">{parametres.pente_max >= 100 ? "Pente non filtrée. " : ""}{h?.hypotheses.pente_max.justification}</p>
+        {parametres.pente_max >= 100 && <p className="aide">Pente non filtrée.</p>}
+        {h && <Pourquoi source="hypothèse UrbaScope">{h.hypotheses.pente_max.justification}</Pourquoi>}
         <Curseur id="pot-largeur" libelle="Largeur utile minimale" valeur={parametres.largeur_min} min={0} max={50} pas={1} unite="m" onChange={(v) => majParametres({ largeur_min: v })} />
-        {h?.hypotheses.largeur_min && <p className="aide">{h.hypotheses.largeur_min.justification}</p>}
+        {h?.hypotheses.largeur_min && <Pourquoi source="hypothèse UrbaScope">{h.hypotheses.largeur_min.justification}</Pourquoi>}
       </fieldset>
       <fieldset>
         <legend>Zones du PLUi</legend>

@@ -7,6 +7,12 @@ export default defineConfig({
   // Un seul navigateur à la fois : en parallèle, les cartes WebGL saturent la machine et des tests échouent au hasard.
   workers: 1,
   expect: { timeout: 15_000 },
-  use: { baseURL: process.env.URBA_URL ?? "http://127.0.0.1:5180", channel: process.env.CI ? undefined : "chrome", viewport: { width: 1400, height: 900 } },
+  use: { baseURL: process.env.URBA_URL ?? "http://127.0.0.1:5180", channel: process.env.CI ? undefined : "chrome" },
+  projects: [
+    { name: "ordinateur", use: { viewport: { width: 1400, height: 900 } } },
+    // Écran de téléphone tactile : la navigation et la fiche doivent y marcher aussi.
+    { name: "telephone", use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+      testMatch: /(navigation|accueil|droit)\.spec\.ts/ },
+  ],
   reporter: [["list"]],
 });

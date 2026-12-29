@@ -47,9 +47,9 @@ export function Accueil({ maj }: { maj: MajEtat }) {
     <div className="accueil">
       <h1>UrbaScope</h1>
       <p className="but">
-        Dire ce que le droit de l'urbanisme permet sur une parcelle des 49 communes de Grenoble-Alpes Métropole,
-        à partir des seules données ouvertes : PLUi, servitudes, préemption, risques et évolution du règlement.
+        Avant d'acheter ou de construire, savoir ce que les règles permettent sur une parcelle, ce qui bloque et ce qui reste à vérifier.
       </p>
+      <p className="aide">49 communes de Grenoble-Alpes Métropole, données ouvertes seulement.</p>
       <Recherche onChoix={(r) => {
         carte.fitBounds(r.bbox, { padding: 40, maxZoom: r.type === "commune" ? 14 : 18, duration: 600 });
         if (r.type === "parcelle") ouvrir(r.code);
@@ -84,7 +84,6 @@ export function Accueil({ maj }: { maj: MajEtat }) {
           </div>
         </dl>
       )}
-      <p className="aide">Chiffres recalculés depuis la base à chaque chargement des données.</p>
       <p className="mention" role="note">Document d'information sans valeur juridique. Seul le document approuvé par la collectivité fait foi.</p>
     </div>
   );
