@@ -284,3 +284,67 @@ classDiagram
     rp_serie "*" -- "1" conso_bilan : 2012 et 2023
     sitadel "*" -- "1" conso_bilan : 2021 à 2024
 ```
+
+## Fiche parcelle, droit de l'urbanisme
+
+L'API assemble les faits d'une parcelle depuis les vues `diffusion`. L'interface calcule l'avis (décision 015).
+
+```mermaid
+classDiagram
+    direction LR
+    class parcelle {
+        idu PK
+        geom
+    }
+    class parcelle_zone {
+        idu, zone_gid
+        part
+    }
+    class prescription_regle {
+        couche, gid
+        document, page
+    }
+    class prescription_effet {
+        typepsc, stypepsc PK
+        effet, resume
+    }
+    class parcelle_servitude {
+        idu, gid
+        surface_m2
+    }
+    class sup_categorie {
+        code PK
+        resume, page 1A1
+    }
+    class parcelle_preemption {
+        idu, type
+        statut, methode
+    }
+    class parcelle_argile_sis_pprt {
+        idu
+        part
+    }
+    class parcelle_ta {
+        idu
+        taux
+    }
+    class plui_version_objet {
+        gid, version
+        geom
+    }
+    class parcelle_evolution {
+        idu
+        nature, avant, après
+        part_ecart
+    }
+    parcelle "1" -- "*" parcelle_zone : bloc A
+    prescription_effet "1" -- "*" prescription_regle : bloc A
+    parcelle "1" -- "*" parcelle_servitude : bloc B
+    sup_categorie "1" -- "*" parcelle_servitude : catégorie
+    parcelle "1" -- "*" parcelle_preemption : bloc C
+    parcelle "1" -- "*" parcelle_argile_sis_pprt : bloc D
+    parcelle "1" -- "1" parcelle_ta : bloc D
+    plui_version_objet "*" -- "*" parcelle_evolution : bloc F
+    parcelle "1" -- "*" parcelle_evolution
+```
+

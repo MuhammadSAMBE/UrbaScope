@@ -301,6 +301,48 @@ L'avis prend la valeur la plus grave des raisons : défavorable, puis à vérifi
 - 50 prescriptions restent sans page : 41 en 16-01, 8 en 19-00, 1 servitude SL_1_POI absente du tome 6.1.
 - Logement neuf : article 1.1 des 48 règlements de zone, transcrit dans `ref/plui/zones_logement.csv`.
 - Une zone ou une prescription sous 5 % de la parcelle ne décide pas seule de l'avis.
+  Mesure du 29/12/2026 sur les 49 communes : sous 5 %, la bande de zone a une largeur médiane de 0,11 m,
+  et 76 % des 6 726 bandes font moins de 1 m. Ce sont des écarts de calage entre PLUi et cadastre.
+  Entre 5 % et 95 %, la largeur médiane est de 9,9 m : la parcelle est vraiment partagée.
+  La largeur est estimée par 2 × surface / périmètre de la bande.
+- Une prescription « interdit » sur 99 % de la parcelle ou plus la couvre entière : le reste tient du même calage.
+- Règles générales : les unités de l'OAP paysage et biodiversité (18-05) et les secteurs de stationnement (44-00)
+  couvrent 100 % des parcelles (test `test_regles_generales_couvrent_tout`). Comme le règlement de zone,
+  elles s'appliquent partout et ne distinguent pas une parcelle. Elles restent au bloc A sans abaisser l'avis.
+  L'OAP qualité de l'air porte aussi le code 18-05, mais ne couvre que 0,5 % des parcelles : elle compte.
+  Avant ce choix, aucune parcelle pilote n'était favorable pour une maison.
+- Zones AUc : les 12 règlements AUc lus le 29/12/2026 admettent les constructions dans une opération
+  d'aménagement d'ensemble compatible avec l'OAP sectorielle (article 2.1). Avis « sous conditions » pour une maison
+  ou une division. L'extension de l'existant y est souvent admise hors opération (AUD2) : « à vérifier ».
+- Libellés : le PLUi publie certaines valeurs sans leur objet (« 17m » en 39-02, « 3m » en 15-01 et 15-03).
+  La fiche ajoute le nom tiré du libellé CNIG du code : « Hauteur maximale : 17 m ».
+- Doublons : les objets de même code, même effet et même libellé forment une ligne. L'avis du groupe est celui
+  de l'objet surfacique le plus étendu, qui est aussi le plus sévère. Les servitudes d'une même catégorie et d'un
+  même type d'assiette font une ligne ; deux PPR distincts restent séparés. Un SIS publié en plusieurs objets
+  de même nom compte une fois.
+
+### Répartition des avis sur les communes pilotes
+
+Calcul du 29/12/2026 sur les 23 625 fiches de la démo, avec la fonction `evaluer` de l'interface.
+
+| Projet | Favorable | Sous conditions | À vérifier | Défavorable |
+|---|---|---|---|---|
+| Maison | 634 | 955 | 16 740 | 5 296 |
+| Extension | 634 | 2 594 | 19 738 | 659 |
+| Division | 634 | 955 | 21 479 | 557 |
+
+- Grenoble : 12 478 parcelles sur 12 895 sont dans l'enveloppe d'un PPRN (PM1). Meylan : 5 839 sur 5 852.
+  Le zonage des PPRN de l'Isère n'est pas servi : ces parcelles restent « à vérifier ».
+- Vaulnaveys-le-Haut : 1 884 parcelles sur 4 878 dans une enveloppe PM1. Les 634 avis favorables y sont tous.
+- Avis défavorables pour une maison, par première raison : zones N (1 800) et A (1 470),
+  zones U qui interdisent le logement neuf (1 557), emplacements réservés (426), zones AUs (26), espaces boisés classés (15).
+
+### En tête de la fiche
+
+- L'avis, puis les trois raisons les plus graves (« points décisifs »).
+- « Ce qu'il reste à vérifier » : autres raisons « à vérifier », servitudes sans périmètre publié,
+  géométries fictives, droits de préemption que l'atlas ne tranche pas.
+- Le détail des blocs A à F est replié.
 
 ### Bloc B, servitudes d'utilité publique
 
