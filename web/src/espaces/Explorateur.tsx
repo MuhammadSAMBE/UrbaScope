@@ -10,6 +10,7 @@ import { Recherche } from "../composants/Recherche";
 import { MODE } from "../config";
 import { communes, parcelleAuPoint, type Commune } from "../donnees/acces";
 import type { EtatVue } from "../etat/url";
+import { Question } from "../composants/Explication";
 
 const ZOOM_PARCELLES = 15;
 
@@ -107,6 +108,7 @@ export function Explorateur({ etat, maj }: Props) {
   const panneau = (
     <div className="explorateur">
       <h1>Explorateur du PLUi</h1>
+      <Question question="Quelle règle s'applique ici ?" pour="instructeur, porteur de projet" />
       <Recherche
         onChoix={(r) => {
           carte.fitBounds(r.bbox, { padding: 40, maxZoom: r.type === "commune" ? 14 : 18, duration: 600 });

@@ -14,6 +14,8 @@ import {
   type Anomalie, type Bilan, type Gravite, type IdJeu, type Jeu, type LigneJournal, type Migration, type Regle,
 } from "../donnees/controle";
 import type { EtatVue } from "../etat/url";
+import { Pourquoi, Question } from "../composants/Explication";
+const METHODES = "https://github.com/MuhammadSAMBE/UrbaScope/blob/main/docs/methodes.md";
 
 const PAGE = 50;
 // Couches des autres espaces masquées ici : la carte ne montre que le contrôle.
@@ -233,6 +235,10 @@ export function Controle({ etat, maj }: Props) {
         </label>
         <p className="aide">Le filtre par commune ne garde que les anomalies localisées.</p>
       </fieldset>
+      <Pourquoi source="méthodes d'UrbaScope, seuils et tolérances" lien={METHODES}>
+        Recouvrements et trous comptent au-delà de 1 m² : les arrondis de coordonnées créent des écarts de quelques centimètres carrés.
+        Une règle en écart sur tous les objets d'une couche est signalée une fois, sans recopier la couche.
+      </Pourquoi>
 
       <h3>Règles en écart</h3>
       {!donnees && !erreur && <p role="status">Chargement…</p>}
@@ -312,6 +318,7 @@ export function Controle({ etat, maj }: Props) {
       {cible && createPortal(
         <div className="controle">
           <h1>Contrôle CNIG</h1>
+          <Question question="Le PLUi publié est-il conforme au standard CNIG ?" pour="service SIG, bureau d'études" />
           <p className="mention">{MENTION}</p>
           {erreur && <p className="erreur" role="alert">{erreur}</p>}
           {onglets}

@@ -1,6 +1,8 @@
 // Bloc C de la fiche parcelle : droit de préemption urbain simple, renforcé, et ZAD.
 // Le DPU simple vient de la règle de la notice 5A (zones U et AU) ; DPUR et ZAD de l'atlas 5B numérisé.
 import { lienPage, type FaitsDroit, type Preemption } from "../donnees/droit";
+import { Pourquoi } from "../composants/Explication";
+const METHODES = "https://github.com/MuhammadSAMBE/UrbaScope/blob/main/docs/methodes.md";
 
 const NOMS = { dpu: "Droit de préemption urbain simple", dpur: "Droit de préemption urbain renforcé", zad: "Zone d'aménagement différé" };
 const pct = (p: number) => `${(p * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %`;
@@ -24,6 +26,9 @@ export function BlocPreemption({ faits }: { faits: FaitsDroit }) {
   return (
     <details>
       <summary>C. Droit de préemption</summary>
+      <Pourquoi source="méthodes d'UrbaScope, calage de l'atlas 5B" lien={METHODES}>
+        L'atlas est une image calée sur le cadastre. L'écart maximal mesuré est de 2,51 m : au-delà de 2,5 m du périmètre, la parcelle est hors du droit.
+      </Pourquoi>
       <table>
         <thead><tr><th scope="col">Droit</th><th scope="col">Parcelle</th></tr></thead>
         <tbody>

@@ -18,6 +18,8 @@ import { BlocEvolution } from "./DroitEvolution";
 import { BlocPreemption } from "./DroitPreemption";
 import { BlocRisques } from "./DroitRisques";
 import { BlocServitudes } from "./DroitServitudes";
+import { Pourquoi, Question } from "../composants/Explication";
+const METHODES = "https://github.com/MuhammadSAMBE/UrbaScope/blob/main/docs/methodes.md";
 
 const ZOOM_PARCELLES = 15;
 const COUCHES_AUTRES = ["zonage-fond", "zonage-contour", "zonage-libelle", "psc-surf", "psc-surf-contour", "psc-lin", "psc-pct",
@@ -128,7 +130,7 @@ export function Droit({ etat, maj }: Props) {
   const panneau = (
     <div className="droit">
       <h1>Fiche parcelle</h1>
-      <p className="aide">Que peut-on y faire, qu'est-ce qui l'empêche, qu'est-ce qui a changé ?</p>
+      <Question question="Que peut-on faire sur cette parcelle, qu'est-ce qui l'empêche, qu'est-ce qui a changé ?" pour="porteur de projet, acquéreur, instructeur" />
       <Recherche onChoix={(r) => {
         carte.fitBounds(r.bbox, { padding: 40, maxZoom: r.type === "commune" ? 14 : 18, duration: 600 });
         if (r.type === "parcelle") maj({ idu: r.code });
@@ -156,6 +158,10 @@ export function Droit({ etat, maj }: Props) {
           </div>
           <h3>Points décisifs</h3>
           <ListeRaisons raisons={pointsDecisifs(avis)} />
+          <Pourquoi source="méthodes d'UrbaScope, mesure sur les 49 communes" lien={METHODES}>
+            L'avis prend la raison la plus grave. Une règle sous 5 % de la parcelle ne décide pas seule :
+            sous ce seuil, la bande de zone mesure 0,11 m de large en médiane, un écart de calage avec le cadastre.
+          </Pourquoi>
           {changementsDeRegle(faits.evolution).length > 0 && faits.evolution && (
             <p className="note-evolution">
               Règle modifiée entre le PLUi du {dateV(faits.evolution.versions.avant)} et celui du {dateV(faits.evolution.versions.apres)} :{" "}
@@ -218,6 +224,10 @@ export function Droit({ etat, maj }: Props) {
               );
             })}
             {!faits.regles.prescriptions.length && <p>Aucune prescription du PLUi sur la parcelle.</p>}
+            <Pourquoi source="méthodes d'UrbaScope, bloc A" lien={METHODES}>
+              L'OAP paysage (18-05) et les secteurs de stationnement (44-00) couvrent toutes les parcelles.
+              Comme le règlement de zone, ils s'appliquent partout : ils restent listés sans abaisser l'avis.
+            </Pourquoi>
           </details>
 
           <BlocServitudes faits={faits} />

@@ -1,6 +1,8 @@
 // Bloc F de la fiche parcelle : ce qui a changé entre deux versions du PLUi, et les parcelles touchées dans la commune.
 import { useEffect, useState } from "react";
 import { changementsDeRegle, evolutionCommune, type Changement, type EvolutionCommune, type FaitsDroit } from "../donnees/droit";
+import { Pourquoi } from "../composants/Explication";
+const METHODES = "https://github.com/MuhammadSAMBE/UrbaScope/blob/main/docs/methodes.md";
 
 const dateV = (v: string) => `${v.slice(6, 8)}/${v.slice(4, 6)}/${v.slice(0, 4)}`;
 const NATURES: Record<Changement["nature"], string> = {
@@ -24,6 +26,10 @@ export function BlocEvolution({ faits, ouvrir }: { faits: FaitsDroit; ouvrir: (i
     <details>
       <summary>F. Ce qui a changé</summary>
       <p className="aide">PLUi du {dateV(e.versions.avant)} comparé à celui du {dateV(e.versions.apres)}, archives déposées sur le Géoportail de l'urbanisme.</p>
+      <Pourquoi source="méthodes d'UrbaScope, bloc F" lien={METHODES}>
+        Un objet retracé à l'identique diffère de 0,01 m² au plus : seuls les écarts de plus de 1 m² comptent.
+        Sous 5 % de la parcelle, l'écart peut venir du calage avec le cadastre : il est marqué « en limite ».
+      </Pourquoi>
       {regle.length ? (
         <table>
           <thead><tr><th scope="col">Changement</th><th scope="col">Avant</th><th scope="col">Après</th><th scope="col">Conséquence</th></tr></thead>

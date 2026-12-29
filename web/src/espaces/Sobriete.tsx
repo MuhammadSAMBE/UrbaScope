@@ -12,6 +12,7 @@ import {
   type BilanCommune, type Communes, type Flux, type Textes, type Usage,
 } from "../donnees/sobriete";
 import type { EtatVue } from "../etat/url";
+import { Pourquoi, Question } from "../composants/Explication";
 
 const COUCHES = ["sob-fond", "sob-contour", "sob-survol"];
 const COUCHES_EXPLORATEUR = ["zonage-fond", "zonage-libelle", "zonage-contour", "psc-surf", "psc-surf-contour", "psc-lin", "psc-pct", "sup-fond", "sup-contour", "parcelle-contour"];
@@ -133,6 +134,7 @@ export function Sobriete({ etat, maj }: Props) {
       {cible && createPortal(
         <div className="sobriete">
           <h1>Sobriété foncière</h1>
+          <Question question="Combien d'espaces naturels, agricoles et forestiers a-t-on consommé ?" pour="élus, planification" />
           <p className="mention">{MENTION}</p>
           <div className="onglets" role="tablist" aria-label="Vues de la sobriété foncière">
             {([["consommation", "Consommation"], ["trajectoire", "Trajectoire"], ["comparaison", "Habitants"], ["textes", "Textes"]] as const).map(([id, lib]) => (
@@ -159,7 +161,11 @@ export function Sobriete({ etat, maj }: Props) {
                   {ind.libelles.map((l, i) => <li key={l}><span className="pastille" style={{ background: SEQUENTIEL[i] }} aria-hidden="true" />{l}</li>)}
                   {onglet === "comparaison" && <li><span className="pastille" style={{ background: SANS_VALEUR }} aria-hidden="true" />parc stable ou en baisse</li>}
                 </ul>
-                {onglet === "trajectoire" && <p className="aide">40 % : rythme régulier après 4 années sur 10.</p>}
+                {onglet === "trajectoire" && (
+                  <Pourquoi source="loi n° 2021-1104 du 22 août 2021, article 191, résumée par l'ANIL" lien="https://www.anil.org/aj-loi-artificialisation-sols-zan/">
+                    L'enveloppe est la moitié de la consommation 2011-2021. Après 4 années sur 10, un rythme régulier en a consommé 40 %.
+                  </Pourquoi>
+                )}
                 {(onglet === "consommation" || onglet === "comparaison") && <p className="aide">Classes en quartiles des 49 communes.</p>}
               </div>
               <TableCommunes d={donnees} onglet={onglet} ind={ind} focus={focus} survol={setSurvol} choisir={(insee) => maj({ commune: etat.commune === insee ? null : insee })} />

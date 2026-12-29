@@ -15,6 +15,8 @@ import {
   type Carreau, type DetailDossier, type Fichier, type ListeDossiers, type LigneCommune, type Precision, type Regles, type Statut,
 } from "../donnees/ads";
 import type { EtatVue } from "../etat/url";
+import { Pourquoi, Question } from "../composants/Explication";
+const METHODES = "https://github.com/MuhammadSAMBE/UrbaScope/blob/main/docs/methodes.md";
 
 const COUCHES_EXPLORATEUR = ["zonage-fond", "zonage-libelle", "psc-surf", "psc-surf-contour", "psc-lin", "psc-pct", "sup-fond", "sup-contour", "parcelle-contour"];
 const COUCHES = { autorisations: ["ads-sitadel"], instruction: ["ads-dossier", "ads-dossier-choisi"], renseignements: ["ads-parcelle", "ads-parcelle-choisie"] };
@@ -85,6 +87,7 @@ export function Ads({ etat, maj }: Props) {
       {cible && createPortal(
         <div className="ads">
           <h1>Droit des sols</h1>
+          <Question question="Que construit-on, et où ?" pour="service instructeur" />
           <p className="mention">{MENTION}</p>
           <div className="onglets" role="tablist" aria-label="Vues du droit des sols">
             {[["autorisations", "Autorisations"], ["instruction", "Instruction (fictif)"], ["renseignements", "Renseignements"]].map(([id, lib]) => (
@@ -224,7 +227,10 @@ function VueAutorisations({ etat, maj }: Props) {
         <ul className="legende legende-cercles">
           {[1, 10, 50].map((v) => <li key={v}><span className="cercle" style={{ width: 2 * 3 * Math.sqrt(v), height: 2 * 3 * Math.sqrt(v) }} aria-hidden="true" />{nombre(v)} {unite}</li>)}
         </ul>
-        <p className="aide">Surface du cercle proportionnelle à la valeur, taille au zoom 14. Ni adresse ni référence cadastrale ne sont montrées. Un carreau peut ne compter qu'une autorisation.</p>
+        <p className="aide">Surface du cercle proportionnelle à la valeur. Ni adresse ni référence cadastrale.</p>
+        <Pourquoi source="méthodes d'UrbaScope, grille de 200 m" lien={METHODES}>
+          Le carreau de 200 m montre où l'on construit sans désigner un terrain ni un pétitionnaire. Un carreau peut ne compter qu'une autorisation.
+        </Pourquoi>
       </div>
 
       <h3>Précision de la localisation</h3>
