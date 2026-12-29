@@ -86,8 +86,10 @@ th, td { text-align: left; padding: 4px; border-bottom: 1px solid var(--trait); 
 .principal { position: relative; min-height: 0; }
 .carte, .carte-fond { position: absolute; inset: 0; }
 .carte-etat { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: var(--fond); color: var(--texte); padding: 6px 12px; border: 1px solid var(--trait); z-index: 3; }
-.bandeau { position: absolute; top: 10px; left: 10px; right: 60px; background: var(--fond); border-left: 4px solid var(--ocre); padding: 6px 10px; z-index: 3; }
-.pied-carte { position: absolute; bottom: 0; left: 140px; right: 0; font-size: 0.75em; background: color-mix(in srgb, var(--fond) 88%, transparent); color: var(--texte); padding: 3px 8px; z-index: 2; }
+/* Une ligne repliée entre l'échelle (à gauche) et l'attribution (à droite) : la carte reste visible. */
+.pied-carte { position: absolute; bottom: 6px; left: 140px; max-width: min(560px, calc(100% - 200px)); font-size: 0.78em; background: color-mix(in srgb, var(--fond) 92%, transparent); color: var(--texte); padding: 2px 8px; border-radius: 4px; z-index: 2; }
+.pied-carte summary { cursor: pointer; white-space: nowrap; }
+.pied-carte ul { margin: 4px 0 2px; padding-left: 16px; max-height: 30vh; overflow-y: auto; }
 
 @media (max-width: 760px) {
   /* minmax(0, 1fr) : sans lui, le titre long de la liste des espaces élargit toute la page. */
@@ -100,7 +102,8 @@ th, td { text-align: left; padding: 4px; border-bottom: 1px solid var(--trait); 
   .entete nav { flex: 1; min-width: 0; }
   .entete nav select { width: 100%; text-overflow: ellipsis; }
   /* Sur téléphone, le pied reste lisible sans masquer la carte : trois lignes, le reste au défilement. */
-  .pied-carte { left: 0; bottom: 18px; max-height: 4.5em; overflow-y: auto; }
+  .pied-carte { left: 8px; bottom: 30px; max-width: calc(100% - 60px); }
+  .pied-carte ul { max-height: 22vh; }
 }
 @media print {
   .entete, .replier, .actions { display: none; }
@@ -199,3 +202,20 @@ input[type="text"], input:not([type]) { font: inherit; color: var(--texte); padd
 .effet-informe { background: #BBBBBB; }
 .droit details summary { font-weight: 600; cursor: pointer; margin-top: 10px; }
 .liste-parcelles { columns: 2 14em; padding-left: 1.2em; margin: 0; }
+
+/* Fiche parcelle : en tête, l'essentiel ; le détail est replié. */
+.a-verifier { padding-left: 18px; }
+.a-verifier li { margin-bottom: 4px; }
+.note-evolution { border-left: 3px solid #AA3377; padding-left: 8px; }
+
+/* Accueil */
+.accueil .but { font-size: 1.05em; line-height: 1.45; }
+.exemples { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
+.exemples button { display: grid; gap: 2px; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--trait); border-radius: 4px; background: var(--fond); color: var(--texte); cursor: pointer; }
+.exemples button:hover, .exemples button:focus-visible { border-color: var(--texte); }
+.exemples button span { color: var(--texte-2); font-size: 0.92em; }
+.chiffres { display: grid; gap: 10px; margin: 0 0 8px; }
+.chiffres div { border-left: 3px solid var(--trait); padding-left: 10px; }
+.chiffres dt { font-size: 1.5em; font-weight: 700; }
+.chiffres dd { margin: 0; }
+.accueil h2 { margin-top: 18px; }

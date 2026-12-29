@@ -71,3 +71,13 @@ def test_legende_et_sources(client):
     assert {z["typezone"] for z in leg["zones"]} <= {"U", "AUc", "AUs", "A", "N"}
     ids = {s["source_id"] for s in client.get("/sources").json()}
     assert {"gpu_plui", "gpu_sup", "etalab_cadastre", "ign_adminexpress"} <= ids
+
+
+def test_chiffres_accueil_recalcules(client):
+    """Les chiffres de l'accueil viennent de la base, pas d'une valeur écrite dans l'interface."""
+    c = client.get("/chiffres").json()
+    assert c["communes"] == 49
+    assert c["parcelles"] > 100_000
+    assert c["zones"] > 0 and c["prescriptions"] > 0
+    assert 0 < c["parcelles_regle_modifiee"] < c["parcelles"]
+    assert c["version_avant"] < c["version_apres"]
