@@ -7,7 +7,21 @@ from __future__ import annotations
 
 import sys
 
-from . import ads, foncier, plui, referentiels, schema, sobriete
+from . import ads, evolution, foncier, plui, preemption, referentiels, reglement, risques, schema, servitudes, sobriete
+from .commun import connexion
+
+
+def derives() -> None:
+    """Vues dérivées 50 à 69 ; 60 et au-delà portent le volet droit."""
+    schema.appliquer("[56][0-9]_*.sql")
+    # 50 supprime diffusion.zone_urba en cascade, avec les vues du contrôle (14) qui en dépendent.
+    # Si le contrôle a déjà tourné, ses vues sont recréées ; sinon « make controler » les créera.
+    with connexion() as cnx, cnx.cursor() as cur:
+        cur.execute("SELECT to_regclass('planif.anomalie') IS NOT NULL")
+        deja = cur.fetchone()[0]
+    if deja:
+        schema.appliquer("1[0-9]_*.sql")
+
 
 ETAPES = {
     "schema": schema.appliquer,
@@ -17,6 +31,11 @@ ETAPES = {
     "parcelles": referentiels.parcelles,
     "communes_cadastre": referentiels.communes_cadastre,
     "servitudes": referentiels.servitudes,
+    "servitudes_actes": servitudes.charger,
+    "reglement": reglement.charger,
+    "preemption": preemption.charger,
+    "risques": risques.charger,
+    "versions_plui": evolution.charger,
     "dvf": foncier.dvf,
     "batiments": foncier.batiments,
     "emprises": foncier.emprises,
@@ -25,7 +44,7 @@ ETAPES = {
     "dossiers_ads": ads.dossiers_fictifs,
     "conso": sobriete.charger,
     "recensement": sobriete.recensement,
-    "derives": lambda: schema.appliquer("5[0-9]_*.sql"),
+    "derives": derives,
 }
 
 

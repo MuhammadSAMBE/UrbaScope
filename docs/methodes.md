@@ -288,3 +288,226 @@ Les logements autorisés de Sitadel (2021 à 2024, hors annulations) donnent un 
 - Le millésime 2025 du Cerema s'arrête au 1er janvier 2025.
 - La destination « inconnue » n'est pas définie par le dictionnaire du Cerema.
 - L'artificialisation nette, objectif de la période après 2031, n'est pas traitée.
+
+## Volet droit de l'urbanisme, fiche parcelle
+
+L'API rend les faits de la parcelle. L'interface calcule l'avis avec une seule fonction testée (`evaluer`).
+L'avis prend la valeur la plus grave des raisons : défavorable, puis à vérifier, puis sous conditions.
+
+### Bloc A, règles du PLUi
+
+- Effet de chaque type de prescription : `ref/plui/effets_prescriptions.csv`, lu dans le règlement.
+- Page du règlement : par identifiant (emplacements réservés), par catégorie (patrimoine), sinon par le sommaire.
+- 50 prescriptions restent sans page : 41 en 16-01, 8 en 19-00, 1 servitude SL_1_POI absente du tome 6.1.
+- Logement neuf : article 1.1 des 48 règlements de zone, transcrit dans `ref/plui/zones_logement.csv`.
+- Une zone ou une prescription sous 5 % de la parcelle ne décide pas seule de l'avis.
+
+### Bloc B, servitudes d'utilité publique
+
+- Assiettes, générateurs, actes et gestionnaires viennent du flux `wfs_sup` du GPU.
+- Les partitions nationales et régionales sont lues avec celles de l'Isère.
+- Sur les 49 communes, 10 catégories ont une assiette : A4, AC1, AC2, AC3, AC4, I4, PM1, PM2, PM3, T1.
+- Publiées ailleurs mais hors des 49 communes : A9, PT1, PT2, T5, I1 (Isère), I3 (région), EL3, EL10 (France).
+- L'annexe 1A1 du PLUi cite 28 catégories. Les 18 autres n'ont pas de périmètre dans les données publiées.
+- Pour chaque commune, la fiche liste les catégories citées par l'annexe 1A1 et absentes des données.
+- Ces catégories ne changent pas l'avis : elles renvoient aux plans de l'annexe 1B.
+  Sinon presque toutes les parcelles seraient « à vérifier » pour PT3, citée dans 33 communes.
+- Sans assiette sur la parcelle, la fiche écrit « aucune servitude trouvée dans les données publiées ».
+- Du gestionnaire, on garde le nom de l'organisme. Le correspondant, le téléphone et le courriel ne sont pas chargés.
+
+Effet de chaque catégorie (`ref/sup/effets_sup.csv`) :
+
+- Le résumé reprend le titre officiel de l'annexe 1A1, ou un passage cité du règlement.
+- AC2 : avis simple de l'ABF en site inscrit, avis conforme pour une démolition (tome 1.3, page 45 du PDF).
+- AC4 : conformité aux règles du SPR (tome 1.1, page 19 du PDF).
+- AC1 : dans le SPR de Grenoble, le périmètre des abords ne s'applique pas (annexe 1A1, page 9).
+  Le monument lui-même reste protégé.
+- PM1 et PM3 : l'assiette est l'enveloppe du plan. Elle ne dit pas si l'on peut construire : « à vérifier ».
+- Les autres catégories donnent « sous conditions » : la règle précise est dans l'acte, lié depuis la fiche.
+
+Écarts relevés dans les données :
+
+- L'assiette A4 a une géométrie fictive : elle couvre tout le département. La fiche ne la compte pas.
+  L'annexe 1A1 dit aussi que l'A4 n'est pas reportée sur les plans.
+- Les générateurs AC3 portent le type « Parc National ». L'annexe 1A1 classe l'AC3 en réserves naturelles.
+  Les trois sites sont l'étang de Haute-Jarrie, les Isles du Drac et le lac Luitel.
+- Le lac Luitel touche Vaulnaveys-le-Haut. L'annexe 1A1 ne cite pas cette commune pour l'AC3.
+- AC2 : classé ou inscrit se lit dans l'identifiant du générateur (SC, SI), abréviations de l'annexe 1A1.
+- La recherche des communes citées dans l'annexe 1A1 se fait sur le texte : une commune citée en passage compte.
+
+### Limites
+
+- Les articles de loi des servitudes viennent de l'annexe 1A1. Ils n'ont pas été relus sur Légifrance.
+- L'effet d'une servitude dépend de son acte. La fiche ne lit pas les actes.
+
+### Bloc C, droit de préemption
+
+Les couches `wfs_du:info_*` du GPU sont vides pour le PLUi. Ce vide ne dit pas qu'il n'y a pas de DPU.
+Les sources sont la notice 5A et l'atlas 5B du PLUi, mise à jour n°8 du 5 mars 2026.
+
+Notice 5A, transcrite dans `ref/preemption/notice_5A_20260305.csv` (62 lignes) :
+
+- DPU simple sur les zones U et AU de toutes les communes (page 3).
+- DPU sur les périmètres de protection rapprochée des captages, dans 22 communes (27/09/2024).
+- DPU renforcé par secteur, dans 22 communes. ZAD : Domène, Échirolles, La Tronche.
+
+Calage de l'atlas (242 planches, images à 150 dpi, échelle 1/5 000, 0,846 m par pixel) :
+
+- Calage grossier : corrélation du bâti de la planche avec le bâti de la BD TOPO, pas de 2 m.
+- Calage fin : distance des traits fins gris (limites de parcelles) au cadastre Etalab.
+- Erreur mesurée : décalage résiduel par carreau de 200 m. Une planche est calée si 5 carreaux au moins
+  sont mesurés et si 90 % des écarts sont sous 2 m.
+- Résultat : 219 planches calées sur 242. Écart médian moyen 0,50 m. 90 % des écarts sous 1,24 m
+  sur la pire planche. Écart maximal 2,51 m.
+- Les 23 planches non calées sont des planches de forêt ou de bord, avec trop peu de bâti.
+
+Numérisation :
+
+- DPU renforcé : hachure bleue à 45°, filtre de ligne, fermeture, bords recollés sur le trait du périmètre.
+- ZAD : aplat orange. Les taches de moins de 5 000 m² sont des cartouches de nom de commune : écartées.
+- DPUR et ZAD ne sont gardés que dans les communes que la notice cite pour ce type.
+  Les 22 communes à DPUR de la notice ont toutes un tracé, et aucune autre commune n'en a.
+  Les 3 ZAD tracées sont celles de la notice.
+- DPU simple : le pointillé de l'atlas est trop fragmenté pour juger une parcelle.
+  La fiche applique la règle de la notice : DPU si la parcelle est en zone U ou AU du PLUi en vigueur.
+  Le pointillé sert hors des zones U et AU (captages) et comme contrôle (`foncier.preemption_controle_dpu`).
+  Hors zones U et AU, moins de 10 % des parcelles portent du pointillé, sauf à Grenoble (42 sur 116).
+
+Situation d'une parcelle (`foncier.parcelle_preemption`) :
+
+- « oui » si le cœur de la parcelle, à 2 m en retrait de ses limites, est dans le périmètre.
+- « non » si la parcelle est à plus de 2,5 m du périmètre, au-delà de l'écart maximal mesuré.
+- « à vérifier » entre les deux, ou si la parcelle sort des planches calées. La fiche donne alors la page de l'atlas.
+- La préemption ne change pas l'avis sur le projet : elle porte sur la vente, pas sur la construction.
+
+Part de chaque commune sur des planches calées : Grenoble 99,98 %, Meylan 84 %, Vaulnaveys-le-Haut 53 %.
+Les parties non couvertes sont surtout des forêts et des alpages.
+
+### Bloc D, risques et taxe d'aménagement
+
+Plans de prévention :
+
+- La servitude PM1 ou PM3 du GPU est l'enveloppe du plan. Elle ne dit pas si l'on peut construire.
+- La base Gaspar de Géorisques liste les plans de chaque commune et indique si un zonage existe.
+- Le zonage réglementaire des PPRT de l'Isère est chargé (DDT de l'Isère). Ses types viennent de Gaspar :
+  01 prescriptions hors zone d'aléa, 02 prescriptions, 03 interdiction, 04 interdiction stricte,
+  05 délaissement possible, 06 expropriation possible.
+- Avis pour une maison ou une division : défavorable si une zone 03 à 06 couvre toute la parcelle ;
+  sous conditions si elle n'en couvre qu'une partie ; sous conditions en zone 01 ou 02.
+  Extension : défavorable en zone 04 à 06, à vérifier en zone 03. Le lien mène au règlement du PPRT.
+- Le zonage réglementaire des PPRN de l'Isère n'est pas servi en accès libre le 28/12/2026 :
+  le WFS répond « Unauthorized » et la couche n'est pas dans le WMS. L'avis reste « à vérifier »
+  dans l'enveloppe, avec un lien vers les annexes 1D et 1E du PLUi.
+
+Autres risques :
+
+- Argiles : la couche `ALEARG_REALISE` n'a pas de champ de classe nommé. Son champ `id` vaut 1, 2 ou 3.
+  En 10 points tirés dans les trois valeurs, l'API `/rga` donne la même classe : 1 faible, 2 moyenne, 3 forte.
+  Hors des polygones, l'API ne rend rien. La fiche dit alors « hors des zones exposées cartographiées ».
+- Secteurs d'information sur les sols : une parcelle touchée donne « à vérifier » pour un projet de construction.
+- Séisme et radon : valeur de la commune, affichée sans effet sur l'avis.
+- Argiles, séisme et radon ne changent pas l'avis : ils fixent des règles de construction, pas un droit à construire.
+
+Taxe d'aménagement :
+
+- Taux de la Métropole (SIREN 200040715) : 5 % dans chaque commune, majorés par parcelle ou par section
+  dans certains secteurs (6 à 20 %). Trois sections de Grenoble (HV, HR, HO) ont un taux de 17 % sans numéro de parcelle.
+- Taux du département de l'Isère (SIREN 223800012) : 2,5 % depuis le 01/01/2022.
+- Taux retenu : la délibération la plus récente entrée en vigueur, au niveau de la parcelle, sinon de la section,
+  sinon de la commune. Le jeu ne contient pas encore de taux 2027 pour la Métropole.
+- 30 lignes de 2026 citent une parcelle absente du cadastre chargé : leur taux n'est pas reporté.
+- Exemple : maison de 120 m² en résidence principale, valeur 2026 de 892 € par m², abattement de 50 %
+  sur les 100 premiers m² (service-public.gouv.fr). Base 62 440 €. À 5 % et 2,5 % : 3 122 € et 1 561 €.
+
+### Bloc E, autorisation à prévoir
+
+Sources des règles :
+
+- Maison : permis de construire au-delà de 20 m² (F1986). Architecte au-delà de 150 m² de surface de plancher (F20568).
+- Extension (F36777) : en zone urbaine, déclaration jusqu'à 20 m² ; de 20 à 40 m², déclaration si le total reste sous 150 m² ;
+  au-delà de 40 m², permis. Hors zone urbaine, permis au-delà de 20 m².
+- La zone urbaine est celle du PLUi : la fiche retient les zones U si elles couvrent au moins la moitié de la parcelle.
+- Division (F37932) : déclaration pour détacher des lots à bâtir, permis d'aménager pour un lotissement avec voies communes.
+  En secteur protégé, la page cite un changement du 28/09/2026 (décret n° 2026-674) et reste incohérente : la fiche dit « à vérifier ».
+- Démolition : permis de démolir pour un élément de patrimoine protégé par le PLUi (tome 1.3, pages 7 et 12).
+  Sans protection repérée, la fiche dit « à vérifier en mairie ». La page F1987 n'existait plus le 28/12/2026.
+- Clôture (F3131) : en principe aucune formalité. Déclaration en secteur protégé, dans un secteur délimité par le PLU, ou pour un mur de 2 m ou plus.
+
+Architecte des Bâtiments de France :
+
+- Signalé si la parcelle touche une servitude AC1, AC2 ou AC4 à géométrie réelle.
+- Site inscrit : avis simple, avis conforme pour une démolition (tome 1.3, page 45). Ailleurs, la consultation est dite « à confirmer ».
+
+Autorisations voisines :
+
+- Sitadel, agrégé par carreau de 200 m (décision 013). La fiche somme les 9 carreaux autour de la parcelle, sur 5 ans.
+- Aucun nom, aucune adresse, aucun numéro de dossier.
+
+Limites :
+
+- Les articles du Code de l'urbanisme sont ceux que citent service-public.gouv.fr et le tome 1.3.
+  Légifrance a refusé la lecture automatique (403) le 28/12/2026 : ils n'ont pas été relus.
+- La fiche ne connaît ni la surface du projet ni sa hauteur. Elle donne les seuils, pas la réponse.
+- Les délibérations communales qui imposent une déclaration pour les clôtures ou le permis de démolir ne sont pas dans les données chargées.
+
+### Bloc F, ce qui a changé
+
+Versions comparées :
+
+- Archives CNIG du GPU du 05/03/2026 et du 15/09/2026, chargées telles que déposées.
+- Le WFS ne sert que la version en vigueur : les archives sont la seule trace de la version précédente.
+- Un libellé du DBF est coupé à 254 octets au milieu d'un caractère. GDAL remplace le caractère coupé.
+
+Méthode :
+
+- Un objet identique dans les deux versions (attributs et sommets) est écarté.
+- Un objet de même code et de même tracé dont seuls le libellé ou le lien changent est un changement d'attribut.
+  Trois caractères d'écart au plus, casse comprise : correction d'écriture. Au-delà : libellé modifié.
+- Les autres objets sont croisés avec les parcelles. Pour chaque parcelle et chaque zone ou prescription,
+  la fiche compare la surface couverte avant et après.
+
+Seuil de tracé :
+
+- Entre les deux archives, un objet retracé à l'identique diffère au plus de 0,01 m² : seuls ses sommets sont réécrits.
+- Les vrais changements mesurés commencent à 17 000 m² par objet.
+- Seuil retenu : 1 m² par parcelle (1 m pour une ligne). Il reste 100 fois au-dessus du bruit et ne perd aucun changement réel.
+- Un changement sur moins de 5 % de la parcelle est marqué « en limite », comme au bloc A. Il peut venir du calage entre PLUi et cadastre.
+
+Résultat :
+
+- 384 objets, les deux versions comptées, n'ont pas de jumeau identique dans l'autre version.
+  27 paires ne changent que d'attribut. Les autres changent de tracé, ou sont ajoutés ou supprimés.
+- Changements de règle : 130 parcelles dans 30 communes, dont 126 sur au moins 5 % de leur surface.
+- Corrections d'écriture et liens modifiés seuls : 8 144 parcelles, listées à part.
+- Exemples : zone UZ1 passée en AUCRU10, zone humide et secteur de mixité sociale ajoutés,
+  hauteur de 14 m supprimée, 102 points de captage et 3 arbres à cavités ajoutés.
+
+Limites :
+
+- La conséquence vient du résumé d'effet du bloc A. Elle ne relit pas le règlement de chaque version.
+- Les changements du règlement écrit, sans effet sur le plan, ne sont pas détectés.
+- L'avis de la fiche porte sur la version en vigueur. Les changements l'expliquent mais ne le modifient pas.
+
+### Contrôle de la fiche sur 15 parcelles
+
+Méthode (`etl/python/comparer_gpu.py`, 28/12/2026) :
+
+- 15 parcelles choisies pour couvrir les cas : deux zones, zone A, zone N, zone AU, emplacement réservé, PPRT,
+  taux de taxe par section, DPUR, règle changée, SIS, plusieurs servitudes, SPR, zone changée.
+- Pour chacune, l'API Carto GPU de l'IGN donne les zones, les prescriptions et les servitudes en direct.
+  La fiche donne les siennes depuis la base. La parcelle est réduite de 1 m vers l'intérieur pour écarter les contacts de bord.
+
+Résultat :
+
+- Zones : identiques sur les 15 parcelles.
+- Prescriptions (codes CNIG) : identiques sur les 15 parcelles, de 2 à 11 codes par parcelle.
+- Servitudes (catégories) : identiques sur les 15 parcelles.
+
+Portée et écarts connus :
+
+- L'API Carto et la fiche lisent le même GPU. Le contrôle vérifie le chargement et les croisements, pas le contenu du PLUi.
+- Contre les documents approuvés : les pages du règlement sont celles du bloc A ; la préemption est calée sur l'atlas 5B
+  (écart médian 0,50 m) ; les taux de taxe viennent de la DGFiP ; le zonage des PPRT vient de la DDT.
+- Écarts déjà notés : AC3 typé « Parc National » dans le GPU, « réserves naturelles » dans l'annexe 1A1 ;
+  servitude du lac Luitel sur Vaulnaveys-le-Haut, commune que l'annexe 1A1 ne cite pas ;
+  zonage des PPRN non servi (avis « à vérifier ») ; articles du Code de l'urbanisme non relus sur Légifrance.

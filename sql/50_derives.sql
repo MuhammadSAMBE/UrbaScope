@@ -90,6 +90,11 @@ SELECT gid, 'p', libelle, txt, typepsc, stypepsc, urlfic, geom FROM planif.presc
 CREATE OR REPLACE VIEW diffusion.servitude_l93 AS
 SELECT gid, geom_type, upper(suptype) AS categorie, nomsuplitt, typeass, idass, fichier, geom FROM planif.servitude;
 
+-- La vue compare idu en text : sans cet index, chaque recherche d'une parcelle parcourt toute la table.
+CREATE INDEX IF NOT EXISTS parcelle_idu_texte ON foncier.parcelle ((idu::text));
+-- Les requêtes de l'API sont courtes : la compilation JIT coûtait plus que la requête (0,66 s pour 0,3 s).
+ALTER ROLE urba_lecteur SET jit = off;
+
 CREATE OR REPLACE VIEW diffusion.parcelle_l93 AS
 SELECT idu::text AS idu, insee::text AS insee, prefixe, section, numero, contenance, maj, geom FROM foncier.parcelle;
 

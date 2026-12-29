@@ -32,3 +32,4 @@ web/playwright-report/
 # Systeme
 .DS_Store
 .claude/settings.local.json
+*.tmp.*

@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 23/12/2026, fin de l'espace 3.
+Mis à jour le 28/12/2026, début du volet droit de l'urbanisme.
 
 ## Fait
 
@@ -111,13 +111,40 @@ Trois points à savoir expliquer :
 
 ## En cours
 
-- Espace 6, édition en ligne.
+Volet droit de l'urbanisme, demandé le 28/12/2026 (section 14 du cahier des charges). Question : que peut-on faire sur la parcelle, qu'est-ce qui l'empêche, qu'est-ce qui a changé ?
+
+1. Fait. GPU : 16 versions listées ; archives de mars, juillet et septembre 2026 disponibles et différentes.
+2. Fait. Bloc A, règles du PLUi : effet, code CNIG, page du règlement, article 1.1 des zones. 49 communes.
+3. Fait. Bloc B, servitudes : actes, gestionnaires, annexe 1A1 (28 catégories), catégories absentes par commune. 49 communes.
+4. Fait. Bloc C, préemption : 219 planches calées sur 242 ; DPU par le zonage, DPUR et ZAD par l'atlas. 49 communes.
+   Reste : couche des périmètres sur la carte (avec la démo).
+5. Fait. Bloc D : PPRT par zone, enveloppe des PPRN, argiles, SIS, séisme, radon ; taxe d'aménagement avec exemple. 49 communes.
+   Bloqué : zonage des PPRN de l'Isère (WFS « Unauthorized »). L'avis reste « à vérifier » dans l'enveloppe.
+6. Fait. Bloc E : formalité des cinq projets, ABF signalé, autorisations Sitadel autour de la parcelle. 49 communes.
+   Limite : articles cités par service-public.gouv.fr et le tome 1.3, non relus sur Légifrance (403).
+7. Fait. Bloc F : PLUi du 05/03/2026 et du 15/09/2026 comparés par parcelle, seuil de 1 m², liste par commune. 49 communes.
+8. Fait. Fiche parcelle : avis en tête, blocs A à F, export PDF. Contrôle de 15 parcelles contre l'API Carto GPU : aucun écart.
+   Démo : fiches des 3 communes pilotes, par section cadastrale. Tests de bout en bout (Playwright).
+   Corrigé : l'étape « derives » n'appliquait pas les fichiers 60 et plus, et supprimait les vues du contrôle.
+9. Publication (29/12/2026) : intégration continue vérifiée sur copie propre, README avec captures, aucun secret ni donnée personnelle
+   dans les 43 commits (gitleaks), dépôt public, démo sur GitHub Pages : https://muhammadsambe.github.io/UrbaScope/
+   Corrigé avant publication : écarts de calage NaN sur 2 planches non calées (JSON invalide), dates ISO dans la démo.
+
+Chaque bloc : 3 communes pilotes, puis les 49. Captures ordinateur et téléphone après chaque bloc.
+
+## En attente
+
+- Espace 6, édition en ligne, mis en attente le 28/12/2026. Reprise après la publication, puis espaces 7 à 11.
 
 ## Bloqué
 
-- Archive ZIP CNIG du PLUi et version du 05/03/2026 : site du GPU en maintenance (HTTP 503) le 23/12/2026, à 19 h 17, 21 h 30 et 22 h 25. Bloque aussi le modèle cnig_PLUi_2024 du validateur. Le 28/12/2026, l'API du GPU répond de nouveau : 16 documents pour la partition, un seul en production (`1ec64ec9c97708447e9c68179b3ab20a`, déposé le 12/10/2026). Les autres sont marqués supprimés : l'archive du 05/03/2026 n'est peut-être plus servie.
+- Archive ZIP CNIG du PLUi et version du 05/03/2026 : site du GPU en maintenance (HTTP 503) le 23/12/2026, à 19 h 17, 21 h 30 et 22 h 25. Bloque aussi le modèle cnig_PLUi_2024 du validateur. Le 28/12/2026, l'API du GPU répond de nouveau : 16 documents pour la partition, un seul en production (`1ec64ec9c97708447e9c68179b3ab20a`, déposé le 12/10/2026). Les autres sont marqués supprimés : l'archive du 05/03/2026 n'est peut-être plus servie. Le 28/12/2026, les archives du 05/03/2026 et du 15/09/2026 ont été téléchargées et chargées.
 
 ## Prochaine action
 
-- Espace 6 : rôles agent, élu, public dans l'API ; brouillon de zonage dans le schéma `edition` ; Terra Draw avec accrochage ; contrôle CNIG avant enregistrement ; historique, comparaison et retour arrière.
-- Reprendre le GPU, qui répond depuis le 28/12/2026 : archive ZIP du document en production, contrôle de `lib_idzone`, modèle cnig_PLUi_2024 du validateur, comparaison avec ignf/validator. Tester si une version supprimée reste téléchargeable.
+- Espace 6, édition en ligne, puis espaces 7 à 11, accueil et analyse multicritère.
+
+## Écarts aux consignes, pour le bilan final
+
+- Au début du projet, `python3 --version` et `python3 -c 1` ont été lancés sur la machine hôte par erreur. Sans effet.
+- Le 28/12/2026, `python3 -c 1` a de nouveau été lancé sur l'hôte par erreur, dans un tube. Sans effet.

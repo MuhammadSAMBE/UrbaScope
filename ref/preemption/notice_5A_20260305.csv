@@ -1,0 +1,63 @@
+type,insee,secteur,dates,page
+DPU,,Zones U et AU,"01/07/2016 ; 24/03/2017 : mise à jour sur la commune de Saint-Martin-d’Hères ; 07/02/2020 : actualisation du périmètre de DPU",3
+DPU,38111,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38126,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38187,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38258,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38279,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38281,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38325,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38364,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38382,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38388,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38436,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38445,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38471,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38472,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38478,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38485,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38486,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38516,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38524,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38528,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38545,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPU,38562,Périmètres de protection rapprochée des captages d’alimentation en eau potable,27/09/2024,3
+DPUR,38059,,26/03/1997,3
+DPUR,38071,,29/03/1994,3
+DPUR,38150,,17/12/1991,3
+DPUR,38151,Comboire,18/01/2007,4
+DPUR,38151,Autres secteurs,27/04/2010,4
+DPUR,38151,Place de la Convention,05/04/2019,4
+DPUR,38151,Le Carrare,05/07/2024,4
+DPUR,38169,,23/02/1995,4
+DPUR,38185,"Quartiers anciens : Centre ancien, Saint-Laurent, Berriat, Quartier des Arts",27/06/1988,4
+DPUR,38185,Vercord-Diderot,19/06/2006,4
+DPUR,38185,"Verdun, Agutte-Sembat, Lyautey, Fantin-Latour",29/01/2007,4
+DPUR,38185,Arlequin-Villeneuve,20/10/2008,4
+DPUR,38185,Arlequin-Villeneuve Extension,15/04/2013,4
+DPUR,38185,Pôle Gares-Presqu’île,26/10/2009,4
+DPUR,38185,Ligne E de tramway-Libération,17/05/2010,4
+DPUR,38185,Esplanade,20/10/2008,4
+DPUR,38185,Esplanade-extension,17/05/2010,4
+DPUR,38185,Hoche/Malraux,20/12/2019,4
+DPUR,38185,Résidence Mutualité Olympique / Résidence Mutualité Village Olympique,04/04/2025,4
+DPUR,38200,,"30/01/1990 : approbation ; 27/01/1994 : modification ; 25/05/2018 : modification",4
+DPUR,38229,"Plaine Fleurie, Ayguinards, Revirée",06/07/2018,4
+DPUR,38281,,19/10/2009,4
+DPUR,38309,,12/12/2011,4
+DPUR,38317,,31/05/2001,4
+DPUR,38364,,20/12/2014,4
+DPUR,38382,,29/09/2010,4
+DPUR,38421,,16/12/2014,4
+DPUR,38421,Renaudie,05/04/2019,4
+DPUR,38423,Secteurs bas de la commune et du village,06/04/2018,4
+DPUR,38474,DPUR État,15/06/2015,4
+DPUR,38485,,09/07/2007,4
+DPUR,38516,,21/11/2005,5
+DPUR,38524,,10/06/2014,5
+DPUR,38529,,12/03/2004,5
+DPUR,38545,,28/03/2011,5
+DPUR,38562,Ancienne ZAD de Vizille,05/07/1990,5
+ZAD,38151,Tremblay,"28/09/2018 (renouvelée par délibération en date du 05/07/2024)",6
+ZAD,38150,Les Tuileries,25/03/2022,6
+ZAD,38516,Campus Technologique Santé,12/07/2023,6

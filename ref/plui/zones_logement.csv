@@ -1,0 +1,12 @@
+reglement,regle,secteur,exception,page,extrait
+AUZ1,interdit,,,5,"Sont interdites : les constructions destinées au logement."
+UE1,interdit,,UE1v,5,"Sont interdites : les constructions nouvelles destinées au logement sauf en secteur UE1v."
+UE2,interdit,,UE2v,5,"Sont interdites : les constructions nouvelles destinées au logement sauf en secteur UE2v."
+UE3,interdit,,UE3v1,5,"Sont interdites : les constructions nouvelles destinées au logement sauf en secteur UE3v1."
+UE4,interdit,,,5,"Sont interdites : les constructions nouvelles destinées au logement."
+UV,interdit,,,5,"Sont interdites : les constructions destinées au logement."
+UZ1,interdit,,UZ1v,5,"Sont interdites : les constructions destinées au logement sauf en secteur UZ1v."
+UZ2,interdit,,,5,"Sont interdites : les constructions destinées au logement."
+UZ3,interdit,,,5,"Sont interdites : les constructions destinées au logement."
+UZ4,conditionnel,,,6,"Les constructions destinées au logement et à l'hébergement sont autorisées uniquement sous condition d'être liées aux équipements d'intérêt collectif et services publics autorisés dans la zone."
+UD3,interdit,UD3v,,5,"Dans les secteurs UD3v, toutes les constructions nouvelles sont interdites, à l'exception de celles qui sont autorisées dans ces secteurs à l'article 2.1."

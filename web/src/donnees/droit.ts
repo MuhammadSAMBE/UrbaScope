@@ -1,0 +1,417 @@
+// Fiche parcelle, volet droit de l'urbanisme : faits venus de l'API ou de la démo, et calcul de l'avis.
+// L'avis ne dit que ce que les données publiées permettent de dire. Tout doute donne « à vérifier ».
+import type { Geometry } from "geojson";
+import { API, DEMO, MODE } from "../config";
+import type { BBox, Source } from "./acces";
+
+export type Projet = "maison" | "extension" | "division" | "demolition" | "cloture";
+export const PROJETS: { id: Projet; libelle: string }[] = [
+  { id: "maison", libelle: "Construire une maison" },
+  { id: "extension", libelle: "Agrandir une construction" },
+  { id: "division", libelle: "Diviser le terrain" },
+  { id: "demolition", libelle: "Démolir" },
+  { id: "cloture", libelle: "Poser une clôture" },
+];
+
+export type Niveau = "favorable" | "sous_conditions" | "defavorable" | "a_verifier";
+export const LIBELLES_NIVEAU: Record<Niveau, string> = {
+  favorable: "Favorable",
+  sous_conditions: "Sous conditions",
+  defavorable: "Défavorable",
+  a_verifier: "À vérifier",
+};
+// Ordre de gravité : un fait certain qui bloque l'emporte sur un doute, un doute sur une condition.
+const RANG: Record<Niveau, number> = { favorable: 0, sous_conditions: 1, a_verifier: 2, defavorable: 3 };
+
+export type Effet = "interdit" | "limite" | "oblige" | "protège" | "informe";
+
+export interface ZoneDroit {
+  libelle: string; libelong: string | null; typezone: string; urlfic: string | null; surface_m2: number; part: number;
+  // Article 1.1 du règlement de zone, quand il interdit ou conditionne le logement neuf.
+  logement?: "interdit" | "conditionnel" | null; logement_secteur?: string | null; logement_exception?: string | null;
+  logement_page?: number | null; logement_extrait?: string | null;
+}
+export interface PrescriptionDroit {
+  geom_type: "s" | "l" | "p"; gid: number; libelle: string; txt: string | null; typepsc: string; stypepsc: string;
+  effet: Effet; effet_inconnu: boolean; resume: string | null; section: string | null;
+  libelle_cnig: string | null; page_cnig: number | null; document: string | null; url: string | null; page: number | null;
+  methode: string; surface_m2: number | null; part: number | null; longueur_m: number | null;
+}
+export interface ActeSup { type: string | null; decision: string | null; date: string | null; url: string | null }
+export interface ServitudeDroit {
+  categorie: string; nom: string | null; typeass: string | null; typegen: string | null; geometrie_fictive: boolean;
+  protection: "classé" | "inscrit" | null; gestionnaire: string | null; actes: ActeSup[]; surface_m2: number; part: number;
+  titre: string | null; effet: Effet | null; resume: string | null; document: string | null; document_page: number | null;
+  page_liste: number | null; plan: string | null;
+}
+// Catégorie citée pour la commune par l'annexe 1A1 du PLUi, sans périmètre dans les données publiées.
+export interface SupAbsente { code: string; titre: string; page: number; plan: string | null }
+export type StatutPreemption = "oui" | "non" | "à vérifier";
+export interface Preemption {
+  statuts: { type: "dpu" | "dpur" | "zad"; statut: StatutPreemption; part: number; couverture: number; methode: "zonage" | "atlas" }[];
+  deliberations: { type: "DPU" | "DPUR" | "ZAD"; insee: string | null; secteur: string; dates: string; page: number }[];
+  planches: { planche: string; page: number; statut: "calée" | "non calée"; carreaux_mesures: number | null;
+    erreur_mediane_m: number | null; erreur_p90_m: number | null; erreur_max_m: number | null }[];
+  commune: { part_calee: number; planches_calees: number; planches_non_calees: number } | null;
+  notice_url: string; atlas_url: string;
+}
+export interface TypeReg { code: string; libelle: string; nom?: string; codeZone?: string }
+export interface Risques {
+  commune: { sismicite_code: string | null; sismicite: string | null; radon_classe: string | null } | null;
+  ppr: { id_gaspar: string; famille: "PPRN" | "PPRT" | "PPRM"; libelle: string | null; modele: string | null;
+    date_modification: string | null; zonage_existe: boolean | null; types: TypeReg[] }[];
+  pprt: { id_gaspar: string; nom: string | null; codezone: string | null; typereg: string | null; urlfic: string | null; part: number }[];
+  argile: { classe: 1 | 2 | 3; part: number }[];
+  sis: { id_inventaire: string; nom: string | null; part: number }[];
+  taxe: { taux_communal: number | null; origine: "parcelle" | "section" | "commune" | null; date_effet: string | null;
+    taux_departemental: number | null; date_effet_departement: string | null } | null;
+  valeur_forfaitaire: { annee: number; euros_m2: number; source: string; verifie: string };
+  annexes_url: string;
+}
+export interface FaitsDroit {
+  parcelle: { idu: string; insee: string; commune: string; section: string; numero: string; contenance: number | null; surface_m2: number; bbox: BBox; geometrie?: Geometry };
+  regles: { zones: ZoneDroit[]; prescriptions: PrescriptionDroit[]; document: { idurba: string; datappro: string; nomproc: string | null } | null };
+  servitudes?: { touchees: ServitudeDroit[]; absentes: SupAbsente[]; liste_url: string };
+  preemption?: Preemption;
+  risques?: Risques;
+  evolution?: Evolution;
+  autorisations?: { sitadel: { fichier: string; type_dau: string; annee: number; nb: number; nb_annule: number; nb_lgt: number }[]; fenetre_m: number };
+  sources: (Source & { url?: string | null })[];
+  mention: string;
+}
+
+export interface Raison { niveau: Niveau; bloc: "A" | "B" | "C" | "D" | "E" | "F"; texte: string; regle?: string; lien?: string | null }
+export interface Avis { niveau: Niveau; raisons: Raison[] }
+
+export const URL_CNIG = "https://cnig.gouv.fr/IMG/pdf/252212_standard_cnig_plu_v2024_rev2025-06.pdf";
+export const lienPage = (url: string | null | undefined, page: number | null | undefined) =>
+  url ? (page ? `${url}#page=${page}` : url) : null;
+
+const pct = (p: number) => `${(p * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %`;
+// Une zone ou une prescription sous 5 % de la parcelle est signalée sans décider seule de l'avis :
+// le projet peut s'implanter ailleurs sur le terrain.
+const PART_DECISIVE = 0.05;
+const PART_ENTIERE = 0.99;
+
+const construit = (p: Projet) => p === "maison" || p === "extension";
+
+/** Article 1.1 des zones U et AUc : logement neuf interdit ou conditionnel. Rien si la zone n'en dit rien. */
+function logementZone(z: ZoneDroit, projet: Projet): Raison | null {
+  if (!z.logement || !(z.typezone === "U" || z.typezone === "AUc")) return null;
+  if (projet === "demolition" || projet === "cloture") return null;
+  const base = (z.urlfic ?? "").replace(/^.*\/|\.pdf$/g, "");
+  const lien = lienPage(z.urlfic, z.logement_page);
+  const r = (niveau: Niveau, texte: string): Raison => ({ niveau, bloc: "A", texte, regle: `${z.typezone} ${z.libelle}, article 1.1`, lien });
+  if (z.logement_secteur && !z.libelle.startsWith(z.logement_secteur)) return null;
+  if (z.logement_exception) {
+    if (z.libelle.startsWith(z.logement_exception)) return null;
+    // Un libellé voisin de l'exception (UE1nv pour UE1v) ne permet pas de trancher.
+    if (/v/.test(z.libelle.slice(base.length)))
+      return r("a_verifier", `zone ${z.libelle} : exception du secteur ${z.logement_exception} à vérifier (« ${z.logement_extrait} »).`);
+  }
+  const nom = `zone ${z.libelle}${z.libelong ? ` (${z.libelong})` : ""}`;
+  if (z.logement === "conditionnel")
+    return r(projet === "maison" ? "sous_conditions" : "a_verifier", `${nom} : « ${z.logement_extrait} »`);
+  if (projet === "maison") return r("defavorable", `${nom} : « ${z.logement_extrait} »`);
+  return r("a_verifier", `${nom} : logement neuf interdit, projet à confronter à l'article 2.1.`);
+}
+
+/** Avis d'une zone pour un projet, d'après l'article 2.1 du règlement de la zone. */
+export function avisZone(z: ZoneDroit, projet: Projet): Raison {
+  const lien = z.urlfic;
+  const nom = `zone ${z.libelle}${z.libelong ? ` (${z.libelong})` : ""}`;
+  const r = (niveau: Niveau, texte: string): Raison => ({ niveau, bloc: "A", texte, regle: `${z.typezone} ${z.libelle}`, lien });
+  if (projet === "demolition" || projet === "cloture") return r("favorable", `${nom} : le zonage ne fixe pas seul la règle de ce projet.`);
+  if (/^(AL|NL)/.test(z.libelle)) return r("a_verifier", `${nom} : STECAL, règlement propre au secteur à lire.`);
+  const regleLogement = logementZone(z, projet);
+  if (regleLogement) return regleLogement;
+  if (z.typezone === "U" || z.typezone === "AUc") return r("favorable", `${nom} : zone constructible, règlement de la zone à respecter.`);
+  if (z.typezone === "AUs") {
+    if (projet === "maison") return r("defavorable", `${nom} : seules l'adaptation et l'extension de l'existant sont admises (article 2.1).`);
+    if (projet === "extension") return r("sous_conditions", `${nom} : extension admise si elle n'exige pas de renforcer les réseaux (article 2.1).`);
+    return r("a_verifier", `${nom} : zone fermée à l'urbanisation, constructibilité des lots à vérifier.`);
+  }
+  if (z.typezone === "A" || z.typezone === "N") {
+    const strict = z.libelle === "As" || z.libelle === "Ns";
+    if (projet === "maison")
+      return r("defavorable", z.typezone === "A" && !strict
+        ? `${nom} : maison admise seulement si strictement nécessaire à l'exploitation agricole (article 2.1).`
+        : `${nom} : aucun logement neuf admis (article 2.1).`);
+    if (projet === "extension")
+      return strict
+        ? r("defavorable", `${nom} : secteur strict, extension des logements non admise (article 2.1).`)
+        : r("sous_conditions", `${nom} : extension ou annexe d'un logement dans la limite d'emprise de l'article 4.4.`);
+    return r("a_verifier", `${nom} : division possible, mais les lots ne seront pas constructibles pour du logement.`);
+  }
+  return r("a_verifier", `${nom} : type de zone non traité.`);
+}
+
+/** Avis d'une prescription pour un projet. Seuls les effets « interdit » peuvent rendre l'avis défavorable. */
+export function avisPrescription(x: PrescriptionDroit, projet: Projet): Raison | null {
+  const lien = lienPage(x.url, x.page);
+  const code = `${x.typepsc}-${x.stypepsc}`;
+  const nom = x.libelle || x.libelle_cnig || code;
+  const entiere = x.geom_type === "s" && (x.part ?? 0) >= PART_ENTIERE;
+  const partTxt = x.part != null ? ` (${pct(x.part)} de la parcelle)` : "";
+  const r = (niveau: Niveau, texte: string): Raison => ({ niveau, bloc: "A", texte, regle: code, lien });
+  if (x.effet === "informe") return null;
+  if (x.geom_type === "s" && (x.part ?? 0) < PART_DECISIVE && x.effet === "interdit")
+    return r("sous_conditions", `${nom}${partTxt} : implanter le projet hors de son emprise.`);
+  if (x.effet === "interdit") {
+    const papa = x.typepsc === "05" && x.stypepsc === "07";
+    if (papa) {
+      if (projet === "maison") return r("defavorable", `${nom} : constructions de plus de 40 m² de surface de plancher interdites.`);
+      if (projet === "extension") return r("sous_conditions", `${nom} : extension limitée à 40 m² de surface de plancher.`);
+      return r("sous_conditions", `${nom} : périmètre d'attente, projet à présenter au service instructeur.`);
+    }
+    if (construit(projet) || projet === "division")
+      return entiere
+        ? r("defavorable", `${nom}${partTxt} : ${x.resume ?? "construction interdite"}`)
+        : r("sous_conditions", `${nom}${partTxt} : implanter le projet hors de son emprise.`);
+    if (projet === "cloture") return r("sous_conditions", `${nom}${partTxt} : clôture à accorder avec la réserve ou la protection.`);
+    return null;
+  }
+  // Démolition : seule la protection du patrimoine bâti la concerne directement.
+  if (projet === "demolition" && !(x.typepsc === "07" && x.stypepsc === "01")) return null;
+  return r("sous_conditions", `${nom}${partTxt} : ${x.resume ?? x.libelle_cnig ?? ""}`);
+}
+
+const REGLEMENT = "https://sitdl.lametro.fr/urba_posplu/PLUI_GAM/3_1_Reglement_ecrit/";
+/** Lien vers le texte qui fonde le résumé d'une servitude : liste 1A1 ou tome du règlement. */
+export function lienServitude(s: ServitudeDroit, listeUrl: string): string | null {
+  if (s.document === "T1_1") return lienPage(`${REGLEMENT}T1_1_REGLES_COMMUNES_LEXIQUE.pdf`, s.document_page);
+  if (s.document === "T1_3") return lienPage(`${REGLEMENT}T1_3_REGLEMENT_PATRIMOINE.pdf`, s.document_page);
+  return lienPage(listeUrl, s.document_page ?? s.page_liste);
+}
+
+const PATRIMOINE = new Set(["AC1", "AC2", "AC4"]);
+const PPR = new Set(["PM1", "PM3"]);
+
+/**
+ * Avis d'une servitude d'utilité publique. L'effet précis est fixé par l'acte : la servitude donne
+ * au mieux « sous conditions ». L'enveloppe d'un PPR ne dit pas si l'on peut construire : « à vérifier ».
+ */
+export function avisServitude(s: ServitudeDroit, projet: Projet, toutes: ServitudeDroit[], listeUrl: string): Raison | null {
+  if (s.geometrie_fictive) return null;
+  // Annexe 1A1, d'après l'article L.621-30 du code du patrimoine : pas d'AC1 dans le périmètre du SPR.
+  // Seul le périmètre des abords tombe : le monument lui-même reste protégé.
+  if (s.categorie === "AC1" && s.typeass === "Périmètre des abords" && toutes.some((t) => t.categorie === "AC4" && t.part >= PART_ENTIERE)) return null;
+  if (projet === "demolition" && !PATRIMOINE.has(s.categorie) && !PPR.has(s.categorie)) return null;
+  const nom = `${s.categorie} ${s.nom ?? s.titre ?? ""}`.trim();
+  const partTxt = ` (${pct(s.part)} de la parcelle)`;
+  const service = s.gestionnaire ? ` Gestionnaire : ${s.gestionnaire}.` : "";
+  const r = (niveau: Niveau, texte: string): Raison =>
+    ({ niveau, bloc: "B", texte: `${nom}${partTxt} : ${texte}${service}`, regle: s.categorie, lien: lienServitude(s, listeUrl) });
+  if (PPR.has(s.categorie)) return r("a_verifier", s.resume ?? "enveloppe d'un plan de prévention des risques.");
+  if (s.categorie === "AC2" && s.protection === "inscrit")
+    return r("sous_conditions", projet === "demolition"
+      ? "site inscrit, démolition soumise à l'avis conforme de l'ABF."
+      : "site inscrit, projet soumis à l'avis simple de l'ABF.");
+  if (s.categorie === "AC2" && s.protection === "classé")
+    return r("sous_conditions", "site classé, travaux modifiant l'état ou l'aspect du site soumis à autorisation spéciale.");
+  return r("sous_conditions", s.resume ?? s.titre ?? "servitude, règles fixées par l'acte.");
+}
+
+// Types de zone réglementaire des PPRT, libellés par Géorisques (base Gaspar).
+const INTERDICTION_PPRT = new Set(["03", "04", "05", "06"]);
+const STRICTE_PPRT = new Set(["04", "05", "06"]);
+
+/** Avis d'une zone de PPRT. Le règlement du PPRT fixe la règle exacte : on renvoie vers lui. */
+export function avisPprt(z: Risques["pprt"][number], projet: Projet, libelles: Map<string, string>): Raison | null {
+  if (projet === "demolition") return null;
+  const type = z.typereg ?? "";
+  const libelle = libelles.get(type) ?? `type ${type}`;
+  const nom = `PPRT, ${z.nom ?? z.codezone ?? "zone"} (${libelle}, ${pct(z.part)} de la parcelle)`;
+  const r = (niveau: Niveau, texte: string): Raison => ({ niveau, bloc: "D", texte: `${nom} : ${texte}`, regle: `PPRT ${z.codezone ?? ""}`.trim(), lien: z.urlfic });
+  if (!INTERDICTION_PPRT.has(type)) return r("sous_conditions", "règlement du PPRT à respecter.");
+  if (z.part < PART_DECISIVE) return r("sous_conditions", "implanter le projet hors de cette zone.");
+  if (projet === "maison" || projet === "division")
+    return z.part >= PART_ENTIERE ? r("defavorable", "construction nouvelle interdite par le zonage du PPRT.")
+      : r("sous_conditions", "implanter le projet hors de cette zone.");
+  if (projet === "extension") return r(STRICTE_PPRT.has(type) ? "defavorable" : "a_verifier", "extension à confronter au règlement du PPRT.");
+  return r("a_verifier", "clôture à confronter au règlement du PPRT.");
+}
+
+export function avisRisques(f: FaitsDroit, projet: Projet): Raison[] {
+  const r = f.risques;
+  if (!r) return [];
+  const libelles = new Map(r.ppr.filter((p) => p.famille === "PPRT").flatMap((p) => p.types.map((t) => [t.code, t.libelle] as [string, string])));
+  const out = r.pprt.map((z) => avisPprt(z, projet, libelles)).filter((x): x is Raison => !!x);
+  if (projet !== "demolition" && projet !== "cloture")
+    for (const s of r.sis)
+      out.push({ niveau: "a_verifier", bloc: "D", regle: "SIS",
+        texte: `Secteur d'information sur les sols ${s.nom ?? s.id_inventaire} (${pct(s.part)} de la parcelle) : état du sol à vérifier avec le service instructeur.` });
+  return out;
+}
+
+/** Exemple chiffré de taxe d'aménagement : maison de 120 m² en résidence principale, sans stationnement ni piscine. */
+export function exempleTaxe(r: Risques, surface = 120): { base: number; communal: number; departemental: number } | null {
+  const t = r.taxe;
+  if (!t || t.taux_communal == null || t.taux_departemental == null) return null;
+  const v = r.valeur_forfaitaire.euros_m2;
+  // Abattement de 50 % sur les 100 premiers m² d'une résidence principale (service-public.gouv.fr, fiche F23263).
+  const base = Math.min(surface, 100) * v * 0.5 + Math.max(surface - 100, 0) * v;
+  return { base, communal: Math.round((base * t.taux_communal) / 100), departemental: Math.round((base * t.taux_departemental) / 100) };
+}
+
+const pire = (a: Niveau, b: Niveau): Niveau => (RANG[b] > RANG[a] ? b : a);
+
+/** Combine les zones : une parcelle sur deux zones peut accueillir le projet dans la plus favorable. */
+function avisZones(zones: ZoneDroit[], projet: Projet): Raison[] {
+  const decisives = zones.filter((z) => z.part >= PART_DECISIVE);
+  if (!decisives.length) return [{ niveau: "a_verifier", bloc: "A", texte: "Aucune zone du PLUi trouvée sur la parcelle." }];
+  const avis = decisives.map((z) => ({ z, r: avisZone(z, projet) }));
+  const couvre = decisives.reduce((s, z) => s + z.part, 0);
+  const out = avis.map((a) => ({ ...a.r, texte: decisives.length > 1 ? `${pct(a.z.part)} en ${a.r.texte}` : a.r.texte }));
+  const bonnes = avis.filter((a) => a.r.niveau === "favorable" || a.r.niveau === "sous_conditions");
+  if (bonnes.length && bonnes.length < avis.length) {
+    // Le projet peut se placer dans la partie constructible : l'avis défavorable d'une autre zone devient une condition.
+    const meilleure = bonnes.sort((a, b) => b.z.part - a.z.part)[0];
+    for (const o of out) if (o.niveau === "defavorable" || o.niveau === "a_verifier") o.niveau = "sous_conditions";
+    out.push({ niveau: "sous_conditions", bloc: "A", texte: `Parcelle sur ${decisives.length} zones : implanter le projet dans la partie en zone ${meilleure.z.libelle}.` });
+  }
+  if (couvre < 0.95) out.push({ niveau: "a_verifier", bloc: "A", texte: `Le zonage ne couvre que ${pct(couvre)} de la parcelle.` });
+  return out;
+}
+
+export function evaluer(f: FaitsDroit, projet: Projet): Avis {
+  const raisons: Raison[] = [...avisZones(f.regles.zones, projet)];
+  for (const x of f.regles.prescriptions) {
+    const r = avisPrescription(x, projet);
+    if (r) raisons.push(r);
+  }
+  const sup = f.servitudes;
+  if (sup) for (const s of sup.touchees) {
+    const r = avisServitude(s, projet, sup.touchees, sup.liste_url);
+    if (r) raisons.push(r);
+  }
+  raisons.push(...avisRisques(f, projet));
+  const niveau = raisons.reduce<Niveau>((n, r) => pire(n, r.niveau), "favorable");
+  raisons.sort((a, b) => RANG[b.niveau] - RANG[a.niveau]);
+  return { niveau, raisons };
+}
+
+const memoJson = new Map<string, Promise<unknown>>();
+function json<T>(url: string, introuvable: string): Promise<T> {
+  if (!memoJson.has(url)) {
+    memoJson.set(url, fetch(url).then((r) => {
+      if (r.status === 404) throw new Error(introuvable);
+      if (!r.ok) throw new Error(`Erreur ${r.status} du service.`);
+      return r.json();
+    }).catch((e) => { memoJson.delete(url); throw e; }));
+  }
+  return memoJson.get(url) as Promise<T>;
+}
+
+type Compacte = Record<string, unknown>;
+// Démo : etl/python/demo.py écrit les parties communes une fois par commune, et chaque objet répété
+// une fois par section (clé « $ »). Cette fonction refait la fiche telle que l'API la rend.
+export function refaireFiche(commune: Record<string, unknown>, objets: Compacte[], p: Compacte): FaitsDroit {
+  const f = structuredClone(p) as Record<string, Record<string, unknown>>;
+  for (const [chemin, valeur] of Object.entries(commune)) {
+    const cles = chemin.split("/");
+    let parent: Record<string, unknown> = f;
+    for (const c of cles.slice(0, -1)) {
+      if (parent[c] == null) parent[c] = {};
+      parent = parent[c] as Record<string, unknown>;
+    }
+    if (!(cles[cles.length - 1] in parent)) parent[cles[cles.length - 1]] = structuredClone(valeur);
+  }
+  for (const [a, b] of [["regles", "zones"], ["regles", "prescriptions"], ["servitudes", "touchees"]]) {
+    const liste = f[a]?.[b] as Compacte[] | undefined;
+    if (liste) f[a][b] = liste.map(({ $, ...mesures }) => ({ ...objets[$ as number], ...mesures }));
+  }
+  return f as unknown as FaitsDroit;
+}
+
+const HORS_PILOTES = "Parcelle hors des trois communes pilotes : la fiche n'existe qu'en mode complet.";
+// Même liste que PILOTES dans etl/python/demo.py.
+export const COMMUNES_DEMO = ["38185", "38229", "38529"];
+export async function faitsDroit(idu: string): Promise<FaitsDroit> {
+  if (MODE !== "demo") return json<FaitsDroit>(`${API}/droit/parcelles/${idu}`, "Parcelle inconnue.");
+  const insee = idu.slice(0, 5);
+  if (!COMMUNES_DEMO.includes(insee)) throw new Error(HORS_PILOTES);
+  const [commune, section] = await Promise.all([
+    json<Record<string, unknown>>(`${DEMO}/droit/${insee}/commune.json`, HORS_PILOTES),
+    json<{ objets: Compacte[]; parcelles: Record<string, Compacte> }>(`${DEMO}/droit/${insee}/${idu.slice(5, 10)}.json`, HORS_PILOTES),
+  ]);
+  const p = section.parcelles[idu];
+  if (!p) throw new Error("Parcelle absente du cadastre chargé pour la démo.");
+  return refaireFiche(commune, section.objets, p);
+}
+
+// Bloc E : formalité d'urbanisme du projet. Seuils lus sur service-public.gouv.fr (DILA) et dans le tome 1.3 du PLUi.
+// Les articles cités sont ceux que ces pages citent ; ils n'ont pas été relus sur Légifrance (bloqué aux lectures automatiques).
+const SP = "https://www.service-public.gouv.fr/particuliers/vosdroits/";
+export interface Formalite { titre: string; regles: string[]; articles: string[]; sources: { libelle: string; url: string }[]; abf: string | null }
+
+export function formalite(f: FaitsDroit, projet: Projet): Formalite {
+  const zoneU = f.regles.zones.filter((z) => z.typezone === "U").reduce((s, z) => s + z.part, 0);
+  const sup = (f.servitudes?.touchees ?? []).filter((s) => !s.geometrie_fictive);
+  const spr = sup.some((s) => s.categorie === "AC4" && s.part >= PART_ENTIERE);
+  const abords = sup.some((s) => s.categorie === "AC1" && !(spr && s.typeass === "Périmètre des abords"));
+  const site = sup.find((s) => s.categorie === "AC2");
+  const protege = spr || abords || !!site || sup.some((s) => s.categorie === "AC4");
+  const patrimoine = f.regles.prescriptions.some((x) => x.typepsc === "07" && x.stypepsc === "01");
+  const T1_3 = `${REGLEMENT}T1_3_REGLEMENT_PATRIMOINE.pdf`;
+  const avisSite = site?.protection === "inscrit"
+    ? (projet === "demolition" ? "Site inscrit : démolition soumise à l'avis conforme de l'ABF (tome 1.3, page 45)." : "Site inscrit : projet soumis à l'avis simple de l'ABF (tome 1.3, page 45).") : null;
+  const secteur = abords || sup.some((s) => s.categorie === "AC4") || (!!site && site.protection !== "inscrit")
+    ? "Secteur protégé (abords de monument, SPR ou site) : dossier en 3 exemplaires de plus, délai allongé d'un mois. Consultation de l'ABF à confirmer auprès du service instructeur." : null;
+  const abf = !protege ? null : [avisSite, secteur].filter(Boolean).join(" ");
+  switch (projet) {
+    case "maison":
+      return { titre: "Permis de construire", abf, articles: ["R*431-2 (recours à l'architecte)"],
+        regles: ["Construction de plus de 20 m² : permis de construire.", "Surface de plancher de plus de 150 m² : plans établis par un architecte."],
+        sources: [{ libelle: "Permis de construire (F1986)", url: `${SP}F1986` }, { libelle: "Recours à l'architecte (F20568)", url: `${SP}F20568` }] };
+    case "extension":
+      return { titre: zoneU >= 0.5 ? "Déclaration préalable ou permis de construire, selon la surface créée" : "Déclaration préalable jusqu'à 20 m², permis de construire au-delà", abf, articles: [],
+        regles: zoneU >= 0.5
+          ? ["Parcelle en zone urbaine du PLUi.", "Jusqu'à 20 m² : déclaration préalable.",
+             "De 20 à 40 m² : déclaration préalable si le total reste sous 150 m², sinon permis de construire et architecte.",
+             "Plus de 40 m² : permis de construire."]
+          : ["Parcelle hors zone urbaine du PLUi.", "Jusqu'à 20 m² : déclaration préalable.", "Plus de 20 m² : permis de construire."],
+        sources: [{ libelle: "Agrandir une construction (F36777)", url: `${SP}F36777` }] };
+    case "division":
+      return { titre: "Déclaration préalable ou permis d'aménager", abf, articles: ["L115-3", "R*421-19", "R*421-23"],
+        regles: ["Détacher un ou plusieurs lots en vue de construire : déclaration préalable.",
+          "Lotissement avec voies ou espaces communs : permis d'aménager.",
+          ...(protege ? ["Secteur protégé : la règle a changé le 28/09/2026 et la fiche officielle est en cours de mise à jour. À vérifier."] : [])],
+        sources: [{ libelle: "Diviser un terrain (F37932)", url: `${SP}F37932` }] };
+    case "demolition":
+      return patrimoine
+        ? { titre: "Permis de démolir", abf, articles: ["R.421-23 h", "R.421-28 e"],
+            regles: ["Élément de patrimoine bâti protégé par le PLUi : démolition totale ou partielle précédée d'un permis de démolir."],
+            sources: [{ libelle: "PLUi, tome 1.3, pages 7 et 12", url: `${T1_3}#page=12` }] }
+        : { titre: "À vérifier en mairie", abf, articles: [],
+            regles: ["Aucun élément de patrimoine protégé par le PLUi sur la parcelle.", "Le permis de démolir dépend aussi des protections et des décisions de la commune."],
+            sources: [{ libelle: "PLUi, tome 1.3, page 7", url: `${T1_3}#page=7` }] };
+    case "cloture":
+      return { titre: protege ? "Déclaration préalable" : "En principe aucune formalité, à vérifier", abf, articles: [],
+        regles: ["En principe, pas de formalité pour un mur de clôture.",
+          "Déclaration préalable en secteur protégé, dans un secteur délimité par le PLU, ou si la commune l'impose.",
+          "Mur de 2 m ou plus : déclaration préalable."],
+        sources: [{ libelle: "Construire une clôture (F3131)", url: `${SP}F3131` }] };
+  }
+}
+
+// Bloc F : changements du PLUi entre deux versions déposées. Ils informent et ne changent pas l'avis :
+// l'avis porte déjà sur la version en vigueur.
+export type NatureChangement = "zone" | "ajout" | "suppression" | "extension" | "réduction" | "libellé" | "correction" | "pièce";
+export interface Changement {
+  nature: NatureChangement; typepsc: string | null; stypepsc: string | null; objet: string; avant: string | null; apres: string | null;
+  part_ecart: number | null; en_limite: boolean; consequence: string; effet: Effet | null; libelle_cnig: string | null;
+}
+export interface Evolution { versions: { avant: string; apres: string }; changements: Changement[] }
+export interface EvolutionCommune {
+  insee: string; versions: { avant: string; apres: string };
+  parcelles: { idu: string; natures: NatureChangement[]; change_regle: boolean; change_regle_net: boolean }[];
+}
+
+/** Changements qui touchent la règle, hors corrections d'écriture et liens. */
+export const changementsDeRegle = (e?: Evolution) => (e?.changements ?? []).filter((c) => c.nature !== "correction" && c.nature !== "pièce");
+
+export function evolutionCommune(insee: string): Promise<EvolutionCommune> {
+  return json<EvolutionCommune>(MODE === "demo" ? `${DEMO}/droit/${insee}/evolution.json` : `${API}/droit/communes/${insee}/evolution`,
+    HORS_PILOTES);
+}
