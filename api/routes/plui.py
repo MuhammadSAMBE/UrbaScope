@@ -134,6 +134,11 @@ def legende() -> dict:
     return {"zones": zones, "prescriptions": psc, "servitudes": sup}
 
 
+@router.get("/chiffres", summary="Chiffres clés de l'accueil, recalculés depuis la base")
+def chiffres_cles() -> dict:
+    return ligne("SELECT * FROM diffusion.chiffres_cles")
+
+
 @router.get("/sources", summary="Sources chargées, avec licence et dates")
 def sources() -> list[dict]:
     return lignes("SELECT * FROM ref.source ORDER BY theme, nom")

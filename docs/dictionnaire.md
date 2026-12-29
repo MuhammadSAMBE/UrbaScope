@@ -83,6 +83,37 @@ Les chaînes vides du flux restent des chaînes vides. Le contrôle CNIG doit di
 | evenement | dossier_id, date_evenement, etape, libelle | | | généré |
 | consultation | dossier_id, service, motif, date_envoi, date_avis, avis | | | généré à partir des servitudes de la parcelle |
 
+## Volet droit de l'urbanisme (fiche parcelle)
+
+Parts de 0 à 1, surfaces en m². Les dates CNIG gardent le format `AAAAMMJJ`.
+
+| Table | Champs | Source |
+|---|---|---|
+| ref.prescription_effet | typepsc, stypepsc, effet (interdit, limite, oblige, protège, informe), resume, document, page, section | lecture du règlement, `ref/plui/effets_prescriptions.csv` |
+| planif.prescription_regle | couche, gid, document, url, page, methode (identifiant, catégorie, document, sommaire, non trouvée) | calcul : page du règlement de chaque prescription |
+| ref.zone_logement | reglement, regle (interdit, conditionnel), secteur, exception, page, extrait | article 1.1 des 48 règlements de zone, `ref/plui/zones_logement.csv` |
+| ref.sup_categorie | code, titre, page, references_texte, services, plan, effet, resume, document, document_page | annexe 1A1 du PLUi |
+| ref.sup_categorie_commune | code, insee | annexe 1A1 : communes citées par catégorie |
+| planif.sup_generateur, sup_servitude, sup_acte, sup_gestionnaire | identifiants GPU, catégorie, nom, actes (type, décision, date, url), nom de l'organisme gestionnaire | WFS `wfs_sup` |
+| planif.sup_absente | insee, code, titre, page, plan | calcul : catégorie citée par l'annexe 1A1 sans assiette publiée |
+| foncier.preemption_perimetre, preemption_decoupe | type (dpu, dpur, zad), geom | atlas 5B numérisé, découpé en 256 sommets |
+| foncier.parcelle_preemption | idu, type (dpu, dpur, zad), statut (oui, non, à vérifier), part, couverture, methode (zonage, atlas) | calcul |
+| foncier.preemption_commune | insee, part_calee, planches_calees, planches_non_calees | calcul |
+| ref.commune_risque | insee, sismicite_code, sismicite, radon_classe | API Géorisques |
+| planif.ppr | id_gaspar, insee, famille (PPRN, PPRT, PPRM), libelle, modele, date_modification, zonage_existe, types | API Géorisques, base Gaspar |
+| planif.pprt_zone | gid, id_gaspar, nom, codezone, typereg, urlfic, geom | WFS de la DDT de l'Isère |
+| planif.argile, planif.sis | classe ou id_inventaire et nom, geom | WFS Géorisques |
+| foncier.parcelle_argile, parcelle_sis, parcelle_pprt | idu, classe ou objet, part | calcul |
+| foncier.ta_taux | siren, zone_application, insee, idu, section, date_effet, date_fin, taux (%), def_prov | DGFiP, DELTA |
+| foncier.parcelle_ta | idu, taux_communal, origine (parcelle, section, commune), date_effet, taux_departemental, date_effet_departement | calcul : taux en vigueur |
+| planif.plui_version_objet | gid, version (AAAAMMJJ), geom_type, libelle, libelong, typezone, typepsc, stypepsc, txt, urlfic, geom | archives CNIG du GPU (05/03/2026 et 15/09/2026) |
+| planif.plui_version_diff | mêmes champs que plui_version_objet | calcul : objets présents dans une seule version |
+| planif.plui_version_attribut | gid_avant, gid_apres, geom_type, typepsc, stypepsc, libelle_avant, libelle_apres, url_avant, url_apres, nature (pièce, correction, libellé), geom | calcul : même géométrie, attribut changé |
+| planif.plui_version_trace | gid, version, geom_type, libelle, typezone, typepsc, stypepsc, urlfic, geom | calcul : objet retracé sans changement d'attribut |
+| foncier.parcelle_evolution_ecart | idu, geom_type, libelle, typezone, typepsc, stypepsc, mesure_avant, mesure_apres | calcul : m² ou m par parcelle et par version |
+| foncier.parcelle_evolution_zone | idu, version, zones, types | calcul : zonage de la parcelle par version |
+| foncier.parcelle_evolution | idu, insee, nature (zone, ajout, suppression, extension, réduction, libellé, correction, pièce), typepsc, stypepsc, objet, avant, apres, part_ecart, consequence, effet | calcul : changements de plus de 1 m² |
+
 ## diffusion
 
 Vues lues par l'API et Martin avec le rôle `urba_lecteur`. Elles ne contiennent aucune donnée personnelle.
@@ -92,3 +123,8 @@ Espace 2 : `regle`, `controle_bilan`, `anomalie_l93`, `migration_regle`, `migrat
 Espace 3 : `dvf_prix`, `dvf_bilan`, `dvf_periode` (vues d'agrégats, sans vente) ; `parcelle_candidate` (vue matérialisée en EPSG:3857, parcelles de 150 m² et plus bâties à moins de 30 %) et `parcelle_candidate_l93` ; fonctions `dvf_secteur`, `secteur_zonage`, `secteur_bati` (SECURITY DEFINER, agrégats seulement).
 Espace 4 : `sitadel_precision`, `sitadel_commune` (vues d'agrégats) ; `sitadel_carreau` (vue matérialisée, carreaux de 200 m en EPSG:3857, sans référence cadastrale) ; `ads_dossier`, `ads_evenement`, `ads_consultation` (vues des dossiers fictifs, point de la parcelle en EPSG:4326).
 Espace 5 : `conso_annuelle` (flux en ha par commune, année et destination) ; `conso_bilan` (par commune : consommation 2011-2021 et 2021-2025, enveloppe indicative, part consommée, recensements 2012 et 2023, m² d'habitat par logement supplémentaire, logements autorisés 2021-2024).
+Fiche parcelle, blocs A et B : `prescription_droit`, `zone_logement`, `parcelle_servitude_droit`, `sup_absente`.
+Bloc C : `parcelle_preemption`, `preemption_planche`, `preemption_deliberation`, `preemption_commune`, `preemption_tuile` (vue matérialisée en EPSG:3857).
+Bloc D : `parcelle_argile`, `parcelle_sis`, `parcelle_pprt`, `ppr_commune`, `commune_risque`, `parcelle_ta`.
+Bloc F : `parcelle_evolution` (avec `en_limite` sous 5 % de la parcelle), `evolution_commune` (`change_regle`, `change_regle_net`), `evolution_versions`.
+Accueil : `chiffres_cles` (parcelles, communes, zones, prescriptions, parcelles dont la règle a changé, dates des deux versions).

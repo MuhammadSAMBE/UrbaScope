@@ -3,7 +3,7 @@ import { sources, type Source } from "../donnees/acces";
 
 const dateFr = (d: string | null) => (d ? new Date(d).toLocaleDateString("fr-FR") : "date inconnue");
 
-// Sources, licences et dates des couches affichées, toujours visibles sous la carte.
+// Sources, licences et dates des couches affichées. Repliées sur une ligne pour ne pas masquer la carte.
 export function PiedCarte({ ids }: { ids: string[] }) {
   const [liste, setListe] = useState<Source[]>([]);
   useEffect(() => {
@@ -11,14 +11,15 @@ export function PiedCarte({ ids }: { ids: string[] }) {
   }, [ids.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!liste.length) return null;
   return (
-    <div className="pied-carte">
-      <strong>Sources :</strong>{" "}
-      {liste.map((s, i) => (
-        <span key={s.source_id}>
-          {i > 0 && " ; "}
-          <span title={s.producteur}>{s.nom}</span> ({s.licence}, téléchargé le {dateFr(s.date_telechargement)})
-        </span>
-      ))}
-    </div>
+    <details className="pied-carte">
+      <summary>Sources des couches ({liste.length})</summary>
+      <ul>
+        {liste.map((s) => (
+          <li key={s.source_id}>
+            {s.nom}, {s.producteur} ({s.licence}, téléchargé le {dateFr(s.date_telechargement)})
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

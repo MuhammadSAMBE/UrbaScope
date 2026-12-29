@@ -6,6 +6,7 @@ Sortie non nulle si une règle est enfreinte, pour bloquer l'intégration contin
 """
 from __future__ import annotations
 
+import fnmatch
 import re
 import sys
 from pathlib import Path
@@ -13,8 +14,8 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 MOTS_MAX = 30
 
-# Fichiers exclus : le prompt de travail et ce script, qui citent les formules.
-EXCLUS = {"PROMPT_CLAUDE_CODE.md", "scripts/verifier_style.py", "docs/entretien.md"}
+# Ce script cite les formules qu'il cherche : il ne se contrôle pas lui-même.
+EXCLUS = {"scripts/verifier_style.py"}
 DOSSIERS_IGNORES = {"node_modules", "dist", ".git", "data", "test-results", "playwright-report"}
 
 FORMULES = [
@@ -42,13 +43,34 @@ EMOJI = re.compile(
 )
 
 
+def _ignores() -> list[str]:
+    """Motifs de .gitignore et .git/info/exclude : les notes de travail locales ne sont pas contrôlées.
+
+    Le conteneur n'a pas git ; ces deux fichiers suffisent pour les motifs simples du dépôt.
+    """
+    motifs = []
+    for f in (RACINE / ".gitignore", RACINE / ".git" / "info" / "exclude"):
+        if f.exists():
+            motifs += [m.strip().rstrip("/") for m in f.read_text(encoding="utf-8").splitlines()
+                       if m.strip() and not m.startswith(("#", "!"))]
+    return motifs
+
+
+def _ignore(rel: str, motifs: list[str]) -> bool:
+    parties = rel.split("/")
+    prefixes = ["/".join(parties[: i + 1]) for i in range(len(parties))]
+    return any(fnmatch.fnmatch(p, m) or fnmatch.fnmatch(parties[i], m)
+               for m in motifs for i, p in enumerate(prefixes))
+
+
 def fichiers_a_controler() -> list[Path]:
     motifs = ["*.md", "web/src/**/*.tsx", "web/src/**/*.ts", "web/index.html"]
+    motifs_ignores = _ignores()
     vus: set[Path] = set()
     for motif in motifs:
         for chemin in RACINE.glob(motif) if "/" in motif else RACINE.rglob(motif):
             rel = chemin.relative_to(RACINE).as_posix()
-            if rel in EXCLUS or any(p in DOSSIERS_IGNORES for p in chemin.parts):
+            if rel in EXCLUS or any(p in DOSSIERS_IGNORES for p in chemin.parts) or _ignore(rel, motifs_ignores):
                 continue
             vus.add(chemin)
     return sorted(vus)

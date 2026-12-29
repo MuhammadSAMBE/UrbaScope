@@ -1,5 +1,7 @@
 import type { Map as CarteML } from "maplibre-gl";
-import { LIBELLES_NIVEAU, PROJETS, changementsDeRegle, exempleTaxe, formalite, lienPage, type Avis, type FaitsDroit, type Projet } from "../donnees/droit";
+import {
+  LIBELLES_NIVEAU, PROJETS, changementsDeRegle, exempleTaxe, formalite, libelleLisible, lienPage, pointsDecisifs, regrouperPrescriptions,
+  regrouperServitudes, resteAVerifier, type Avis, type FaitsDroit, type Projet } from "../donnees/droit";
 
 // Fiche PDF A4 : avis en tête, raisons, règles, sources et dates, mention légale.
 export async function exporterDroitPdf(f: FaitsDroit, avis: Avis, projet: Projet, carte: CarteML): Promise<void> {
@@ -32,19 +34,28 @@ export async function exporterDroitPdf(f: FaitsDroit, avis: Avis, projet: Projet
   doc.addImage(canvas.toDataURL("image/jpeg", 0.85), "JPEG", marge, y, largeur, h);
   y += h + 4;
 
-  ligne("Raisons", 12, true);
-  for (const r of avis.raisons) ligne(`[${LIBELLES_NIVEAU[r.niveau]}] ${r.texte}${r.lien ? ` (${r.lien})` : ""}`, 9);
+  ligne("Points décisifs", 12, true);
+  for (const r of pointsDecisifs(avis)) ligne(`[${LIBELLES_NIVEAU[r.niveau]}] ${r.texte}${r.lien ? ` (${r.lien})` : ""}`, 9);
+  const reste = resteAVerifier(f, avis);
+  if (reste.length) {
+    ligne("Ce qu'il reste à vérifier", 12, true);
+    for (const t of reste) ligne(`- ${t}`, 9);
+  }
+  if (avis.raisons.length > 3) {
+    ligne("Autres raisons", 12, true);
+    for (const r of avis.raisons.slice(3)) ligne(`[${LIBELLES_NIVEAU[r.niveau]}] ${r.texte}${r.lien ? ` (${r.lien})` : ""}`, 9);
+  }
   ligne("A. Règles du PLUi", 12, true);
   for (const z of f.regles.zones) ligne(`Zone ${z.libelle} (${z.typezone}) : ${(z.part * 100).toFixed(1)} % de la parcelle. ${z.urlfic ?? ""}`, 9);
-  for (const x of f.regles.prescriptions)
-    ligne(`${x.effet} : ${x.typepsc}-${x.stypepsc} ${x.libelle}. ${lienPage(x.url, x.page) ?? "page non trouvée"}`, 8);
+  for (const { objet: x, nombre } of regrouperPrescriptions(f.regles.prescriptions))
+    ligne(`${x.effet} : ${x.typepsc}-${x.stypepsc} ${libelleLisible(x)}${nombre > 1 ? ` (${nombre} objets)` : ""}. ${lienPage(x.url, x.page) ?? "page non trouvée"}`, 8);
   if (f.servitudes) {
     ligne("B. Servitudes d'utilité publique", 12, true);
     const reelles = f.servitudes.touchees.filter((s) => !s.geometrie_fictive);
     if (!reelles.length) ligne("Aucune servitude trouvée dans les données publiées.", 9);
-    for (const s of reelles) {
+    for (const { objet: s, nombre } of regrouperServitudes(reelles)) {
       const a = s.actes[0];
-      ligne(`${s.categorie} ${s.nom ?? ""} : ${(s.part * 100).toFixed(1)} % de la parcelle. Gestionnaire : ${s.gestionnaire ?? "non publié"}.`
+      ligne(`${s.categorie} ${nombre > 1 ? `${s.typeass ?? ""}, ${nombre} périmètres : jusqu'à` : `${s.nom ?? ""} :`} ${(s.part * 100).toFixed(1)} % de la parcelle. Gestionnaire : ${s.gestionnaire ?? "non publié"}.`
         + (a ? ` ${a.type ?? "Acte"} du ${a.date ? new Date(a.date).toLocaleDateString("fr-FR") : "?"}. ${a.url ?? ""}` : " Acte non publié."), 8);
     }
     if (f.servitudes.absentes.length)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changementsDeRegle, evaluer, refaireFiche, exempleTaxe, formalite, type Changement, type FaitsDroit, type PrescriptionDroit, type Risques, type ServitudeDroit, type SupAbsente, type ZoneDroit } from "./droit";
+import { changementsDeRegle, evaluer, refaireFiche, exempleTaxe, formalite, libelleLisible, pointsDecisifs, resteAVerifier, type Changement, type FaitsDroit, type PrescriptionDroit, type Risques, type ServitudeDroit, type SupAbsente, type ZoneDroit } from "./droit";
 
 const zone = (libelle: string, typezone: string, part: number): ZoneDroit =>
   ({ libelle, libelong: null, typezone, urlfic: `https://exemple/${libelle}.pdf`, surface_m2: Math.round(part * 1000), part });
@@ -262,5 +262,63 @@ describe("fiches de la démo", () => {
     expect(f.mention).toMatch(/sans valeur juridique/);
     // Une valeur propre à la parcelle l'emporte sur celle de la commune.
     expect(f.risques.ppr).toEqual([{ famille: "PPRN" }]);
+  });
+});
+
+describe("règles générales et zones AUc", () => {
+  const oap = (libelle: string) => ({ ...psc("18", "05", "oblige", 1), libelle });
+  it("OAP paysage et stationnement couvrent tout le territoire : l'avis reste favorable", () => {
+    const f = faits([zone("UD3d", "U", 1)], [oap("Les vallons d'altitude"), { ...psc("44", "00", "oblige", 1), libelle: "Zonage stationnement" }]);
+    expect(evaluer(f, "maison").niveau).toBe("favorable");
+  });
+  it("l'OAP qualité de l'air, même code, abaisse l'avis", () => {
+    const f = faits([zone("UC1", "U", 1)], [oap("Orientation d'Aménagement et de Programmation : Qualité de l'air")]);
+    expect(evaluer(f, "maison").niveau).toBe("sous_conditions");
+  });
+  it("zone AUc : maison dans une opération d'ensemble, extension à vérifier", () => {
+    const f = faits([zone("AUCRU10", "AUc", 1)]);
+    expect(evaluer(f, "maison").niveau).toBe("sous_conditions");
+    expect(evaluer(f, "maison").raisons[0].texte).toMatch(/opération d'aménagement d'ensemble/);
+    expect(evaluer(f, "extension").niveau).toBe("a_verifier");
+  });
+});
+
+describe("lecture de la fiche", () => {
+  it("valeurs nues : nom de la règle ajouté", () => {
+    const x = (t: string, s: string, libelle: string) => ({ typepsc: t, stypepsc: s, libelle, libelle_cnig: null });
+    expect(libelleLisible(x("39", "02", "17m"))).toBe("Hauteur maximale : 17 m");
+    expect(libelleLisible(x("15", "01", "1,5m"))).toBe("Implantation par rapport aux voies : 1,5 m");
+    expect(libelleLisible(x("15", "03", "10m"))).toBe("Implantation par rapport aux fonds de parcelle : 10 m");
+    expect(libelleLisible(x("25", "00", "le drac"))).toBe("Le drac");
+    expect(libelleLisible(x("07", "04", "Zone humide"))).toBe("Zone humide");
+  });
+
+  it("doublons regroupés : une raison, l'emprise la plus grande", () => {
+    const a = { ...psc("05", "01", "interdit", 0.3), libelle: "ER 1" };
+    const b = { ...psc("05", "01", "interdit", 1), libelle: "ER 1" };
+    const r = evaluer(faits([zone("UC1", "U", 1)], [a, b]), "maison");
+    expect(r.niveau).toBe("defavorable");
+    expect(r.raisons.filter((x) => x.regle === "05-01")).toHaveLength(1);
+    expect(r.raisons[0].texte).toMatch(/2 objets, jusqu'à 100 %/);
+  });
+
+  it("servitudes d'une catégorie regroupées, PPR distincts gardés", () => {
+    const i4 = (part: number) => sup("I4", part, { typeass: "Zone de protection", nom: `ligne ${part}` });
+    const ppr = (nom: string) => sup("PM1", 1, { nom, typeass: "Enveloppe" });
+    const r = evaluer(avecSup(faits([zone("UC1", "U", 1)]), [i4(0.96), i4(0.46), ppr("PPRI Isère"), ppr("PPRI Drac")]), "maison");
+    expect(r.raisons.filter((x) => x.regle === "I4")).toHaveLength(1);
+    expect(r.raisons.filter((x) => x.regle === "PM1")).toHaveLength(2);
+  });
+
+  it("en tête : trois points décisifs, le reste à vérifier sans doublon", () => {
+    const f = avecSup(faits([zone("UC1", "U", 1)], [psc("05", "01", "interdit", 1)]),
+      [sup("PM1", 1, { nom: "PPRI A" }), sup("PM1", 1, { nom: "PPRI B" }), sup("PM1", 1, { nom: "PPRI C" })],
+      [{ code: "T7", titre: "Relations aériennes", page: 12, plan: null }]);
+    const a = evaluer(f, "maison");
+    expect(pointsDecisifs(a)).toHaveLength(3);
+    expect(pointsDecisifs(a)[0].niveau).toBe("defavorable");
+    const reste = resteAVerifier(f, a);
+    expect(reste.filter((t) => /PPRI/.test(t))).toHaveLength(1);
+    expect(reste.some((t) => /T7/.test(t))).toBe(true);
   });
 });

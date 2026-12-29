@@ -134,3 +134,16 @@ def test_evolution_commune(client):
     assert regle and "38421000BC0265" in {p["idu"] for p in regle}
     # Les corrections d'écriture sont listées à part et ne comptent pas comme règle changée.
     assert all(set(p["natures"]) <= {"correction", "pièce"} for p in c["parcelles"] if not p["change_regle"])
+
+
+def test_regles_generales_couvrent_tout(admin):
+    # web/src/donnees/droit.ts (regleGenerale) ne compte pas ces règles dans l'avis : elles couvrent chaque parcelle.
+    # L'OAP qualité de l'air, même code 18-05, est exclue de la mesure comme de la règle.
+    with admin.cursor() as cur:
+        cur.execute("""SELECT x.typepsc || '-' || x.stypepsc, count(DISTINCT p.idu)::float / (SELECT count(*) FROM foncier.parcelle)
+                       FROM foncier.parcelle p JOIN planif.prescription_surf x
+                         ON x.geom && p.geom AND ST_Intersects(x.geom, ST_PointOnSurface(p.geom))
+                       WHERE (x.typepsc, x.stypepsc) IN (('18', '05'), ('44', '00'))
+                         AND x.libelle NOT ILIKE '%qualité de l%air%' GROUP BY 1""")
+        parts = dict(cur.fetchall())
+    assert set(parts) == {"18-05", "44-00"} and all(v >= 0.999 for v in parts.values()), parts

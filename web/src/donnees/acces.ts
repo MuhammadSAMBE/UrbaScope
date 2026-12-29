@@ -33,6 +33,11 @@ function enCache<T>(url: string): Promise<T> {
 }
 
 export const communes = (): Promise<Commune[]> => enCache(MODE === "demo" ? `${DEMO}/communes.json` : `${API}/communes`);
+export interface ChiffresCles {
+  parcelles: number; communes: number; zones: number; prescriptions: number;
+  parcelles_regle_modifiee: number; communes_regle_modifiee: number; version_avant: string; version_apres: string;
+}
+export const chiffresCles = (): Promise<ChiffresCles> => enCache(MODE === "demo" ? `${DEMO}/chiffres.json` : `${API}/chiffres`);
 export const sources = (): Promise<Source[]> => enCache(MODE === "demo" ? `${DEMO}/sources.json` : `${API}/sources`);
 
 // Fichiers de la démo : un dictionnaire commun et une table de fiches par commune.

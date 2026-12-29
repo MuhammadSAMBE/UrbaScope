@@ -16,7 +16,7 @@ export function BlocRisques({ faits }: { faits: FaitsDroit }) {
   const argile = r.argile.filter((a) => a.part >= 0.05);
   const ex = exempleTaxe(r);
   return (
-    <details open>
+    <details>
       <summary>D. Risques et taxe d'aménagement</summary>
       <h4>Plans de prévention des risques</h4>
       <ul className="aide">
@@ -48,7 +48,7 @@ export function BlocRisques({ faits }: { faits: FaitsDroit }) {
       <h4>Autres risques</h4>
       <ul className="aide">
         <li>Retrait-gonflement des argiles : {argile.length ? argile.map((a) => `exposition ${ARGILE[a.classe]} sur ${pct(a.part)}`).join(", ") : "parcelle hors des zones exposées cartographiées"}.</li>
-        <li>Secteur d'information sur les sols : {r.sis.length ? r.sis.map((s) => `${s.nom ?? s.id_inventaire} (${pct(s.part)})`).join(", ") : "aucun trouvé dans les données publiées"}.</li>
+        <li>Secteur d'information sur les sols : {r.sis.length ? [...new Set(r.sis.map((s) => `${s.nom ?? s.id_inventaire} (${pct(s.part)})`))].join(", ") : "aucun trouvé dans les données publiées"}.</li>
         <li>Zone de sismicité de la commune : {r.commune?.sismicite ?? "non trouvée"}.</li>
         <li>Potentiel radon de la commune : {r.commune?.radon_classe ? `catégorie ${r.commune.radon_classe}` : "non trouvé"}.</li>
       </ul>

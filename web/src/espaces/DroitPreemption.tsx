@@ -22,7 +22,7 @@ export function BlocPreemption({ faits }: { faits: FaitsDroit }) {
   if (!p) return null;
   const delib = (t: "DPU" | "DPUR" | "ZAD") => p.deliberations.filter((d) => d.type === t);
   return (
-    <details open>
+    <details>
       <summary>C. Droit de préemption</summary>
       <table>
         <thead><tr><th scope="col">Droit</th><th scope="col">Parcelle</th></tr></thead>
