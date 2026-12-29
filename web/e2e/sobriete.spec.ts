@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("consommation : carte, destinations et commune choisie", async ({ page }) => {
-  await page.goto("/#espace=sobriete&onglet=consommation&lon=5.72&lat=45.15&z=10");
+  await page.goto("./#espace=sobriete&onglet=consommation&lon=5.72&lat=45.15&z=10");
   await expect(page.getByRole("heading", { name: "Sobriété foncière", exact: true })).toBeVisible();
   const chiffre = page.locator(".chiffre-cle");
   await expect(chiffre).toContainText("Métropole");
@@ -13,7 +13,7 @@ test("consommation : carte, destinations et commune choisie", async ({ page }) =
 });
 
 test("trajectoire : enveloppe indicative, dépassement et méthode", async ({ page }) => {
-  await page.goto("/#espace=sobriete&onglet=trajectoire&commune=38068&lon=5.72&lat=45.15&z=10");
+  await page.goto("./#espace=sobriete&onglet=trajectoire&commune=38068&lon=5.72&lat=45.15&z=10");
   await expect(page.locator(".chiffre-cle")).toContainText("de l'enveloppe indicative");
   await expect(page.getByText(/dépassement de/)).toBeVisible();
   await expect(page.getByText(/SRADDET puis le SCoT/)).toBeVisible();
@@ -22,7 +22,7 @@ test("trajectoire : enveloppe indicative, dépassement et méthode", async ({ pa
 });
 
 test("habitants et textes : recensements et lois citées", async ({ page }) => {
-  await page.goto("/#espace=sobriete&onglet=comparaison&commune=38185&lon=5.72&lat=45.15&z=10");
+  await page.goto("./#espace=sobriete&onglet=comparaison&commune=38185&lon=5.72&lat=45.15&z=10");
   await expect(page.getByRole("table", { name: /Recensements 2012 et 2023, Grenoble/ })).toBeVisible();
   await expect(page.getByRole("row", { name: /Logements/ }).first()).toContainText("+");
   await page.getByRole("tab", { name: "Textes" }).click();

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("autorisations : frise, histogramme et précision", async ({ page }) => {
-  await page.goto("/#espace=ads&onglet=autorisations&an=2022&lon=5.73&lat=45.18&z=12.5");
+  await page.goto("./#espace=ads&onglet=autorisations&an=2022&lon=5.73&lat=45.18&z=12.5");
   await expect(page.getByRole("heading", { name: "Droit des sols", exact: true })).toBeVisible();
   const chiffre = page.locator(".chiffre-cle");
   await expect(chiffre).toContainText("logements en 2022");
@@ -19,7 +19,7 @@ test("autorisations : frise, histogramme et précision", async ({ page }) => {
 });
 
 test("instruction : dossiers fictifs, filtres et détail", async ({ page }) => {
-  await page.goto("/#espace=ads&onglet=instruction&lon=5.75&lat=45.18&z=10.5");
+  await page.goto("./#espace=ads&onglet=instruction&lon=5.75&lat=45.18&z=10.5");
   await expect(page.getByText("Données fictives.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Dossiers (400)" })).toBeVisible();
   await page.getByRole("button", { name: /délai à 15 jours/ }).click();
@@ -37,7 +37,7 @@ test("instruction : dossiers fictifs, filtres et détail", async ({ page }) => {
 });
 
 test("renseignements : fiche, alertes de servitude et délais majorés", async ({ page }) => {
-  await page.goto("/#espace=ads&onglet=renseignements&lon=5.75&lat=45.18&z=11");
+  await page.goto("./#espace=ads&onglet=renseignements&lon=5.75&lat=45.18&z=11");
   await page.getByLabel("Parcelle").fill("38185000AC0095");
   await page.getByRole("button", { name: "Afficher" }).click();
   await expect(page).toHaveURL(/idu=38185000AC0095/);

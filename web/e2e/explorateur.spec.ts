@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("recherche d'une parcelle et ouverture de sa fiche", async ({ page }) => {
-  await page.goto("/#espace=explorateur");
+  await page.goto("./#espace=explorateur");
   await expect(page.getByRole("heading", { name: "Explorateur du PLUi" })).toBeVisible();
   await page.getByLabel("Adresse, commune ou référence cadastrale").fill("Grenoble AB 12");
   await page.getByRole("option", { name: /Grenoble, section AB, n° 12/ }).click();
@@ -12,7 +12,7 @@ test("recherche d'une parcelle et ouverture de sa fiche", async ({ page }) => {
 });
 
 test("le lien partagé rouvre la vue et la fiche", async ({ page }) => {
-  await page.goto("/#espace=explorateur&lon=5.72&lat=45.19&z=15&couches=zonage,psc&op=40&tz=U,N&idu=38185000AB0012");
+  await page.goto("./#espace=explorateur&lon=5.72&lat=45.19&z=15&couches=zonage,psc&op=40&tz=U,N&idu=38185000AB0012");
   await expect(page.getByRole("heading", { name: /Parcelle AB 12/ })).toBeVisible();
   await expect(page.getByLabel(/Opacité du zonage : 40 %/)).toBeVisible();
   await expect(page.getByRole("checkbox", { name: /AUc/ })).not.toBeChecked();
@@ -20,7 +20,7 @@ test("le lien partagé rouvre la vue et la fiche", async ({ page }) => {
 });
 
 test("export PDF de la fiche", async ({ page }) => {
-  await page.goto("/#espace=explorateur&lon=5.683&lat=45.2106&z=16&idu=38185000AB0012");
+  await page.goto("./#espace=explorateur&lon=5.683&lat=45.2106&z=16&idu=38185000AB0012");
   await expect(page.getByRole("heading", { name: /Parcelle AB 12/ })).toBeVisible();
   const telechargement = page.waitForEvent("download");
   await page.getByRole("button", { name: "Exporter la fiche en PDF" }).click();

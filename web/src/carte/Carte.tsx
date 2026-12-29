@@ -37,9 +37,14 @@ const style: StyleSpecification = {
 const Contexte = createContext<CarteML | null>(null);
 export const useCarte = () => useContext(Contexte);
 
-interface Props { centre: [number, number]; zoom: number; onDeplacement: (lon: number, lat: number, zoom: number) => void; children?: ReactNode }
+interface Props {
+  centre: [number, number]; zoom: number;
+  // Vue imposée par un lien ou le bouton Retour, après la création de la carte.
+  saut?: { centre: [number, number]; zoom: number } | null;
+  onDeplacement: (lon: number, lat: number, zoom: number) => void; children?: ReactNode;
+}
 
-export function Carte({ centre, zoom, onDeplacement, children }: Props) {
+export function Carte({ centre, zoom, saut, onDeplacement, children }: Props) {
   const conteneur = useRef<HTMLDivElement>(null);
   const [carte, setCarte] = useState<CarteML | null>(null);
   const [chargee, setChargee] = useState(false);
@@ -83,6 +88,10 @@ export function Carte({ centre, zoom, onDeplacement, children }: Props) {
     // La carte est créée une seule fois ; le centre initial vient de l'URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (carte && saut) carte.jumpTo({ center: saut.centre, zoom: saut.zoom });
+  }, [carte, saut]);
 
   return (
     <div className="carte">
