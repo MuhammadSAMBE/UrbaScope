@@ -13,7 +13,7 @@ export function BlocAutorisations({ faits, projet }: { faits: FaitsDroit; projet
   }).filter((x) => x.nb > 0);
   const annees = s.map((x) => x.annee);
   return (
-    <details open>
+    <details>
       <summary>E. Autorisation à prévoir</summary>
       <p><strong>{f.titre}</strong></p>
       <ul>{f.regles.map((r) => <li key={r}>{r}</li>)}</ul>

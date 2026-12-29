@@ -125,6 +125,12 @@ export function avisZone(z: ZoneDroit, projet: Projet): Raison {
   if (/^(AL|NL)/.test(z.libelle)) return r("a_verifier", `${nom} : STECAL, règlement propre au secteur à lire.`);
   const regleLogement = logementZone(z, projet);
   if (regleLogement) return regleLogement;
+  // Article 2.1 des 12 règlements AUc lus le 29/12/2026 : construire suppose une opération d'aménagement d'ensemble
+  // compatible avec l'OAP sectorielle, le plus souvent sur toute la zone. L'extension de l'existant y fait souvent exception.
+  if (z.typezone === "AUc") {
+    if (projet === "extension") return r("a_verifier", `${nom} : extension de l'existant souvent admise hors opération d'ensemble, à lire à l'article 2.1.`);
+    return r("sous_conditions", `${nom} : construction admise dans une opération d'aménagement d'ensemble compatible avec l'OAP sectorielle (article 2.1).`);
+  }
   if (z.typezone === "U" || z.typezone === "AUc") return r("favorable", `${nom} : zone constructible, règlement de la zone à respecter.`);
   if (z.typezone === "AUs") {
     if (projet === "maison") return r("defavorable", `${nom} : seules l'adaptation et l'extension de l'existant sont admises (article 2.1).`);
@@ -146,15 +152,63 @@ export function avisZone(z: ZoneDroit, projet: Projet): Raison {
   return r("a_verifier", `${nom} : type de zone non traité.`);
 }
 
+// Prescriptions qui couvrent toutes les parcelles des 49 communes (mesure du 29/12/2026, tests/python/test_droit.py) :
+// unités de l'OAP paysage et biodiversité (18-05) et secteurs de stationnement (44-00). Comme le règlement de zone,
+// elles s'appliquent partout et ne distinguent pas la parcelle : elles restent dans le détail sans abaisser l'avis.
+// L'OAP qualité de l'air porte aussi le code 18-05 mais ne couvre que 0,5 % des parcelles : elle compte.
+export function regleGenerale(x: Pick<PrescriptionDroit, "typepsc" | "stypepsc" | "libelle">): boolean {
+  if (x.typepsc === "44" && x.stypepsc === "00") return true;
+  return x.typepsc === "18" && x.stypepsc === "05" && !/qualité de l.air/i.test(x.libelle ?? "");
+}
+
+// Le PLUi publie certaines valeurs sans leur objet : « 17m » pour une hauteur, « 3m » pour un recul.
+// Le nom vient du libellé CNIG du code, raccourci.
+const OBJET_MESURE: Record<string, string> = {
+  "39-02": "Hauteur maximale",
+  "15-01": "Implantation par rapport aux voies",
+  "15-03": "Implantation par rapport aux fonds de parcelle",
+};
+/** Libellé lisible d'une prescription : « 17m » devient « Hauteur maximale : 17 m ». */
+export function libelleLisible(x: Pick<PrescriptionDroit, "typepsc" | "stypepsc" | "libelle" | "libelle_cnig">): string {
+  const brut = (x.libelle ?? "").trim();
+  const code = `${x.typepsc}-${x.stypepsc}`;
+  const mesure = /^(\d+(?:,\d+)?)\s?m$/i.exec(brut);
+  if (mesure) return `${OBJET_MESURE[code] ?? x.libelle_cnig ?? code} : ${mesure[1]} m`;
+  if (!brut) return x.libelle_cnig ?? code;
+  return brut[0].toUpperCase() + brut.slice(1);
+}
+
+/** Objets de même code et même libellé, comptés une fois. Le premier est celui qui couvre le plus de la parcelle. */
+export interface Groupe<T> { objet: T; nombre: number; objets: T[] }
+function regrouper<T>(liste: T[], cle: (x: T) => string, part: (x: T) => number): Groupe<T>[] {
+  const groupes = new Map<string, T[]>();
+  for (const x of liste) groupes.set(cle(x), [...(groupes.get(cle(x)) ?? []), x]);
+  return [...groupes.values()].map((objets) => {
+    const tries = [...objets].sort((a, b) => part(b) - part(a));
+    return { objet: tries[0], nombre: objets.length, objets: tries };
+  });
+}
+// À libellé égal, l'avis le plus sévère vient de l'objet surfacique le plus étendu : l'avis du groupe est le sien.
+export const regrouperPrescriptions = (liste: PrescriptionDroit[]) =>
+  regrouper(liste, (x) => `${x.typepsc}-${x.stypepsc}|${x.effet}|${libelleLisible(x)}`, (x) => (x.geom_type === "s" ? 1 + (x.part ?? 0) : 0));
+// Les servitudes d'une même catégorie et d'un même type d'assiette ont le même effet. Les PPR distincts restent séparés.
+export const regrouperServitudes = (liste: ServitudeDroit[]) =>
+  regrouper(liste, (s) => [s.categorie, s.typeass, s.resume, s.protection, s.geometrie_fictive, PPR.has(s.categorie) ? s.nom : ""].join("|"), (s) => s.part);
+
+const partGroupe = (part: number | null, nombre: number) =>
+  part == null ? (nombre > 1 ? ` (${nombre} objets)` : "")
+    : nombre > 1 ? ` (${nombre} objets, jusqu'à ${pct(part)} de la parcelle)` : ` (${pct(part)} de la parcelle)`;
+
 /** Avis d'une prescription pour un projet. Seuls les effets « interdit » peuvent rendre l'avis défavorable. */
-export function avisPrescription(x: PrescriptionDroit, projet: Projet): Raison | null {
+export function avisPrescription(x: PrescriptionDroit, projet: Projet, nombre = 1): Raison | null {
   const lien = lienPage(x.url, x.page);
   const code = `${x.typepsc}-${x.stypepsc}`;
-  const nom = x.libelle || x.libelle_cnig || code;
+  const nom = libelleLisible(x);
   const entiere = x.geom_type === "s" && (x.part ?? 0) >= PART_ENTIERE;
-  const partTxt = x.part != null ? ` (${pct(x.part)} de la parcelle)` : "";
+  const partTxt = partGroupe(x.part, nombre);
   const r = (niveau: Niveau, texte: string): Raison => ({ niveau, bloc: "A", texte, regle: code, lien });
   if (x.effet === "informe") return null;
+  if (regleGenerale(x)) return null;
   if (x.geom_type === "s" && (x.part ?? 0) < PART_DECISIVE && x.effet === "interdit")
     return r("sous_conditions", `${nom}${partTxt} : implanter le projet hors de son emprise.`);
   if (x.effet === "interdit") {
@@ -191,14 +245,15 @@ const PPR = new Set(["PM1", "PM3"]);
  * Avis d'une servitude d'utilité publique. L'effet précis est fixé par l'acte : la servitude donne
  * au mieux « sous conditions ». L'enveloppe d'un PPR ne dit pas si l'on peut construire : « à vérifier ».
  */
-export function avisServitude(s: ServitudeDroit, projet: Projet, toutes: ServitudeDroit[], listeUrl: string): Raison | null {
+export function avisServitude(s: ServitudeDroit, projet: Projet, toutes: ServitudeDroit[], listeUrl: string, nombre = 1): Raison | null {
   if (s.geometrie_fictive) return null;
   // Annexe 1A1, d'après l'article L.621-30 du code du patrimoine : pas d'AC1 dans le périmètre du SPR.
   // Seul le périmètre des abords tombe : le monument lui-même reste protégé.
   if (s.categorie === "AC1" && s.typeass === "Périmètre des abords" && toutes.some((t) => t.categorie === "AC4" && t.part >= PART_ENTIERE)) return null;
   if (projet === "demolition" && !PATRIMOINE.has(s.categorie) && !PPR.has(s.categorie)) return null;
-  const nom = `${s.categorie} ${s.nom ?? s.titre ?? ""}`.trim();
-  const partTxt = ` (${pct(s.part)} de la parcelle)`;
+  // Plusieurs périmètres d'une catégorie : leurs identifiants n'apprennent rien au lecteur.
+  const nom = nombre > 1 ? `${s.categorie} ${s.titre ?? ""}`.trim() : `${s.categorie} ${s.nom ?? s.titre ?? ""}`.trim();
+  const partTxt = partGroupe(s.part, nombre).replace("objets", "périmètres");
   const service = s.gestionnaire ? ` Gestionnaire : ${s.gestionnaire}.` : "";
   const r = (niveau: Niveau, texte: string): Raison =>
     ({ niveau, bloc: "B", texte: `${nom}${partTxt} : ${texte}${service}`, regle: s.categorie, lien: lienServitude(s, listeUrl) });
@@ -238,9 +293,10 @@ export function avisRisques(f: FaitsDroit, projet: Projet): Raison[] {
   const libelles = new Map(r.ppr.filter((p) => p.famille === "PPRT").flatMap((p) => p.types.map((t) => [t.code, t.libelle] as [string, string])));
   const out = r.pprt.map((z) => avisPprt(z, projet, libelles)).filter((x): x is Raison => !!x);
   if (projet !== "demolition" && projet !== "cloture")
-    for (const s of r.sis)
+    // Géorisques publie parfois un même secteur en plusieurs objets de même nom.
+    for (const { objet: s, nombre } of regrouper(r.sis, (s) => s.nom ?? s.id_inventaire, (s) => s.part))
       out.push({ niveau: "a_verifier", bloc: "D", regle: "SIS",
-        texte: `Secteur d'information sur les sols ${s.nom ?? s.id_inventaire} (${pct(s.part)} de la parcelle) : état du sol à vérifier avec le service instructeur.` });
+        texte: `Secteur d'information sur les sols ${s.nom ?? s.id_inventaire}${partGroupe(s.part, nombre)} : état du sol à vérifier avec le service instructeur.` });
   return out;
 }
 
@@ -276,13 +332,13 @@ function avisZones(zones: ZoneDroit[], projet: Projet): Raison[] {
 
 export function evaluer(f: FaitsDroit, projet: Projet): Avis {
   const raisons: Raison[] = [...avisZones(f.regles.zones, projet)];
-  for (const x of f.regles.prescriptions) {
-    const r = avisPrescription(x, projet);
+  for (const g of regrouperPrescriptions(f.regles.prescriptions)) {
+    const r = avisPrescription(g.objet, projet, g.nombre);
     if (r) raisons.push(r);
   }
   const sup = f.servitudes;
-  if (sup) for (const s of sup.touchees) {
-    const r = avisServitude(s, projet, sup.touchees, sup.liste_url);
+  if (sup) for (const g of regrouperServitudes(sup.touchees)) {
+    const r = avisServitude(g.objet, projet, sup.touchees, sup.liste_url, g.nombre);
     if (r) raisons.push(r);
   }
   raisons.push(...avisRisques(f, projet));
@@ -291,12 +347,36 @@ export function evaluer(f: FaitsDroit, projet: Projet): Avis {
   return { niveau, raisons };
 }
 
+/** Les trois raisons qui pèsent le plus sur l'avis, la plus sévère en premier. */
+export const pointsDecisifs = (a: Avis) => a.raisons.slice(0, 3);
+
+/**
+ * Ce que les données publiées ne tranchent pas : raisons « à vérifier » hors points décisifs,
+ * servitudes sans périmètre, géométries fictives et droits de préemption que l'atlas ne tranche pas.
+ */
+export function resteAVerifier(f: FaitsDroit, a: Avis): string[] {
+  const decisifs = new Set(pointsDecisifs(a));
+  const out = a.raisons.filter((r) => r.niveau === "a_verifier" && !decisifs.has(r)).map((r) => r.texte);
+  const sup = f.servitudes;
+  if (sup) {
+    for (const g of regrouperServitudes(sup.touchees.filter((s) => s.geometrie_fictive)))
+      out.push(`${g.objet.categorie} ${g.objet.titre ?? ""} : périmètre publié sous une géométrie fictive, emprise réelle à vérifier.`.replace(/ +:/, " :"));
+    if (sup.absentes.length)
+      out.push(`Servitudes citées pour la commune sans périmètre publié (${sup.absentes.map((s) => s.code).join(", ")}) : plans de l'annexe 1B à consulter.`);
+  }
+  for (const s of f.preemption?.statuts ?? [])
+    if (s.statut === "à vérifier") out.push(`${s.type.toUpperCase()} : statut à lire sur l'atlas des droits de préemption (bloc C).`);
+  return out;
+}
+
 const memoJson = new Map<string, Promise<unknown>>();
 function json<T>(url: string, introuvable: string): Promise<T> {
   if (!memoJson.has(url)) {
     memoJson.set(url, fetch(url).then((r) => {
       if (r.status === 404) throw new Error(introuvable);
       if (!r.ok) throw new Error(`Erreur ${r.status} du service.`);
+      // Un serveur de page unique répond 200 avec sa page HTML pour un fichier absent.
+      if (!(r.headers.get("content-type") ?? "").includes("json")) throw new Error(introuvable);
       return r.json();
     }).catch((e) => { memoJson.delete(url); throw e; }));
   }
@@ -324,19 +404,29 @@ export function refaireFiche(commune: Record<string, unknown>, objets: Compacte[
   return f as unknown as FaitsDroit;
 }
 
-const HORS_PILOTES = "Parcelle hors des trois communes pilotes : la fiche n'existe qu'en mode complet.";
-// Même liste que PILOTES dans etl/python/demo.py.
-export const COMMUNES_DEMO = ["38185", "38229", "38529"];
+const HORS_PILOTES = "Démo : cette commune n'a pas de fiche en ligne. Toutes les fiches existent en mode complet.";
+const HORS_MODIFIEES = "Démo : hors des trois communes pilotes, seules les parcelles dont la règle a changé ont une fiche. "
+  + "Toutes les fiches existent en mode complet.";
+// Communes de la démo, écrites par etl/python/demo.py : commune entière (pilotes) ou parcelles modifiées seulement.
+export type PerimetreDemo = Record<string, { perimetre: "commune" | "parcelles_modifiees"; parcelles: number }>;
+export const communesDemo = () => json<PerimetreDemo>(`${DEMO}/droit/communes.json`, "Liste des communes de la démo absente.");
+
 export async function faitsDroit(idu: string): Promise<FaitsDroit> {
   if (MODE !== "demo") return json<FaitsDroit>(`${API}/droit/parcelles/${idu}`, "Parcelle inconnue.");
   const insee = idu.slice(0, 5);
-  if (!COMMUNES_DEMO.includes(insee)) throw new Error(HORS_PILOTES);
+  // Vérifier avant de lire : l'hébergeur rend parfois une page HTML au lieu d'une erreur 404.
+  const perimetre = (await communesDemo())[insee];
+  if (!perimetre) throw new Error(HORS_PILOTES);
+  const absente = perimetre.perimetre === "commune" ? "Parcelle absente du cadastre chargé pour la démo." : HORS_MODIFIEES;
+  // Hors pilotes, seules les parcelles à règle changée ont un fichier : la liste de la commune évite une requête vaine.
+  if (perimetre.perimetre === "parcelles_modifiees"
+    && !(await evolutionCommune(insee)).parcelles.some((x) => x.idu === idu && x.change_regle)) throw new Error(absente);
   const [commune, section] = await Promise.all([
     json<Record<string, unknown>>(`${DEMO}/droit/${insee}/commune.json`, HORS_PILOTES),
-    json<{ objets: Compacte[]; parcelles: Record<string, Compacte> }>(`${DEMO}/droit/${insee}/${idu.slice(5, 10)}.json`, HORS_PILOTES),
+    json<{ objets: Compacte[]; parcelles: Record<string, Compacte> }>(`${DEMO}/droit/${insee}/${idu.slice(5, 10)}.json`, absente),
   ]);
   const p = section.parcelles[idu];
-  if (!p) throw new Error("Parcelle absente du cadastre chargé pour la démo.");
+  if (!p) throw new Error(absente);
   return refaireFiche(commune, section.objets, p);
 }
 

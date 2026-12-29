@@ -21,7 +21,7 @@ export function BlocEvolution({ faits, ouvrir }: { faits: FaitsDroit; ouvrir: (i
   const autres = e.changements.filter((c) => !regle.includes(c));
   const touchees = commune?.parcelles.filter((p) => p.change_regle) ?? [];
   return (
-    <details open>
+    <details>
       <summary>F. Ce qui a changé</summary>
       <p className="aide">PLUi du {dateV(e.versions.avant)} comparé à celui du {dateV(e.versions.apres)}, archives déposées sur le Géoportail de l'urbanisme.</p>
       {regle.length ? (

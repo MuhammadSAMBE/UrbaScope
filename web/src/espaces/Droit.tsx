@@ -8,8 +8,8 @@ import { PiedCarte } from "../composants/PiedCarte";
 import { Recherche } from "../composants/Recherche";
 import { MODE } from "../config";
 import {
-  LIBELLES_NIVEAU, PROJETS, URL_CNIG, evaluer, faitsDroit, lienPage,
-  type Effet, type FaitsDroit, type Projet,
+  LIBELLES_NIVEAU, PROJETS, URL_CNIG, changementsDeRegle, communesDemo, evaluer, faitsDroit, libelleLisible, lienPage, pointsDecisifs,
+  regrouperPrescriptions, resteAVerifier, type Effet, type FaitsDroit, type Projet, type Raison,
 } from "../donnees/droit";
 import type { EtatVue } from "../etat/url";
 import { exporterDroitPdf } from "../export/pdfDroit";
@@ -29,6 +29,22 @@ const EFFETS: { id: Effet; libelle: string }[] = [
 const pct = (p: number | null) => (p == null ? "" : `${(p * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`);
 const dateCnig = (d?: string | null) => (d && /^\d{8}$/.test(d) ? `${d.slice(6)}/${d.slice(4, 6)}/${d.slice(0, 4)}` : "date inconnue");
 const dateFr = (d?: string | null) => (d ? new Date(d).toLocaleDateString("fr-FR") : "date inconnue");
+const mesure = (x: { part: number | null; longueur_m: number | null }) =>
+  x.part != null ? `${pct(x.part)} de la parcelle` : x.longueur_m != null ? `${x.longueur_m} m de linéaire` : "objet ponctuel";
+const dateV = (v: string) => `${v.slice(6, 8)}/${v.slice(4, 6)}/${v.slice(0, 4)}`;
+
+function ListeRaisons({ raisons }: { raisons: Raison[] }) {
+  return (
+    <ul className="raisons">
+      {raisons.map((r, i) => (
+        <li key={i} className={`raison-${r.niveau}`}>
+          <span className="etiquette">{LIBELLES_NIVEAU[r.niveau]}</span> {r.texte}
+          {r.lien && <> <a href={r.lien} target="_blank" rel="noopener noreferrer">texte</a></>}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function ajouterCouches(carte: CarteML) {
   if (carte.getLayer("dr-zonage")) return;
@@ -56,6 +72,18 @@ export function Droit({ etat, maj }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const [copie, setCopie] = useState(false);
   const projet = etat.projet as Projet;
+  const [demo, setDemo] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (MODE !== "demo") return;
+    communesDemo().then((c) => {
+      const v = Object.values(c);
+      const n = (p: string) => v.filter((x) => x.perimetre === p);
+      const modifiees = n("parcelles_modifiees");
+      setDemo(`Démo : toutes les parcelles des ${n("commune").length} communes pilotes (Grenoble, Meylan, Vaulnaveys-le-Haut)`
+        + (modifiees.length ? `, et les ${modifiees.reduce((s, x) => s + x.parcelles, 0)} parcelles dont la règle a changé dans ${modifiees.length} autres communes.` : "."));
+    }).catch(() => setDemo(null));
+  }, []);
 
   useEffect(() => {
     ajouterCouches(carte);
@@ -95,6 +123,7 @@ export function Droit({ etat, maj }: Props) {
   }, [carte, maj]);
 
   const avis = useMemo(() => (faits ? evaluer(faits, projet) : null), [faits, projet]);
+  const verifier = useMemo(() => (faits && avis ? resteAVerifier(faits, avis) : []), [faits, avis]);
 
   const panneau = (
     <div className="droit">
@@ -114,7 +143,7 @@ export function Droit({ etat, maj }: Props) {
         ))}
       </fieldset>
       {message && <p className="avis" role="status">{message}</p>}
-      {MODE === "demo" && <p className="aide">Démo : fiches des trois communes pilotes (Grenoble, Meylan, Vaulnaveys-le-Haut).</p>}
+      {MODE === "demo" && demo && <p className="aide">{demo}</p>}
       {!etat.idu && <p className="aide">Cliquez sur une parcelle (zoom 15) ou cherchez une adresse.</p>}
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
       {etat.idu && !faits && !erreur && <p role="status" aria-busy="true">Chargement de la fiche…</p>}
@@ -125,18 +154,26 @@ export function Droit({ etat, maj }: Props) {
             <span className="verdict-niveau">{LIBELLES_NIVEAU[avis.niveau]}</span>
             <span>{PROJETS.find((p) => p.id === projet)?.libelle}, au vu des données publiées.</span>
           </div>
+          <h3>Points décisifs</h3>
+          <ListeRaisons raisons={pointsDecisifs(avis)} />
+          {changementsDeRegle(faits.evolution).length > 0 && faits.evolution && (
+            <p className="note-evolution">
+              Règle modifiée entre le PLUi du {dateV(faits.evolution.versions.avant)} et celui du {dateV(faits.evolution.versions.apres)} :{" "}
+              {changementsDeRegle(faits.evolution).length} changement{changementsDeRegle(faits.evolution).length > 1 ? "s" : ""}, détail au bloc F.
+            </p>
+          )}
+          <h3>Ce qu'il reste à vérifier</h3>
+          {verifier.length ? <ul className="a-verifier">{verifier.map((v) => <li key={v}>{v}</li>)}</ul>
+            : <p>Rien d'autre que le règlement de la zone, à lire avant de déposer.</p>}
           <p className="mention" role="note">{faits.mention}</p>
-          <h3>Raisons</h3>
-          <ul className="raisons">
-            {avis.raisons.map((r, i) => (
-              <li key={i} className={`raison-${r.niveau}`}>
-                <span className="etiquette">{LIBELLES_NIVEAU[r.niveau]}</span> {r.texte}
-                {r.lien && <> <a href={r.lien} target="_blank" rel="noopener noreferrer">texte</a></>}
-              </li>
-            ))}
-          </ul>
 
-          <details open>
+          {avis.raisons.length > 3 && (
+            <details>
+              <summary>Toutes les raisons ({avis.raisons.length})</summary>
+              <ListeRaisons raisons={avis.raisons} />
+            </details>
+          )}
+          <details>
             <summary>A. Règles du PLUi</summary>
             <p className="aide">
               {faits.regles.document ? `PLUi ${faits.regles.document.idurba}, approuvé le ${dateCnig(faits.regles.document.datappro)}, procédure ${faits.regles.document.nomproc ?? "?"}.` : "Document non trouvé."}
@@ -155,16 +192,16 @@ export function Droit({ etat, maj }: Props) {
               </tbody>
             </table>
             {EFFETS.map((e) => {
-              const liste = faits.regles.prescriptions.filter((x) => x.effet === e.id);
+              const liste = regrouperPrescriptions(faits.regles.prescriptions.filter((x) => x.effet === e.id));
               if (!liste.length) return null;
               return (
                 <div key={e.id} className="effet">
                   <h4><span className={`pastille effet-${e.id}`} aria-hidden="true" />{e.libelle} ({liste.length})</h4>
                   <ul>
-                    {liste.map((x) => (
+                    {liste.map(({ objet: x, nombre, objets }) => (
                       <li key={x.geom_type + x.gid}>
-                        <strong>{x.libelle || x.libelle_cnig}</strong>
-                        {x.part != null ? `, ${pct(x.part)} de la parcelle` : x.longueur_m != null ? `, ${x.longueur_m} m de linéaire` : ", objet ponctuel"}
+                        <strong>{libelleLisible(x)}</strong>
+                        {nombre > 1 ? `, ${nombre} objets : ${objets.map(mesure).join(" ; ")}` : `, ${mesure(x)}`}
                         <br />
                         <span className="aide">
                           Code CNIG <a href={lienPage(URL_CNIG, x.page_cnig) ?? URL_CNIG} target="_blank" rel="noopener noreferrer">{x.typepsc}-{x.stypepsc}</a>
@@ -189,12 +226,14 @@ export function Droit({ etat, maj }: Props) {
           <BlocAutorisations faits={faits} projet={projet} />
           <BlocEvolution faits={faits} ouvrir={(idu) => maj({ idu })} />
 
-          <h3>Sources</h3>
-          <ul className="aide">
-            {faits.sources.map((s) => (
-              <li key={s.source_id}>{s.nom}, {s.producteur}, {s.licence}{s.version ? `, ${s.version}` : ""}. Téléchargé le {dateFr(s.date_telechargement)}.</li>
-            ))}
-          </ul>
+          <details>
+            <summary>Sources ({faits.sources.length})</summary>
+            <ul className="aide">
+              {faits.sources.map((s) => (
+                <li key={s.source_id}>{s.nom}, {s.producteur}, {s.licence}{s.version ? `, ${s.version}` : ""}. Téléchargé le {dateFr(s.date_telechargement)}.</li>
+              ))}
+            </ul>
+          </details>
           <div className="actions">
             <button type="button" onClick={() => exporterDroitPdf(faits, avis, projet, carte)}>Exporter la fiche en PDF</button>
             <button type="button" onClick={() => navigator.clipboard.writeText(location.href).then(() => setCopie(true))}>

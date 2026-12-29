@@ -292,8 +292,9 @@ def _fiche_compacte(f: dict, commune: dict, objets: list, index: dict) -> dict:
     return f
 
 
-def droit(communes: tuple[str, ...] = PILOTES) -> None:
-    """Fiche parcelle du volet droit : faits des trois communes pilotes, par section cadastrale.
+def droit(communes: tuple[str, ...] = PILOTES, modifiees: bool = False) -> None:
+    """Fiche parcelle du volet droit, par section cadastrale : toutes les parcelles des communes pilotes,
+    ou, avec « modifiees », les seules parcelles dont la règle a changé entre les deux versions du PLUi.
 
     Les fonctions de l'API produisent les fichiers : la démo calcule l'avis avec les mêmes faits que le mode complet.
     """
@@ -308,7 +309,9 @@ def droit(communes: tuple[str, ...] = PILOTES) -> None:
     for insee in communes:
         if (dossier / insee).exists():
             shutil.rmtree(dossier / insee)
-        idus = [r["idu"] for r in lignes("SELECT idu FROM diffusion.parcelle_l93 WHERE insee = %s ORDER BY idu", (insee,))]
+        requete = ("SELECT idu FROM diffusion.evolution_commune WHERE insee = %s AND change_regle ORDER BY idu" if modifiees
+                   else "SELECT idu FROM diffusion.parcelle_l93 WHERE insee = %s ORDER BY idu")
+        idus = [r["idu"] for r in lignes(requete, (insee,))]
         with ThreadPoolExecutor(6) as pool:
             fiches = list(pool.map(api.faits, idus))
         # Valeur de commune : la plus fréquente, une parcelle qui diffère garde la sienne.
@@ -329,12 +332,38 @@ def droit(communes: tuple[str, ...] = PILOTES) -> None:
         for code, s in sections.items():
             _ecrire(dossier / insee / f"{code}.json", {"objets": s["objets"], "parcelles": s["parcelles"]})
         _ecrire(dossier / insee / "evolution.json", api.evolution_commune(insee))
+        _ecrire(dossier / insee / "perimetre.json", {"perimetre": "parcelles_modifiees" if modifiees else "commune", "parcelles": len(idus)})
         taille = sum(f.stat().st_size for f in (dossier / insee).rglob("*"))
         total += len(idus)
         log.info("droit %s : %d fiches, %d sections, %.1f Mo", insee, len(idus), len(sections), taille / 1e6)
     with connexion() as cnx:
         _sources(cnx)
+    _index_droit()
     log.info("droit : %d fiches", total)
+    fermer()
+
+
+def droit_modifiees() -> None:
+    """Hors des pilotes, la démo garde les parcelles dont la règle a changé : le bloc F s'y lit en ligne."""
+    from api.db import lignes
+    autres = tuple(r["insee"] for r in lignes("""SELECT DISTINCT insee FROM diffusion.evolution_commune
+                                                 WHERE change_regle AND insee <> ALL(%s) ORDER BY insee""", (list(PILOTES),)))
+    droit(autres, modifiees=True)
+
+
+def _index_droit() -> None:
+    """Communes présentes dans la démo et leur périmètre : l'interface sait quelles fiches existent."""
+    dossier = SORTIE / "droit"
+    index = {d.name: json.loads((d / "perimetre.json").read_text()) for d in sorted(dossier.iterdir())
+             if (d / "perimetre.json").exists()}
+    _ecrire(dossier / "communes.json", index)
+
+
+def chiffres() -> None:
+    """Chiffres clés de l'accueil, lus dans la même vue que l'API."""
+    from api.db import fermer
+    from api.routes.plui import chiffres_cles
+    _ecrire(SORTIE / "chiffres.json", chiffres_cles())
     fermer()
 
 
@@ -358,9 +387,12 @@ def main(etapes: list[str]) -> None:
         sobriete()
     if not etapes or "droit" in etapes:
         droit()
+    if not etapes or "droit_modifiees" in etapes:
+        droit_modifiees()
     # « droit:38529 » refait une seule commune, par exemple après une interruption.
     if seules := tuple(e.split(":", 1)[1] for e in etapes if e.startswith("droit:")):
         droit(seules)
+    chiffres()
     trop_gros = [f for f in SORTIE.rglob("*") if f.is_file() and f.stat().st_size > MAX_OCTETS]
     total = sum(f.stat().st_size for f in SORTIE.rglob("*") if f.is_file())
     log.info("démo : %.1f Mo au total", total / 1e6)

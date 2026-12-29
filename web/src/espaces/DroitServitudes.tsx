@@ -1,5 +1,5 @@
 // Bloc B de la fiche parcelle : servitudes d'utilité publique publiées, et catégories sans données.
-import { lienPage, lienServitude, type FaitsDroit } from "../donnees/droit";
+import { lienPage, lienServitude, regrouperServitudes, type FaitsDroit } from "../donnees/droit";
 
 const pct = (p: number) => `${(p * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %`;
 const dateFr = (d: string | null) => (d ? new Date(d).toLocaleDateString("fr-FR") : "date non publiée");
@@ -11,17 +11,18 @@ export function BlocServitudes({ faits }: { faits: FaitsDroit }) {
   const fictives = sup.touchees.filter((s) => s.geometrie_fictive);
   const spr = reelles.some((s) => s.categorie === "AC4" && s.part >= 0.99);
   return (
-    <details open>
+    <details>
       <summary>B. Servitudes d'utilité publique</summary>
       {!reelles.length && <p>Aucune servitude trouvée dans les données publiées.</p>}
       {reelles.length > 0 && (
         <ul className="servitudes">
-          {reelles.map((s, i) => {
+          {regrouperServitudes(reelles).map(({ objet: s, nombre, objets }, i) => {
             const acte = s.actes[0];
             const lien = lienServitude(s, sup.liste_url);
             return (
               <li key={s.categorie + i}>
-                <strong>{s.categorie}</strong> {s.nom}{s.protection ? `, site ${s.protection}` : ""}, {pct(s.part)} de la parcelle
+                <strong>{s.categorie}</strong> {nombre > 1 ? s.typeass ?? s.titre : s.nom}{s.protection ? `, site ${s.protection}` : ""},{" "}
+                {nombre > 1 ? `${nombre} périmètres : ${objets.map((o) => pct(o.part)).join(" ; ")} de la parcelle` : `${pct(s.part)} de la parcelle`}
                 <br />
                 <span className="aide">
                   {s.resume ?? s.titre}
@@ -37,7 +38,7 @@ export function BlocServitudes({ faits }: { faits: FaitsDroit }) {
           })}
         </ul>
       )}
-      {fictives.map((s, i) => (
+      {regrouperServitudes(fictives).map(({ objet: s }, i) => (
         <p key={`f${i}`} className="aide">
           {s.categorie} {s.titre} : périmètre publié sous une géométrie fictive, la donnée ne dit pas si la parcelle est touchée.
         </p>
