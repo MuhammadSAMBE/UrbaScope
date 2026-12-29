@@ -325,9 +325,12 @@ export function refaireFiche(commune: Record<string, unknown>, objets: Compacte[
 }
 
 const HORS_PILOTES = "Parcelle hors des trois communes pilotes : la fiche n'existe qu'en mode complet.";
+// Même liste que PILOTES dans etl/python/demo.py.
+export const COMMUNES_DEMO = ["38185", "38229", "38529"];
 export async function faitsDroit(idu: string): Promise<FaitsDroit> {
   if (MODE !== "demo") return json<FaitsDroit>(`${API}/droit/parcelles/${idu}`, "Parcelle inconnue.");
   const insee = idu.slice(0, 5);
+  if (!COMMUNES_DEMO.includes(insee)) throw new Error(HORS_PILOTES);
   const [commune, section] = await Promise.all([
     json<Record<string, unknown>>(`${DEMO}/droit/${insee}/commune.json`, HORS_PILOTES),
     json<{ objets: Compacte[]; parcelles: Record<string, Compacte> }>(`${DEMO}/droit/${insee}/${idu.slice(5, 10)}.json`, HORS_PILOTES),

@@ -123,8 +123,12 @@ Volet droit de l'urbanisme, demandé le 28/12/2026 (section 14 du cahier des cha
 6. Fait. Bloc E : formalité des cinq projets, ABF signalé, autorisations Sitadel autour de la parcelle. 49 communes.
    Limite : articles cités par service-public.gouv.fr et le tome 1.3, non relus sur Légifrance (403).
 7. Fait. Bloc F : PLUi du 05/03/2026 et du 15/09/2026 comparés par parcelle, seuil de 1 m², liste par commune. 49 communes.
-8. Fiche parcelle avec un avis en tête ; contrôle sur 15 parcelles ; tests.
-9. Publication : intégration continue, README, contrôle des secrets, dépôt public, GitHub Pages, vérification de la démo.
+8. Fait. Fiche parcelle : avis en tête, blocs A à F, export PDF. Contrôle de 15 parcelles contre l'API Carto GPU : aucun écart.
+   Démo : fiches des 3 communes pilotes, par section cadastrale. Tests de bout en bout (Playwright).
+   Corrigé : l'étape « derives » n'appliquait pas les fichiers 60 et plus, et supprimait les vues du contrôle.
+9. Publication (29/12/2026) : intégration continue vérifiée sur copie propre, README avec captures, aucun secret ni donnée personnelle
+   dans les 43 commits (gitleaks), dépôt public, démo sur GitHub Pages : https://muhammadsambe.github.io/UrbaScope/
+   Corrigé avant publication : écarts de calage NaN sur 2 planches non calées (JSON invalide), dates ISO dans la démo.
 
 Chaque bloc : 3 communes pilotes, puis les 49. Captures ordinateur et téléphone après chaque bloc.
 
@@ -138,7 +142,7 @@ Chaque bloc : 3 communes pilotes, puis les 49. Captures ordinateur et téléphon
 
 ## Prochaine action
 
-- Fiche parcelle : démo des communes pilotes, contrôle sur 15 parcelles, tests de bout en bout.
+- Espace 6, édition en ligne, puis espaces 7 à 11, accueil et analyse multicritère.
 
 ## Écarts aux consignes, pour le bilan final
 

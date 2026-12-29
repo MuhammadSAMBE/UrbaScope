@@ -256,9 +256,13 @@ def caler(rgb: np.ndarray, approx: tuple[float, float], s0: float, marge: float 
     residus = np.array(residus) if residus else np.array([np.nan])
     return {"s": float(s), "x": float(xc + dx), "y": float(yc + dy), "cadre_px": (c0, r0, c1, r1),
             "score_bati": round(float(meilleur["score"]), 3), "carreaux_mesures": int(np.isfinite(residus).sum()),
-            "erreur_mediane_m": round(float(np.nanmedian(residus)), 2),
-            "erreur_p90_m": round(float(np.nanpercentile(residus, 90)), 2),
-            "erreur_max_m": round(float(np.nanmax(residus)), 2)}
+            "erreur_mediane_m": _mesure(np.nanmedian(residus)), "erreur_p90_m": _mesure(np.nanpercentile(residus, 90)),
+            "erreur_max_m": _mesure(np.nanmax(residus))}
+
+
+def _mesure(v) -> float | None:
+    """Écart arrondi au centimètre ; aucun carreau mesuré donne une valeur vide, pas NaN (JSON invalide)."""
+    return round(float(v), 2) if np.isfinite(v) else None
 
 
 def position(nom: str) -> tuple[int, int]:
