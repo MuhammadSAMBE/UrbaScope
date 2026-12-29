@@ -70,7 +70,7 @@ def servitudes(idu: str, insee: str) -> dict:
     """Bloc B : servitudes qui touchent la parcelle, et catégories citées pour la commune sans données publiées."""
     touchees = lignes("""SELECT categorie, nom, typeass, typegen, geometrie_fictive, protection, gestionnaire,
                                 coalesce(actes, '[]'::json) AS actes, surface_m2, part, titre, effet, resume,
-                                document, document_page, page_liste, plan
+                                document, document_page, page_liste, plan, idsup
                          FROM diffusion.parcelle_servitude_droit
                          WHERE idu = %s AND surface_m2 >= %s
                          ORDER BY geometrie_fictive, categorie, part DESC""", (idu, SEUIL_M2))
@@ -104,13 +104,15 @@ VALEUR_FORFAITAIRE = {"annee": 2026, "euros_m2": 892, "source": "https://www.ser
 
 
 def risques(idu: str, insee: str) -> dict:
-    """Bloc D : PPR connus, zonage des PPRT, argiles, sols pollués, séisme, radon, taxe d'aménagement."""
+    """Bloc D : PPR connus, zonage des PPRT et des PPRN publiés, argiles, sols pollués, séisme, radon, taxe d'aménagement."""
     return {
         "commune": ligne("SELECT sismicite_code, sismicite, radon_classe FROM diffusion.commune_risque WHERE insee = %s", (insee,)),
         "ppr": lignes("""SELECT id_gaspar, famille, libelle, modele, date_modification, zonage_existe, types
                          FROM diffusion.ppr_commune WHERE insee = %s ORDER BY famille, libelle""", (insee,)),
         "pprt": lignes("""SELECT id_gaspar, nom, codezone, typereg, urlfic, part FROM diffusion.parcelle_pprt
                           WHERE idu = %s ORDER BY part DESC""", (idu,)),
+        "pprn": lignes("""SELECT id_gaspar, idsup, libelle, zonage, reglement, typereg, codes, part, present, tolerance_m
+                          FROM diffusion.parcelle_pprn WHERE idu = %s ORDER BY id_gaspar, typereg DESC""", (idu,)),
         "argile": lignes("SELECT classe, part FROM diffusion.parcelle_argile WHERE idu = %s ORDER BY classe DESC", (idu,)),
         "sis": lignes("SELECT id_inventaire, nom, part FROM diffusion.parcelle_sis WHERE idu = %s", (idu,)),
         "taxe": ligne("""SELECT taux_communal, origine, date_effet, taux_departemental, date_effet_departement
@@ -141,7 +143,8 @@ def autorisations(idu: str) -> dict:
 LISTE_SUP = ("https://sitdl.lametro.fr/urba_posplu/PLUI_GAM/5_Annexes/01_Servitudes_Utilite_publique/"
              "1A_Liste_SUP/1A1_Liste_Recap_SUP.pdf")
 SOURCES = ("gpu_plui", "gam_reglement", "etalab_cadastre", "gpu_sup", "gpu_sup_actes", "gam_liste_sup",
-           "gam_notice_preemption", "gam_atlas_preemption", "georisques_api", "georisques_wfs", "ddt38_pprt", "dgfip_ta", "sdes_sitadel", "gpu_plui_versions")
+           "gam_notice_preemption", "gam_atlas_preemption", "georisques_api", "georisques_wfs", "ddt38_pprt", "ddt38_pprn_38DDT20040028", "ddt38_pprn_38DDT20190003",
+           "ddt38_pprn_38DDT20060002", "dgfip_ta", "sdes_sitadel", "gpu_plui_versions")
 
 
 

@@ -128,6 +128,26 @@ CREATE TABLE IF NOT EXISTS planif.pprt_zone (
     urlfic text,
     geom geometry(MultiPolygon, 2154) NOT NULL
 );
+-- Zonage réglementaire des PPRN de Grenoble et Meylan (DDT de l'Isère, standard COVADIS PPR).
+-- idsup relie le plan à son enveloppe PM1 du GPU : la fiche remplace alors l'enveloppe par la zone.
+CREATE TABLE IF NOT EXISTS planif.pprn_zone (
+    gid int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_gaspar text NOT NULL,
+    idsup text NOT NULL,
+    codezone text,
+    typereg text,
+    nom text,
+    geom geometry(MultiPolygon, 2154) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS pprn_zone_geom ON planif.pprn_zone USING gist (geom);
+-- Pièces de chaque plan : arrêté et échelle du zonage, règlement en vigueur.
+CREATE TABLE IF NOT EXISTS planif.pprn_plan (
+    id_gaspar text PRIMARY KEY,
+    idsup text NOT NULL,
+    libelle text NOT NULL,
+    zonage text NOT NULL,
+    reglement text NOT NULL
+);
 -- Exposition au retrait-gonflement des argiles : 1 faible, 2 moyenne, 3 forte.
 CREATE TABLE IF NOT EXISTS planif.argile (
     gid int PRIMARY KEY,

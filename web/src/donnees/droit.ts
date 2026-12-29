@@ -42,7 +42,7 @@ export interface ServitudeDroit {
   categorie: string; nom: string | null; typeass: string | null; typegen: string | null; geometrie_fictive: boolean;
   protection: "classé" | "inscrit" | null; gestionnaire: string | null; actes: ActeSup[]; surface_m2: number; part: number;
   titre: string | null; effet: Effet | null; resume: string | null; document: string | null; document_page: number | null;
-  page_liste: number | null; plan: string | null;
+  page_liste: number | null; plan: string | null; idsup?: string | null;
 }
 // Catégorie citée pour la commune par l'annexe 1A1 du PLUi, sans périmètre dans les données publiées.
 export interface SupAbsente { code: string; titre: string; page: number; plan: string | null }
@@ -55,12 +55,18 @@ export interface Preemption {
   commune: { part_calee: number; planches_calees: number; planches_non_calees: number } | null;
   notice_url: string; atlas_url: string;
 }
+export interface ZonePprn {
+  id_gaspar: string; idsup: string; libelle: string; zonage: string; reglement: string;
+  typereg: "00" | "01" | "02" | "03"; codes: string | null; part: number; present: boolean; tolerance_m: number;
+}
 export interface TypeReg { code: string; libelle: string; nom?: string; codeZone?: string }
 export interface Risques {
   commune: { sismicite_code: string | null; sismicite: string | null; radon_classe: string | null } | null;
   ppr: { id_gaspar: string; famille: "PPRN" | "PPRT" | "PPRM"; libelle: string | null; modele: string | null;
     date_modification: string | null; zonage_existe: boolean | null; types: TypeReg[] }[];
   pprt: { id_gaspar: string; nom: string | null; codezone: string | null; typereg: string | null; urlfic: string | null; part: number }[];
+  // Zonage des PPRN publié par la DDT : une ligne par régime ("00" : hors de toute zone du plan).
+  pprn?: ZonePprn[];
   argile: { classe: 1 | 2 | 3; part: number }[];
   sis: { id_inventaire: string; nom: string | null; part: number }[];
   taxe: { taux_communal: number | null; origine: "parcelle" | "section" | "commune" | null; date_effet: string | null;
@@ -287,11 +293,110 @@ export function avisPprt(z: Risques["pprt"][number], projet: Projet, libelles: M
   return r("a_verifier", "clôture à confronter au règlement du PPRT.");
 }
 
+interface ReglePprn { niveau: Niveau; texte: string; page: number }
+const ISERE_AMONT = "38DDT20040028";
+const DRAC_AVAL = "38DDT20190003";
+const MEYLAN = "38DDT20060002";
+
+/**
+ * Règle d'une zone de PPRN pour un projet, lue dans le règlement en vigueur du plan (page du PDF).
+ * La démolition seule n'est un projet dans aucun des trois règlements : pas de règle.
+ */
+export function reglePprn(gaspar: string, code: string, typereg: string, projet: Projet): ReglePprn | null {
+  if (projet === "demolition") return null;
+  const r = (niveau: Niveau, texte: string, page: number): ReglePprn => ({ niveau, texte, page });
+  const nouveau = projet === "maison" || projet === "division";
+  if (gaspar === ISERE_AMONT) {
+    if (typereg === "02") {
+      const page = code === "Bi3" ? 44 : 39;
+      return projet === "cloture" ? r("sous_conditions", "clôture admise, sans remblaiement.", page)
+        : r("sous_conditions", "projet admis sous les prescriptions de la zone.", page);
+    }
+    if (typereg !== "03") return r("a_verifier", "zone à lire au règlement.", 14);
+    const page = code.startsWith("RIs") ? 19 : code === "RIa" ? 24 : code === "RIn" ? 28 : code.startsWith("BIu") ? 32 : 15;
+    if (nouveau) return r("defavorable", "« sont interdits, à l'exception de ceux admis à l'article 2, tous les projets nouveaux ».", page);
+    if (projet === "extension")
+      return code.startsWith("BIu") ? r("sous_conditions", "seules les extensions verticales de logements existants sont admises.", page + 1)
+        : r("sous_conditions", "seules les extensions limitées rendues nécessaires par une mise aux normes sont admises.", page + 1);
+    return r("sous_conditions", "clôture à fils superposés, poteaux sans fondation, sans remblaiement.", page + 1);
+  }
+  if (gaspar === DRAC_AVAL) {
+    if (code.startsWith("Bc")) {
+      const page = code === "Bc0" ? 130 : code === "Bc3" || code === "Bc4" ? 91 : 114;
+      return r("sous_conditions", projet === "cloture" ? "clôture admise sous les prescriptions de la zone." : "projet admis sous les prescriptions de la zone.", page);
+    }
+    if (code === "RC5" || code === "RCn4") {
+      if (nouveau) return r("defavorable", "constructions à usage d'habitation interdites.", 28);
+      if (projet === "extension") return r("defavorable", "extensions interdites, sauf celles des projets admis dans la zone, qui n'admet aucun logement.", 36);
+      return r("sous_conditions", "clôture admise sous prescriptions.", 29);
+    }
+    if (/^RCn[123]$/.test(code)) {
+      if (nouveau) return r("defavorable", "constructions à usage d'habitation interdites.", 43);
+      if (projet === "extension")
+        return r("sous_conditions", code === "RCn3" ? "seules les extensions verticales de logements sont admises." : "seules les extensions verticales sont admises.", 54);
+      return r("sous_conditions", "clôture admise sous prescriptions.", 44);
+    }
+    if (code === "RCu3" || code === "RCu4") {
+      if (nouveau) return r("defavorable", "habitation interdite, sauf opération de renouvellement urbain réduisant la vulnérabilité ou reconstruction (articles 3.1 et 3.2).", 63);
+      if (projet === "extension")
+        return code === "RCu3" ? r("sous_conditions", "seules les extensions verticales de logements sont admises.", 81)
+          : r("defavorable", "extensions verticales réservées aux biens de classe de vulnérabilité 1 et 2 ; un logement est de classe 4.", 81);
+      return r("sous_conditions", "clôture admise sous prescriptions.", 65);
+    }
+    return r("a_verifier", "zone à lire au règlement.", 27);
+  }
+  if (gaspar === MEYLAN) {
+    if (typereg === "02") return r("sous_conditions", projet === "cloture" ? "clôture admise sous les prescriptions de la zone." : "projet admis sous les prescriptions de la zone.", 13);
+    if (typereg !== "03") return r("a_verifier", "prescriptions hors zone d'aléa, à lire au règlement.", 13);
+    const tete = code.split(",")[0].trim();
+    // BT3 : constructible après des travaux collectifs prescrits par le PPR. Leur réalisation n'est pas publiée.
+    if (tete === "BT3" || tete === "BT")
+      return r("a_verifier", "zone violette, constructible seulement après des travaux de protection collectifs dont la réalisation n'est pas publiée.", 19);
+    if (nouveau) return r("defavorable", "construction interdite, sauf exceptions de l'article 4 du titre I.", 11);
+    if (projet === "extension") return r("sous_conditions", "seules les extensions limitées rendues nécessaires par une mise aux normes sont admises (titre I, article 4 b).", 11);
+    return r("a_verifier", "clôture absente des exceptions de l'article 4 du titre I : à confirmer avec le service instructeur.", 11);
+  }
+  return null;
+}
+
+/**
+ * Avis des PPRN dont la DDT publie le zonage. Un seul régime dans la parcelle et à moins de la tolérance
+ * autour : sa règle s'applique. Plusieurs régimes : une limite peut traverser la parcelle, « à vérifier ».
+ */
+export function avisPprn(f: FaitsDroit, projet: Projet): Raison[] {
+  if (projet === "demolition") return [];
+  const lignes = f.risques?.pprn ?? [];
+  const out: Raison[] = [];
+  const source = " Zonage vectoriel publié par la DDT de l'Isère ; seul le plan approuvé fait foi.";
+  for (const gaspar of [...new Set(lignes.map((z) => z.id_gaspar))]) {
+    const zs = lignes.filter((z) => z.id_gaspar === gaspar && z.present);
+    if (!zs.length) continue;
+    const plan = zs[0];
+    const tol = `${plan.tolerance_m.toLocaleString("fr-FR")} m`;
+    if (zs.length > 1) {
+      const nom = (z: ZonePprn) => (z.typereg === "00" ? "hors zone" : `zone ${z.codes}`);
+      const detail = zs.map((z) => (z.part >= 0.01 ? `${nom(z)} (${pct(z.part)})` : `${nom(z)} à moins de ${tol}`)).join(", ");
+      out.push({ niveau: "a_verifier", bloc: "D", regle: `PPRN ${plan.libelle}`, lien: plan.reglement,
+        texte: `${plan.libelle}, parcelle en limite de zone : ${detail}. La limite est lue à ${tol} près : la zone se lit sur le plan au droit du projet.${source}` });
+      continue;
+    }
+    const z = zs[0];
+    if (z.typereg === "00" || !z.codes) continue;
+    const regles = z.codes.split(" ; ").map((c) => reglePprn(gaspar, c.trim(), z.typereg, projet)).filter((x): x is ReglePprn => !!x);
+    if (!regles.length) continue;
+    const pire_ = regles.reduce((a, b) => (RANG[b.niveau] > RANG[a.niveau] ? b : a));
+    out.push({ niveau: pire_.niveau, bloc: "D", regle: `PPRN ${z.codes}`, lien: lienPage(plan.reglement, pire_.page),
+      texte: `${plan.libelle}, zone ${z.codes} : ${pire_.texte}${source}` });
+  }
+  return out;
+}
+
 export function avisRisques(f: FaitsDroit, projet: Projet): Raison[] {
   const r = f.risques;
   if (!r) return [];
   const libelles = new Map(r.ppr.filter((p) => p.famille === "PPRT").flatMap((p) => p.types.map((t) => [t.code, t.libelle] as [string, string])));
   const out = r.pprt.map((z) => avisPprt(z, projet, libelles)).filter((x): x is Raison => !!x);
+  out.push(...avisPprn(f, projet));
   if (projet !== "demolition" && projet !== "cloture")
     // Géorisques publie parfois un même secteur en plusieurs objets de même nom.
     for (const { objet: s, nombre } of regrouper(r.sis, (s) => s.nom ?? s.id_inventaire, (s) => s.part))
@@ -337,8 +442,11 @@ export function evaluer(f: FaitsDroit, projet: Projet): Avis {
     if (r) raisons.push(r);
   }
   const sup = f.servitudes;
-  if (sup) for (const g of regrouperServitudes(sup.touchees)) {
-    const r = avisServitude(g.objet, projet, sup.touchees, sup.liste_url, g.nombre);
+  // Enveloppe PM1 d'un plan dont le zonage est chargé : la zone de la parcelle (bloc D) la remplace.
+  const zonees = new Set((f.risques?.pprn ?? []).map((z) => z.idsup));
+  const touchees = (sup?.touchees ?? []).filter((s) => !(PPR.has(s.categorie) && s.idsup && zonees.has(s.idsup)));
+  if (sup) for (const g of regrouperServitudes(touchees)) {
+    const r = avisServitude(g.objet, projet, touchees, sup.liste_url, g.nombre);
     if (r) raisons.push(r);
   }
   raisons.push(...avisRisques(f, projet));
@@ -397,7 +505,7 @@ export function refaireFiche(commune: Record<string, unknown>, objets: Compacte[
     }
     if (!(cles[cles.length - 1] in parent)) parent[cles[cles.length - 1]] = structuredClone(valeur);
   }
-  for (const [a, b] of [["regles", "zones"], ["regles", "prescriptions"], ["servitudes", "touchees"]]) {
+  for (const [a, b] of [["regles", "zones"], ["regles", "prescriptions"], ["servitudes", "touchees"], ["risques", "pprn"]]) {
     const liste = f[a]?.[b] as Compacte[] | undefined;
     if (liste) f[a][b] = liste.map(({ $, ...mesures }) => ({ ...objets[$ as number], ...mesures }));
   }

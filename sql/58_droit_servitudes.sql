@@ -16,7 +16,7 @@ SELECT ps.idu::text AS idu, a.gid, a.geom_type, upper(a.suptype) AS categorie,
         FROM planif.sup_acte x WHERE x.partition = a.partition AND x.idsup = g.idsup) AS actes,
        round(ps.surface_m2)::int AS surface_m2,
        round((ps.surface_m2 / NULLIF(ST_Area(p.geom), 0))::numeric, 4)::float AS part,
-       c.titre, c.effet, c.resume, c.document, c.document_page, c.page AS page_liste, c.plan
+       c.titre, c.effet, c.resume, c.document, c.document_page, c.page AS page_liste, c.plan, g.idsup
 FROM foncier.parcelle_servitude ps
 JOIN foncier.parcelle p ON p.idu = ps.idu
 JOIN planif.servitude a ON a.gid = ps.gid AND a.geom_type = ps.geom_type

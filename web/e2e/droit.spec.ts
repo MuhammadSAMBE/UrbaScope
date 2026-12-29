@@ -17,6 +17,17 @@ test("fiche parcelle : avis, trois points décisifs, reste à vérifier, détail
   await expect(page.locator(".servitudes").getByText(/3 périmètres/)).toBeVisible();
 });
 
+test("zonage des PPRN : zones du plan, tolérance et parcelle en limite", async ({ page }) => {
+  await page.goto("./#espace=droit&idu=38185000AB0013&projet=maison");
+  await page.locator("summary", { hasText: "D. Risques" }).click();
+  const d = page.locator("details", { has: page.locator("summary", { hasText: "D. Risques" }) });
+  await expect(d.getByText(/PPRI Isère amont : zone Bi3 \(100 %\)/)).toBeVisible();
+  await expect(d.getByText(/PPRI Drac aval : zone RC5 \(32 %\)/)).toBeVisible();
+  await expect(d.getByText(/Limite lue à 2,5 m près/)).toBeVisible();
+  await expect(d.getByText(/Seul le plan approuvé fait foi/)).toBeVisible();
+  await expect(page.locator(".raisons").getByText(/PPRI Drac aval, parcelle en limite de zone/).first()).toBeVisible();
+});
+
 test("libellés bruts rendus lisibles", async ({ page }) => {
   await page.goto("./#espace=droit&idu=38185000AD0300&projet=maison");
   await page.locator("summary", { hasText: "A. Règles du PLUi" }).click();
