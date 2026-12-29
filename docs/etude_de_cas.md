@@ -37,8 +37,8 @@ sur toute la zone, compatible avec l'OAP Rival. Avis de la zone : « sous condit
 ## 3. Servitudes (bloc B)
 
 - Deux servitudes PM1 : enveloppes du PPRI Isère amont et du PPRI Drac aval, sur toute la parcelle.
-  L'enveloppe ne dit pas si l'on peut construire. Le zonage réglementaire des PPRN de l'Isère n'est pas servi
-  en accès libre (WFS « Unauthorized » le 28/12/2026). Avis : « à vérifier ».
+  L'enveloppe ne dit pas si l'on peut construire. Le zonage de la DDT n'est croisé qu'à Grenoble et Meylan.
+  Saint-Martin-d'Hères est hors de ce croisement. Avis : « à vérifier ».
 - Servitude A4 (terrains riverains des cours d'eau) publiée sous une géométrie fictive : emprise réelle inconnue.
 
 ## 4. Droit de préemption (bloc C)
