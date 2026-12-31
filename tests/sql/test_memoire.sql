@@ -16,3 +16,22 @@ BEGIN
     SELECT count(*) INTO n FROM planif.memoire_parcelle WHERE part <= 0 OR part > 1.001;
     ASSERT n = 0, format('%s parcelles avec une part hors de ]0, 1]', n);
 END $$;
+
+-- Contrôle des versions : rien ne reste dans les tables du contrôle courant ; voisines sans aucune part changée.
+DO $$
+DECLARE
+    n bigint;
+BEGIN
+    SELECT count(*) INTO n FROM planif.anomalie WHERE jeu LIKE 'memoire\_%';
+    ASSERT n = 0, format('%s anomalies de versions laissées dans planif.anomalie', n);
+    SELECT count(*) INTO n FROM planif.memoire_anomalie a JOIN planif.memoire_regle_exclue e ON e.code = a.regle;
+    ASSERT n = 0, format('%s anomalies sur des règles écartées', n);
+    SELECT count(*) INTO n FROM planif.memoire_apres_parcelle a JOIN planif.memoire_apres_passage s USING (version)
+     JOIN planif.memoire_parcelle x ON x.avant = s.precedente AND x.apres = s.version AND x.idu = a.idu
+     WHERE a.groupe = 'voisines';
+    ASSERT n = 0, format('%s voisines avec une part changée', n);
+    SELECT count(*) INTO n FROM planif.memoire_apres_prix WHERE prix_median IS NOT NULL AND ventes < 5;
+    ASSERT n = 0, format('%s prix publiés sous 5 ventes', n);
+    SELECT count(*) INTO n FROM diffusion.memoire_annonce WHERE statut <> 'annonce_retrouve' AND lecture IS NULL;
+    ASSERT n = 0, format('%s écarts sans relecture', n);
+END $$;

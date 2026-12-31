@@ -380,6 +380,9 @@ def memoire() -> None:
     vs = api.versions()
     _ecrire(dossier / "versions.json", vs)
     _ecrire(dossier / "regles.json", api.regles())
+    _ecrire(dossier / "controle.json", api.controle())
+    _ecrire(dossier / "annonce.json", api.annonce())
+    _ecrire(dossier / "apres.json", api.apres())
     dates = [v["version"] for v in vs]
     for i, a in enumerate(dates):
         for b in dates[i + 1:]:

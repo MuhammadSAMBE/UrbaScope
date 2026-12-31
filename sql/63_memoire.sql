@@ -217,3 +217,87 @@ SELECT avant, apres, idu::text AS idu, insee::text AS insee, part::float AS part
 GRANT SELECT ON diffusion.memoire_changement, diffusion.memoire_version, diffusion.memoire_paire_classe,
     diffusion.memoire_paire_commune, diffusion.memoire_regle, diffusion.parcelle_memoire, diffusion.memoire_parcelle
     TO urba_lecteur;
+
+-- Contrôle CNIG des 14 versions : anomalies apparues, corrigées et restantes, par version et par règle.
+-- « Corrigée » : absente de la version suivante. L'objet a pu être corrigé, retracé ou supprimé.
+DROP VIEW IF EXISTS diffusion.memoire_controle;
+CREATE VIEW diffusion.memoire_controle AS
+WITH v AS (SELECT version, lag(version) OVER (ORDER BY version) AS precedente FROM planif.memoire_version),
+n AS (SELECT version, regle, cle, count(*) AS nb FROM planif.memoire_anomalie GROUP BY version, regle, cle),
+-- Un exemple par version et par règle : il montre souvent la cause commune de toute une série.
+ex AS (SELECT version, regle, min(message || CASE WHEN valeur IS NOT NULL AND regle <> 'D02' AND position(valeur IN message) = 0 THEN ' : ' || valeur ELSE '' END) AS exemple
+       FROM planif.memoire_anomalie GROUP BY version, regle),
+ici AS (SELECT v.version, n.regle, n.cle, n.nb FROM v JOIN n ON n.version = v.version),
+avant AS (SELECT v.version, n.regle, n.cle, n.nb FROM v JOIN n ON n.version = v.precedente),
+compte AS (
+    SELECT version, regle,
+           sum(coalesce(i.nb, 0))::int AS restantes,
+           sum(greatest(coalesce(i.nb, 0) - coalesce(a.nb, 0), 0))::int AS apparues,
+           sum(greatest(coalesce(a.nb, 0) - coalesce(i.nb, 0), 0))::int AS corrigees
+    FROM ici i FULL JOIN avant a USING (version, regle, cle)
+    GROUP BY version, regle)
+SELECT c.version, c.regle, r.gravite, r.libelle, r.page, c.restantes, c.apparues, c.corrigees, ex.exemple
+FROM compte c JOIN planif.regle r ON r.code = c.regle
+LEFT JOIN ex USING (version, regle);
+
+-- Règles du contrôle des versions : gardées, ou écartées avec la raison lue dans le suivi du standard (page 4).
+CREATE OR REPLACE VIEW diffusion.memoire_controle_regle AS
+SELECT r.code, r.libelle, r.gravite, r.page, e.raison, e.code IS NULL AS gardee
+FROM planif.regle r LEFT JOIN planif.memoire_regle_exclue e ON e.code = r.code;
+
+GRANT SELECT ON diffusion.memoire_controle, diffusion.memoire_controle_regle TO urba_lecteur;
+
+-- Pour le projet QGIS : morceaux changés en Lambert 93, géométrie typée pour l'index et l'étiquetage.
+CREATE OR REPLACE VIEW diffusion.memoire_changement_l93 AS
+SELECT id, avant, apres, lib_avant, lib_apres, type_avant, type_apres, classe, nouveau, insee::text AS insee,
+       round(surface_m2::numeric, 1)::float AS surface_m2, geom::geometry(Polygon, 2154) AS geom
+FROM planif.memoire_changement;
+GRANT SELECT ON diffusion.memoire_changement_l93 TO urba_lecteur;
+
+-- Annoncé contre constaté, modification n°3 (passage du 11/07/2025 au 26/09/2025), communes pilotes.
+-- Le rapprochement se fait par commune et couple de libellés ; les parcelles citées par la notice le confirment.
+-- Trois statuts : annoncé et retrouvé, annoncé et non retrouvé, constaté et non annoncé.
+CREATE OR REPLACE VIEW diffusion.memoire_annonce AS
+WITH m AS (
+    SELECT c.* FROM planif.memoire_changement c
+    WHERE c.avant = '20250711' AND c.apres = '20250926'
+      AND c.insee IN (SELECT insee FROM planif.memoire_annonce_commune)),
+a AS (
+    SELECT an.*,
+           (SELECT array_agg(m.id ORDER BY m.id) FROM m
+            WHERE m.insee = an.insee AND m.lib_avant = an.lib_avant AND m.lib_apres = an.lib_apres) AS ids,
+           (SELECT array_agg(p.section || p.numero ORDER BY p.section, p.numero::int) FROM foncier.parcelle p
+            WHERE p.insee = an.insee AND p.section || p.numero = ANY (an.parcelles)
+              AND EXISTS (SELECT 1 FROM m WHERE m.insee = an.insee AND m.lib_avant = an.lib_avant
+                            AND m.lib_apres = an.lib_apres AND ST_Intersects(m.geom, p.geom)
+                            AND ST_Area(ST_Intersection(m.geom, p.geom)) > 1)) AS parcelles_retrouvees,
+           (SELECT array_agg(b.point ORDER BY b.point) FROM planif.memoire_annonce b
+            WHERE b.insee = an.insee AND b.lib_avant = an.lib_avant AND b.lib_apres = an.lib_apres
+              AND b.point <> an.point) AS partage
+    FROM planif.memoire_annonce an),
+n AS (
+    SELECT m.insee, m.lib_avant, m.lib_apres, array_agg(m.id ORDER BY m.id) AS ids
+    FROM m WHERE NOT EXISTS (SELECT 1 FROM planif.memoire_annonce an
+                             WHERE an.insee = m.insee AND an.lib_avant = m.lib_avant AND an.lib_apres = m.lib_apres)
+    GROUP BY m.insee, m.lib_avant, m.lib_apres),
+lignes AS (
+    SELECT insee, CASE WHEN ids IS NULL THEN 'annonce_non_retrouve' ELSE 'annonce_retrouve' END AS statut,
+           point, volume, page, titre, lib_avant, lib_apres, ids, parcelles, parcelles_retrouvees, partage
+    FROM a
+    UNION ALL
+    SELECT insee, 'constate_non_annonce', NULL, NULL, NULL, NULL, lib_avant, lib_apres, ids, '{}', NULL, NULL FROM n)
+SELECT l.insee::text AS insee, k.nom, l.statut, l.point, l.volume, l.page, l.titre, l.lib_avant, l.lib_apres,
+       coalesce(cardinality(l.ids), 0) AS morceaux,
+       coalesce((SELECT round(sum(c.surface_m2))::int FROM planif.memoire_changement c WHERE c.id = ANY (l.ids)), 0) AS surface_m2,
+       (SELECT min(c.classe) FROM planif.memoire_changement c WHERE c.id = ANY (l.ids)) AS classe,
+       coalesce(l.ids, '{}') AS ids, l.parcelles, coalesce(l.parcelles_retrouvees, '{}') AS parcelles_retrouvees,
+       coalesce(l.partage, '{}') AS partage, e.lecture
+FROM lignes l JOIN ref.commune k ON k.insee = l.insee
+LEFT JOIN planif.memoire_annonce_lecture e
+       ON e.insee = l.insee AND e.lib_avant = l.lib_avant AND e.lib_apres = l.lib_apres AND l.statut <> 'annonce_retrouve';
+
+CREATE OR REPLACE VIEW diffusion.memoire_annonce_commune AS
+SELECT c.insee::text AS insee, k.nom, c.volume, c.points_lus, c.sans_zonage
+FROM planif.memoire_annonce_commune c JOIN ref.commune k ON k.insee = c.insee;
+
+GRANT SELECT ON diffusion.memoire_annonce, diffusion.memoire_annonce_commune TO urba_lecteur;

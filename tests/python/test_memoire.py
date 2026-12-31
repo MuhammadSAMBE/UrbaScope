@@ -44,3 +44,43 @@ def test_histoire_parcelle(client):
     assert zones["20220422"].startswith("UD1") and zones["20221216"].startswith("UD2")
     assert [(c["avant"], c["apres"], c["classe"]) for c in h["changements"]] == [("20220422", "20221216", "baisse")]
     assert client.get("/memoire/parcelles/abc").status_code == 422
+
+
+def test_controle_des_versions(client):
+    r = client.get("/memoire/controle").json()
+    exclues = {x["code"] for x in r["regles"] if not x["gardee"]}
+    assert {"D06", "D08", "Z15", "Z16", "P03", "I03", "P11", "S01", "D09", "Z08", "Z12", "L01"} == exclues
+    assert not {x["regle"] for x in r["lignes"]} & exclues
+    # Janvier 2025 : DATAPPRO porte la date de la modification n°2, pas celle du dépôt ; Z11 touche toutes les zones.
+    z11 = next(x for x in r["lignes"] if x["version"] == "20250115" and x["regle"] == "Z11")
+    assert z11["restantes"] == z11["apparues"] == 2779
+    total = {v: sum(x["restantes"] for x in r["lignes"] if x["version"] == v) for v in ("20250926", "20260915")}
+    assert total == {"20250926": 48, "20260915": 45}
+
+
+def test_annonce_modification3(client):
+    r = client.get("/memoire/annonce").json()
+    assert (r["avant"], r["apres"]) == ("20250711", "20250926")
+    assert {c["nom"] for c in r["communes"]} == {"Grenoble", "Meylan", "Vaulnaveys-le-Haut"}
+    statuts = [x["statut"] for x in r["lignes"]]
+    assert statuts.count("annonce_retrouve") == 14 and statuts.count("constate_non_annonce") == 2
+    # Chaque écart est relu à la main ; les parcelles citées par la notice sont toutes touchées.
+    assert all(x["lecture"] for x in r["lignes"] if x["statut"] != "annonce_retrouve")
+    assert all(set(x["parcelles"]) == set(x["parcelles_retrouvees"]) for x in r["lignes"])
+    ga1 = next(x for x in r["lignes"] if x["point"] == "GA-1")
+    assert (ga1["lib_avant"], ga1["lib_apres"], ga1["page"]) == ("UE3", "UE3v1", 184)
+    assert ga1["surface_m2"] == pytest.approx(110461, abs=5)
+
+
+def test_apres_sans_prix_sous_cinq_ventes(client):
+    r = client.get("/memoire/apres").json()
+    assert {p["version"] for p in r["passages"]} >= {"20221216", "20250115", "20250926"}
+    m2 = next(p for p in r["passages"] if p["version"] == "20250115")
+    assert m2["effet"] == "2024-07-05" and m2["jours_sitadel"] == 730
+    for x in r["lignes"]:
+        for p in x["prix"] or []:
+            assert p["prix_median"] is None or p["ventes"] >= 5
+        # Une fenêtre de moins d'un an n'est pas mesurée.
+        if x["jours_dvf"] is None:
+            assert x["ventes_avant"] is None and not x["prix"]
+    assert 0 < r["sitadel_parcelle_pct"] <= 100

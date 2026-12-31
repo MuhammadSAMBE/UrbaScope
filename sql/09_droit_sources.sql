@@ -254,3 +254,68 @@ CREATE TABLE IF NOT EXISTS planif.memoire_ecarte_objet (
     geom     geometry(Geometry, 2154) NOT NULL,
     PRIMARY KEY (gpu_id, gid)
 );
+
+-- Contrôle CNIG des 14 versions. Seules les règles valables pour toutes sont gardées :
+-- les archives suivent la structure de la v2017d, le contrôle suit la v2024 rev. 2025-06.
+CREATE TABLE IF NOT EXISTS planif.memoire_regle_exclue (
+    code   text PRIMARY KEY,
+    raison text NOT NULL
+);
+INSERT INTO planif.memoire_regle_exclue (code, raison) VALUES
+    ('D06', 'NOMPROC obligatoire depuis la v2022 ; MC et MJ renommés MEC et MAJ en v2024'),
+    ('D08', 'NOMRAPP et URLRAPP ajoutés en 2025'),
+    ('Z15', 'SYMBOLE ajouté en v2022'),
+    ('Z16', 'FORMDOMI réintégré en v2022'),
+    ('P03', 'géométries autorisées par code ajoutées en 2025'),
+    ('I03', 'géométries autorisées par code ajoutées en 2025'),
+    ('P11', 'pièces des OAP renommées en v2024'),
+    ('S01', 'liste des attributs obligatoires changée en v2022 et en 2025'),
+    ('D09', 'règle d''interprétation d''UrbaScope, pas du standard'),
+    ('Z08', 'règle d''interprétation, mesurée sur les limites communales actuelles'),
+    ('Z12', 'règle d''interprétation d''UrbaScope, pas du standard'),
+    ('L01', 'liens vérifiés aujourd''hui : un lien ancien mort ne dit rien de la version déposée')
+ON CONFLICT (code) DO UPDATE SET raison = EXCLUDED.raison;
+
+-- Une anomalie par ligne. La clé suit l'anomalie d'une version à l'autre : règle, couche et géométrie
+-- arrondie au centimètre, ou valeur pour une anomalie sans géométrie.
+CREATE TABLE IF NOT EXISTS planif.memoire_anomalie (
+    version text NOT NULL,
+    regle   text NOT NULL,
+    couche  text NOT NULL,
+    gid     bigint,
+    valeur  text,
+    message text,
+    insee   text,
+    cle     text NOT NULL,
+    point   geometry(Point, 2154)
+);
+CREATE INDEX IF NOT EXISTS memoire_anomalie_idx ON planif.memoire_anomalie (version, regle, cle);
+
+-- Annoncé contre constaté : points des notices de la modification n°3 relus à la main (ref/plui/modification3_*.csv).
+-- Une ligne par couple de zones annoncé ; un point qui annonce deux couples a deux lignes.
+CREATE TABLE IF NOT EXISTS planif.memoire_annonce (
+    insee     char(5) NOT NULL,
+    point     text NOT NULL,
+    volume    text NOT NULL,
+    page      integer NOT NULL,
+    lib_avant text NOT NULL,
+    lib_apres text NOT NULL,
+    parcelles text[] NOT NULL DEFAULT '{}',
+    titre     text NOT NULL,
+    PRIMARY KEY (insee, point, lib_avant, lib_apres)
+);
+-- Communes dont tous les points ont été lus, et ce que disent les points sans changement de zone.
+CREATE TABLE IF NOT EXISTS planif.memoire_annonce_commune (
+    insee       char(5) PRIMARY KEY,
+    volume      text NOT NULL,
+    points_lus  text NOT NULL,
+    sans_zonage text NOT NULL
+);
+-- Lecture à la main de chaque écart : un écart reste à expliquer, ce n'est pas une faute.
+CREATE TABLE IF NOT EXISTS planif.memoire_annonce_lecture (
+    insee     char(5) NOT NULL,
+    lib_avant text NOT NULL,
+    lib_apres text NOT NULL,
+    lecture   text NOT NULL,
+    PRIMARY KEY (insee, lib_avant, lib_apres)
+);

@@ -1,0 +1,15 @@
+insee;point;volume;page;lib_avant;lib_apres;parcelles;titre
+38185;GRE-1;3_1;171;UE1;UC1a;DX56,DX58,DX87,DX94;Modification de zonage des parcelles DX56, DX58, DX87 et DX94 (en partie) de UE1 vers UC1a
+38185;GRE-3;3_1;182;UE4w;UC1au;IW78;Modification de zonage de la parcelle IW78 dans le secteur de Bouchayer-Viallet de UE4w vers UC1au
+38185;GA-1;3_1;184;UE3;UE3v1;;Modification du zonage UE3 en UE3v1 sur l'ancienne friche Allibert
+38229;MEY-1;3_1;276;UC1a;UE4;AZ285;Modification du zonage urbain mixte UC1a en zone économique UE4 d'un secteur situé au nord d'Inovallée le long de l'avenue du Granier
+38229;MEY-2;3_1;279;UE4;UE1î;;Modification de zonage UE4 vers UE1î dans le secteur d'Inovallée
+38229;MEY-3;3_1;281;UC1a;UD2;;Modification du zonage UC1a de deux secteurs pavillonnaires situés chemin de la Taillat en zones UD1 et UD2
+38229;MEY-3;3_1;281;UC1a;UD1;;Modification du zonage UC1a de deux secteurs pavillonnaires situés chemin de la Taillat en zones UD1 et UD2
+38229;MEY-4;3_1;283;UC1a;UD1;;Modification du zonage UC1a en zone UD1 et du zonage UD1 en UD2 de deux secteurs pavillonnaires situés de part et d'autre du chemin de la Revirée
+38229;MEY-4;3_1;283;UD1;UD2;;Modification du zonage UC1a en zone UD1 et du zonage UD1 en UD2 de deux secteurs pavillonnaires situés de part et d'autre du chemin de la Revirée
+38229;MEY-5;3_1;285;UD4;UZ1;AD303;Modification du zonage UD4 en zone UZ1 de l'IME Les Sources situé impasse de la Détourbe
+38229;MEY-8;3_1;287;UD3;A;AW64,AW65,AW66,AW314,AW320;Reclassement de l'exploitation agricole située à proximité de l'école de Mautpertuis en zone UD3 en zone agricole A
+38229;MEY-6;3_1;289;ALj1;A;;Suppression des STECAL de la plaine agricole de Meylan et reclassement de ces secteurs en zone agricole A
+38229;MEY-6;3_1;289;ALj2;A;;Suppression des STECAL de la plaine agricole de Meylan et reclassement de ces secteurs en zone agricole A
+38229;MEY-6;3_1;289;ALj3;A;;Suppression des STECAL de la plaine agricole de Meylan et reclassement de ces secteurs en zone agricole A

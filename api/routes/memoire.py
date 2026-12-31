@@ -27,6 +27,18 @@ def regles() -> list[dict]:
     return lignes("SELECT * FROM diffusion.memoire_regle ORDER BY libelle")
 
 
+CONTROLE = ("Contrôle CNIG de chaque version avec les seules règles valables pour toutes : les archives suivent la v2017d, "
+            "le contrôle la v2024 rev. 2025-06. Une anomalie corrigée est absente de la version suivante : "
+            "l'objet a pu être corrigé, retracé ou supprimé.")
+
+
+@router.get("/controle", summary="Contrôle CNIG des versions : anomalies apparues, corrigées et restantes, par règle")
+def controle() -> dict:
+    return {"methode": CONTROLE,
+            "regles": lignes("SELECT * FROM diffusion.memoire_controle_regle ORDER BY gardee DESC, code"),
+            "lignes": lignes("SELECT * FROM diffusion.memoire_controle ORDER BY version, regle")}
+
+
 def paire(avant: str, apres: str) -> dict:
     """Bilan et morceaux changés d'une paire. Partagé avec l'export de la démo."""
     if avant >= apres:
@@ -74,3 +86,30 @@ def histoire(idu: str) -> dict:
 @router.get("/parcelles/{idu}", summary="Histoire du zonage d'une parcelle, version par version")
 def route_histoire(idu: str = Path(..., pattern=IDU)) -> dict:
     return histoire(idu)
+
+
+ANNONCE = ("Points de la notice du projet de modification n°3, soumis à enquête publique, relus à la main pour trois "
+           "communes pilotes, puis comparés aux zones changées du 11/07/2025 au 26/09/2025, par commune et couple de "
+           "libellés. Le projet a pu changer après l'enquête. Un écart est à expliquer : il ne signale pas une faute.")
+
+
+@router.get("/annonce", summary="Modification n°3 : changements de zone annoncés par la notice et constatés dans les versions")
+def annonce() -> dict:
+    return {"avant": "20250711", "apres": "20250926", "methode": ANNONCE,
+            "notice": "https://sitdl.lametro.fr/urba_posplu/PLUI_GAM_Projet_Modification3/",
+            "communes": lignes("SELECT * FROM diffusion.memoire_annonce_commune ORDER BY nom"),
+            "lignes": lignes("SELECT * FROM diffusion.memoire_annonce ORDER BY nom, statut, point NULLS LAST, surface_m2 DESC")}
+
+
+APRES = ("Parcelles changées à plus de 5 %, et voisines à moins de 300 m, de même type de zone au départ, sans aucun "
+         "changement. Fenêtres de même durée avant et après la date de la procédure, au plus deux ans. Sitadel : "
+         "autorisations de logements et de locaux localisées à la parcelle. DVF : ventes retenues par UrbaScope, prix "
+         "médian seulement à partir de 5 ventes. Ce sont des effectifs : ils ne prouvent pas un effet du zonage.")
+
+
+@router.get("/apres", summary="Et après : autorisations Sitadel et ventes DVF avant et après chaque procédure, changées et voisines")
+def apres() -> dict:
+    return {"methode": APRES,
+            "sitadel_parcelle_pct": ligne("SELECT part_parcelle_pct FROM diffusion.memoire_apres_sitadel")["part_parcelle_pct"],
+            "passages": lignes("SELECT * FROM diffusion.memoire_apres_passage ORDER BY version"),
+            "lignes": lignes("SELECT * FROM diffusion.memoire_apres ORDER BY version, classe, groupe")}

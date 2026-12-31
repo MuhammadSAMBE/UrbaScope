@@ -3,7 +3,7 @@
 Le WFS ne sert que la version en vigueur. Les archives CNIG gardent chaque version telle qu'elle a été déposée.
 Chaque version est chargée dans son schéma memoire_AAAAMMJJ, avec la structure du schéma planif :
 le contrôle CNIG peut ainsi tourner sur chacune sans changement.
-Usage : python3 -m etl.python.memoire [telecharger|charger]
+Usage : python3 -m etl.python.memoire [telecharger|charger|controler]
 """
 from __future__ import annotations
 
@@ -262,6 +262,44 @@ def charger_ecartes(cnx) -> None:
         cnx.commit()
 
 
+def controler_versions(versions: list[str] | None = None) -> None:
+    """Contrôle CNIG de chaque version, avec les règles valables pour toutes (planif.memoire_regle_exclue).
+
+    Le contrôle écrit dans planif.anomalie ; ses lignes sont copiées puis retirées dans la même transaction :
+    les tuiles de l'espace CNIG ne montrent que le PLUi en vigueur.
+    """
+    with connexion() as cnx:
+        with cnx.cursor() as cur:
+            cur.execute("SELECT version FROM planif.memoire_version ORDER BY version")
+            toutes = [r[0] for r in cur.fetchall()]
+        for v in versions or toutes:
+            jeu = f"memoire_{v}"
+            with cnx.cursor() as cur:
+                cur.execute("SELECT sum(nb) FROM planif.controler(%s, %s)", (jeu, jeu))
+                total = cur.fetchone()[0]
+                cur.execute("DELETE FROM planif.memoire_anomalie WHERE version = %s", (v,))
+                # Un couple de codes est faux s'il manque aux deux listes, celle de la v2017d et celle de la v2024.
+                cur.execute("""
+                    INSERT INTO planif.memoire_anomalie (version, regle, couche, gid, valeur, message, insee, cle, point)
+                    SELECT %(v)s, a.regle, a.couche, a.gid, a.valeur, a.message, a.insee,
+                           a.regle || '|' || a.couche || '|' || CASE
+                               WHEN a.geom IS NOT NULL THEN md5(ST_AsBinary(ST_Normalize(ST_SnapToGrid(a.geom, 0.01))))
+                               WHEN a.couche = 'DOC_URBA' THEN '' ELSE coalesce(a.valeur, '') END,
+                           ST_PointOnSurface(ST_MakeValid(a.geom))
+                    FROM planif.anomalie a
+                    WHERE a.jeu = %(jeu)s
+                      AND a.regle NOT IN (SELECT code FROM planif.memoire_regle_exclue)
+                      AND NOT (a.regle IN ('P02', 'I02') AND EXISTS (
+                          SELECT 1 FROM ref.cnig_code k WHERE k.standard = '2017d'
+                             AND k.liste = CASE a.regle WHEN 'P02' THEN 'typepsc' ELSE 'typeinf' END
+                             AND k.code || '-' || k.sous_code = a.valeur))""", {"v": v, "jeu": jeu})
+                gardees = cur.rowcount
+                cur.execute("DELETE FROM planif.anomalie WHERE jeu = %s", (jeu,))
+                cur.execute("DELETE FROM planif.controle_bilan WHERE jeu = %s", (jeu,))
+            cnx.commit()
+            log.info("contrôle %s : %d anomalies, %d sur les règles communes", v, total or 0, gardees)
+
+
 def hauteurs() -> None:
     with connexion() as cnx:
         charger_hauteurs(cnx)
@@ -270,4 +308,4 @@ def hauteurs() -> None:
 
 if __name__ == "__main__":
     {"telecharger": telecharger_tout, "charger": charger, "depots": comparer_depots,
-     "hauteurs": hauteurs}[sys.argv[1] if len(sys.argv) > 1 else "charger"]()
+     "hauteurs": hauteurs, "controler": controler_versions}[sys.argv[1] if len(sys.argv) > 1 else "charger"]()
