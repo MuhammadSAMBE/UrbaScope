@@ -1,32 +1,54 @@
-// Accueil : le but, une recherche, trois parcelles d'exemple et trois chiffres tirés de la base.
+// Accueil : la frise des versions du PLUi, trois changements réels et la recherche d'une parcelle.
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { MajEtat } from "../App";
 import { urlSource, useCarte } from "../carte/Carte";
 import { expressionCouleurZone } from "../carte/couleurs";
+import { Frise } from "../composants/Frise";
 import { PiedCarte } from "../composants/PiedCarte";
 import { Recherche } from "../composants/Recherche";
-import { chiffresCles, type ChiffresCles } from "../donnees/acces";
+import { MENTION } from "../config";
+import { TABLEAU_PROCEDURES, paire, versions, type Paire, type Version } from "../donnees/memoire";
 
-// Parcelles relues à la main le 29/12/2026 (règlement de zone, Géoportail de l'urbanisme, archive de mars 2026).
-// Les faits décrits sont ceux de la donnée, pas l'avis : l'avis reste calculé par la fiche.
-const EXEMPLES = [
-  { idu: "38529000AK0002", titre: "Vaulnaveys-le-Haut, AK 2", texte: "Terrain nu de 1 002 m² en zone pavillonnaire UD3d, sans servitude." },
-  { idu: "38185000AB0013", titre: "Grenoble, AB 13", texte: "Parc urbain (zone UV) sous l'emplacement réservé de l'A480, en limite d'une zone rouge du PPRI Drac aval." },
-  { idu: "38421000BC0083", titre: "Saint-Martin-d'Hères, BC 83", texte: "Zone UZ1 devenue AUCRU10 au PLUi du 15/09/2026, avec une zone humide ajoutée." },
+// Changements relus le 31/12/2026 dans les archives CNIG et le règlement écrit par zone (pages citées).
+// Surface et parcelles : calcul de la mémoire du PLUi, mêmes règles que l'espace.
+export const CHANGEMENTS = [
+  {
+    titre: "Saint-Martin-d'Hères, modification n° 1 du 16/12/2022",
+    texte: "93 ha passent de UD1 à UD2 : hauteur maximale de 13 m à 10 m, emprise au sol non réglementée puis limitée à 35 %.",
+    source: "Dépôts du 22/04/2022 et du 16/12/2022 ; règlement UD1 p. 12 et 13, UD2 p. 13 ; tableau des procédures p. 4.",
+    page: 4, avant: "20220422", apres: "20221216", bbox: [5.7432, 45.1603, 5.7765, 45.1954] as [number, number, number, number],
+  },
+  {
+    titre: "Domène, modification n° 2 du 05/07/2024",
+    texte: "79 ha passent de UD2 à UD3 : emprise au sol de 35 % à 25 %, hauteur inchangée à 10 m. La procédure n'a pas de dépôt propre.",
+    source: "Dépôts du 08/03/2024 et du 15/01/2025 ; règlement UD2 p. 13, UD3 p. 14 ; tableau des procédures p. 6.",
+    page: 6, avant: "20240308", apres: "20250115", bbox: [5.8206, 45.1948, 5.8533, 45.21] as [number, number, number, number],
+  },
+  {
+    titre: "Sassenage, modification n° 4 du 07/11/2025",
+    texte: "25 ha de zone à urbaniser bloquée (AU) deviennent agricoles (A). Le changement n'apparaît qu'au dépôt du 05/03/2026.",
+    source: "Dépôts du 07/11/2025 (deux dépôts) et du 05/03/2026 ; tableau des procédures p. 8.",
+    page: 8, avant: "20251107", apres: "20260305", bbox: [5.6425, 45.2002, 5.6815, 45.2131] as [number, number, number, number],
+  },
 ];
 const FOND_PLAN = new Set(["fond-plan", "fond-ortho"]);
 const MES_COUCHES = ["ac-zonage", "ac-commune"];
-const nombre = (n: number) => n.toLocaleString("fr-FR");
-const dateV = (v: string) => `${v.slice(6, 8)}/${v.slice(4, 6)}/${v.slice(0, 4)}`;
+const nombre = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 0 });
 
 export function Accueil({ maj }: { maj: MajEtat }) {
   const carte = useCarte()!;
   const cible = document.getElementById("panneau-contenu");
-  const [chiffres, setChiffres] = useState<ChiffresCles | null>(null);
+  const [liste, setListe] = useState<Version[]>([]);
+  const [total, setTotal] = useState<Paire | null>(null);
   const [erreur, setErreur] = useState(false);
 
-  useEffect(() => { chiffresCles().then(setChiffres).catch(() => setErreur(true)); }, []);
+  useEffect(() => {
+    versions().then((v) => {
+      setListe(v);
+      return paire(v[0].version, v[v.length - 1].version).then(setTotal);
+    }).catch(() => setErreur(true));
+  }, []);
 
   useEffect(() => {
     if (!carte.getLayer("ac-zonage")) {
@@ -41,57 +63,59 @@ export function Accueil({ maj }: { maj: MajEtat }) {
     return () => { for (const id of MES_COUCHES) if (carte.getLayer(id)) carte.setLayoutProperty(id, "visibility", "none"); };
   }, [carte]);
 
-  const ouvrir = (idu: string) => maj({ espace: "droit", idu, projet: "maison" });
+  const memoire = (avant: string, apres: string, bbox?: [number, number, number, number]) => {
+    if (bbox) carte.fitBounds(bbox, { padding: 40, duration: 0 });
+    maj({ espace: "memoire", avant, apres, idu: null });
+  };
+  const premiere = liste[0]?.version;
+  const derniere = liste[liste.length - 1]?.version;
 
   const panneau = (
     <div className="accueil">
       <h1>UrbaScope</h1>
-      <p className="but">
-        Avant d'acheter ou de construire, savoir ce que les règles permettent sur une parcelle, ce qui bloque et ce qui reste à vérifier.
-      </p>
-      <p className="aide">49 communes de Grenoble-Alpes Métropole, données ouvertes seulement.</p>
-      <Recherche onChoix={(r) => {
-        carte.fitBounds(r.bbox, { padding: 40, maxZoom: r.type === "commune" ? 14 : 18, duration: 600 });
-        if (r.type === "parcelle") ouvrir(r.code);
-        else maj({ espace: "droit" });
-      }} />
+      <p className="but">Six ans de règles d'urbanisme à Grenoble : ce qui a changé, où, et ce qui s'est construit ensuite.</p>
+      <p className="aide">PLUi de Grenoble-Alpes Métropole, 49 communes, données ouvertes seulement.</p>
 
-      <h2>Trois parcelles d'exemple</h2>
-      <ul className="exemples">
-        {EXEMPLES.map((e) => (
-          <li key={e.idu}>
-            <button type="button" onClick={() => ouvrir(e.idu)}>
-              <strong>{e.titre}</strong>
-              <span>{e.texte}</span>
+      {premiere && derniere && <Frise versions={liste} avant={premiere} apres={derniere} compacte onChoix={(a, b) => memoire(a, b)} />}
+      {erreur && <p className="erreur" role="alert">Versions du PLUi indisponibles.</p>}
+      {total && (
+        <dl className="chiffres">
+          <div><dt>{liste.length}</dt><dd>versions du PLUi déposées depuis le 28/05/2020</dd></div>
+          <div><dt>{nombre(total.surface_ha)} ha</dt><dd>de zonage changé entre la première et la dernière, dans {total.nb_communes} communes</dd></div>
+          <div><dt>{nombre(total.parcelles)}</dt><dd>parcelles touchées sur plus de 5 % de leur surface</dd></div>
+        </dl>
+      )}
+
+      <h2>Trois changements réels</h2>
+      <ul className="changements-reels">
+        {CHANGEMENTS.map((c) => (
+          <li key={c.titre}>
+            <button type="button" onClick={() => memoire(c.avant, c.apres, c.bbox)}>
+              <strong>{c.titre}</strong>
+              <span>{c.texte}</span>
+              <small>{c.source}</small>
             </button>
           </li>
         ))}
       </ul>
+      <p className="aide">
+        Source des procédures : <a href={TABLEAU_PROCEDURES} target="_blank" rel="noopener noreferrer">tableau des procédures d'évolution du PLUi</a>.
+      </p>
 
-      <h2>Chiffres clés</h2>
-      {erreur && <p className="erreur" role="alert">Chiffres indisponibles.</p>}
-      {chiffres && (
-        <dl className="chiffres">
-          <div><dt>{nombre(chiffres.parcelles)}</dt><dd>parcelles cadastrales dans les {chiffres.communes} communes</dd></div>
-          <div>
-            <dt>{nombre(chiffres.zones + chiffres.prescriptions)}</dt>
-            <dd>objets du PLUi lus : {nombre(chiffres.zones)} zones et {nombre(chiffres.prescriptions)} prescriptions</dd>
-          </div>
-          <div>
-            <dt>{nombre(chiffres.parcelles_regle_modifiee)}</dt>
-            <dd>parcelles dont la règle a changé entre le PLUi du {dateV(chiffres.version_avant)} et celui du {dateV(chiffres.version_apres)},
-              dans {chiffres.communes_regle_modifiee} communes</dd>
-          </div>
-        </dl>
-      )}
-      <p className="mention" role="note">Document d'information sans valeur juridique. Seul le document approuvé par la collectivité fait foi.</p>
+      <h2>Une parcelle</h2>
+      <Recherche onChoix={(r) => {
+        carte.fitBounds(r.bbox, { padding: 40, maxZoom: r.type === "commune" ? 14 : 18, duration: 600 });
+        if (r.type === "parcelle") maj({ espace: "droit", idu: r.code, projet: "maison" });
+        else maj({ espace: "droit" });
+      }} />
+      <p className="mention" role="note">{MENTION}</p>
     </div>
   );
 
   return (
     <>
       {cible && createPortal(panneau, cible)}
-      <PiedCarte ids={["gpu_plui", "etalab_cadastre", "gpu_plui_versions"]} />
+      <PiedCarte ids={["gpu_plui_memoire", "metro_tableau_procedures", "etalab_cadastre"]} />
     </>
   );
 }

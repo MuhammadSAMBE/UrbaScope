@@ -367,6 +367,44 @@ def chiffres() -> None:
     fermer()
 
 
+def memoire() -> None:
+    """Mémoire du PLUi : versions, règles, une réponse par paire de dates et l'histoire des parcelles par commune.
+
+    Les fichiers ont la forme des réponses de l'API, sauf l'histoire : seules les versions où la zone change sont écrites.
+    """
+    from api.db import fermer, lignes
+    from api.routes import memoire as api
+    dossier = SORTIE / "memoire"
+    if dossier.exists():
+        shutil.rmtree(dossier)
+    vs = api.versions()
+    _ecrire(dossier / "versions.json", vs)
+    _ecrire(dossier / "regles.json", api.regles())
+    dates = [v["version"] for v in vs]
+    for i, a in enumerate(dates):
+        for b in dates[i + 1:]:
+            _ecrire(dossier / "paires" / f"{a}_{b}.json", api.paire(a, b))
+    par_commune: dict[str, dict] = defaultdict(dict)
+    histoire: dict[str, list] = defaultdict(list)
+    for r in lignes("SELECT idu, version, zones, types FROM diffusion.parcelle_memoire ORDER BY idu, version"):
+        h = histoire[r["idu"]]
+        if not h or h[-1][1] != r["zones"]:
+            h.append([r["version"], r["zones"], r["types"]])
+    changements: dict[str, list] = defaultdict(list)
+    for r in lignes("""SELECT m.idu, m.avant, m.apres, round(m.part::numeric, 3)::float AS part, m.classe
+                       FROM diffusion.memoire_parcelle m
+                       JOIN diffusion.memoire_version v ON v.precedente = m.avant AND v.version = m.apres
+                       WHERE m.part >= 0.005 ORDER BY m.idu, m.avant"""):
+        changements[r["idu"]].append([r["avant"], r["apres"], r["part"], r["classe"]])
+    for idu, h in histoire.items():
+        par_commune[idu[:5]][idu] = {"v": h, "c": changements.get(idu, [])}
+    for insee, table in par_commune.items():
+        _ecrire(dossier / "parcelles" / f"{insee}.json", table)
+    fermer()
+    taille = sum(f.stat().st_size for f in dossier.rglob("*") if f.is_file())
+    log.info("mémoire : %d paires, %d parcelles, %.1f Mo", len(dates) * (len(dates) - 1) // 2, len(histoire), taille / 1e6)
+
+
 def main(etapes: list[str]) -> None:
     if not etapes:
         if SORTIE.exists():
@@ -389,6 +427,8 @@ def main(etapes: list[str]) -> None:
         droit()
     if not etapes or "droit_modifiees" in etapes:
         droit_modifiees()
+    if not etapes or "memoire" in etapes:
+        memoire()
     # « droit:38529 » refait une seule commune, par exemple après une interruption.
     if seules := tuple(e.split(":", 1)[1] for e in etapes if e.startswith("droit:")):
         droit(seules)

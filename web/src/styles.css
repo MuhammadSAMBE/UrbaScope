@@ -99,8 +99,10 @@ th, td { text-align: left; padding: 4px; border-bottom: 1px solid var(--trait); 
   .principal { grid-row: 2; }
   .panneau-ferme .replier { writing-mode: horizontal-tb; height: auto; }
 
-  .entete nav { flex: 1; min-width: 0; }
-  .entete nav select { width: 100%; text-overflow: ellipsis; }
+  /* Sur téléphone, le menu passe sur sa propre ligne et défile si besoin. */
+  .entete { flex-wrap: wrap; row-gap: 4px; }
+  .entete .menu { order: 3; flex: 1 0 100%; overflow-x: auto; }
+  .menu a { white-space: nowrap; padding: 4px 6px; font-size: 0.95em; }
   /* Sur téléphone, le pied reste lisible sans masquer la carte : trois lignes, le reste au défilement. */
   .pied-carte { left: 8px; bottom: 30px; max-width: calc(100% - 60px); }
   .pied-carte ul { max-height: 22vh; }
@@ -238,3 +240,38 @@ input[type="text"], input:not([type]) { font: inherit; color: var(--texte); padd
 .pourquoi { margin: 2px 0 8px; font-size: 0.9em; }
 .pourquoi summary { cursor: pointer; color: var(--texte-2); }
 .pourquoi p { margin: 4px 0 0; color: var(--texte-2); }
+
+/* Menu à quatre rubriques et sous-menu de rubrique. */
+.menu { display: flex; gap: 2px; min-width: 0; }
+.menu a { color: #fff; text-decoration: none; padding: 4px 8px; border-radius: 3px; border-bottom: 3px solid transparent; }
+.menu a:hover { background: #ffffff22; }
+.menu a[aria-current="page"] { border-bottom-color: var(--focus); font-weight: 600; }
+.sous-menu { margin: 0; padding: 0 8px; }
+
+/* Frise des versions du PLUi. */
+.frise-plui { margin: 6px 0 10px; }
+.frise-axe { position: relative; height: 46px; margin: 0 6px; border-bottom: 2px solid var(--trait); }
+.frise-compacte .frise-axe { height: 40px; }
+.frise-periode { position: absolute; bottom: -2px; height: 6px; background: var(--ocre); opacity: 0.45; border-radius: 3px; }
+.frise-annee { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.78em; color: var(--texte-2); }
+.frise-annee::after { content: ""; position: absolute; left: 50%; top: 16px; height: 22px; border-left: 1px dotted var(--trait); }
+.frise-point { position: absolute; bottom: -8px; width: 14px; height: 14px; padding: 0; transform: translateX(-50%); border-radius: 50%; border: 2px solid var(--ardoise); background: var(--fond); cursor: pointer; }
+.frise-point.change { background: var(--ardoise); }
+.frise-point.borne { box-shadow: 0 0 0 3px var(--focus); }
+.frise-point:hover, .frise-point:focus-visible { transform: translateX(-50%) scale(1.3); background: var(--ocre); }
+.frise-point.statique { position: static; display: inline-block; transform: none; width: 10px; height: 10px; margin: 0 4px 0 10px; vertical-align: -1px; cursor: default; }
+.frise-choix { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+.frise-choix select { width: 100%; text-overflow: ellipsis; }
+.frise-choix label { display: grid; gap: 2px; font-size: 0.9em; }
+.frise-legende { margin: 6px 0 0; }
+.chiffres-ligne { grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px; }
+.chiffres-ligne dt { font-size: 1.25em; }
+.tableau-memoire { width: 100%; border-collapse: collapse; font-size: 0.9em; margin: 4px 0 8px; }
+.tableau-memoire th, .tableau-memoire td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--trait); vertical-align: top; }
+.tableau-memoire td:nth-child(n+2), .tableau-memoire th:nth-child(n+2) { text-align: right; }
+.tableau-memoire tr.change td { background: var(--fond-2); }
+.detail-morceau, .histoire { border-left: 3px solid var(--focus); padding: 2px 0 4px 10px; margin: 10px 0; }
+.changements-reels { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
+.changements-reels button { display: grid; gap: 2px; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--trait); border-left: 4px solid var(--ardoise); border-radius: 4px; background: var(--fond); color: var(--texte); cursor: pointer; }
+.changements-reels button:hover, .changements-reels button:focus-visible { border-color: var(--texte); }
+.changements-reels span, .changements-reels small { color: var(--texte-2); }

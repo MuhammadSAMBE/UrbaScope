@@ -33,8 +33,15 @@ export function Guide({ fermer, ouvrir }: { fermer: () => void; ouvrir: (idu: st
         <button type="button" onClick={fermer} aria-label="Fermer le guide">Fermer</button>
       </div>
       <h3>À quoi ça sert</h3>
-      <p>Avant d'acheter ou de construire, savoir ce que les règles permettent sur une parcelle, ce qui bloque et ce qui reste à vérifier.</p>
-      <h3>Comment faire</h3>
+      <p>Voir comment le zonage du PLUi a changé depuis 2020, et où.</p>
+      <p>Puis, sur une parcelle, savoir ce que les règles permettent, ce qui bloque et ce qui reste à vérifier.</p>
+      <h3>Mémoire du PLUi</h3>
+      <ol>
+        <li>Choisir deux dates sur la frise, ou cliquer sur un point : il est comparé à la version d'avant.</li>
+        <li>Lire les changements par nature, puis cliquer sur un morceau pour voir la hauteur et l'emprise avant et après.</li>
+        <li>Au zoom 15, cliquer sur une parcelle pour voir son histoire, version par version.</li>
+      </ol>
+      <h3>Fiche parcelle</h3>
       <ol>
         <li>Chercher une parcelle par adresse, commune ou référence cadastrale. Ou cliquer sur la carte, au zoom 15.</li>
         <li>Choisir le projet : maison, extension, division, démolition ou clôture.</li>

@@ -22,6 +22,12 @@ describe("état dans l'URL", () => {
     expect(lireEtat("#jeu=autre&regle=DROP&grav=grave").jeu).toBe("plui");
     expect(lireEtat("#regle=DROP&grav=grave").regle).toBeNull();
   });
+  it("relit les deux dates de la mémoire, seulement dans son espace", () => {
+    const e = { ...ETAT_DEFAUT, espace: "memoire", avant: "20220422", apres: "20221216" };
+    expect(lireEtat(ecrireEtat(e))).toMatchObject({ avant: "20220422", apres: "20221216" });
+    expect(ecrireEtat({ ...e, espace: "droit" })).not.toContain("avant=");
+    expect(lireEtat("#avant=2022&apres=<b>")).toMatchObject({ avant: null, apres: null });
+  });
   it("garde les valeurs par défaut pour un fragment vide", () => {
     expect(lireEtat("")).toEqual(ETAT_DEFAUT);
   });

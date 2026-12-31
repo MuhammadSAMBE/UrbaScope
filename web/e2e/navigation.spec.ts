@@ -7,7 +7,7 @@ test("le nom UrbaScope ramène à l'accueil", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /Parcelle AK 2/ })).toBeVisible();
   await page.getByRole("link", { name: "UrbaScope" }).click();
   await expect(accueil(page)).toBeVisible();
-  await expect(page.locator("#choix-espace")).toHaveValue("accueil");
+  await expect(page.locator(".menu a[aria-current]")).toHaveCount(0);
 });
 
 test("un lien collé dans l'onglet ouvert est relu", async ({ page }) => {
@@ -20,12 +20,12 @@ test("un lien collé dans l'onglet ouvert est relu", async ({ page }) => {
 
 test("le bouton Retour revient à la vue précédente", async ({ page }) => {
   await page.goto("./");
-  await page.locator(".exemples button", { hasText: "Grenoble, AB 13" }).click();
-  await expect(page.getByRole("heading", { name: /Parcelle AB 13/ })).toBeVisible();
+  await page.locator(".changements-reels button", { hasText: "Domène" }).click();
+  await expect(page.getByRole("heading", { name: "Du 08/03/2024 au 15/01/2025" })).toBeVisible();
   await page.goBack();
   await expect(accueil(page)).toBeVisible();
   await page.goForward();
-  await expect(page.getByRole("heading", { name: /Parcelle AB 13/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Du 08/03/2024 au 15/01/2025" })).toBeVisible();
 });
 
 test("le bouton Guide ouvre le guide, son exemple ouvre une fiche", async ({ page }) => {
@@ -51,7 +51,7 @@ test("les étiquettes d'avis ne ressemblent pas à des boutons", async ({ page }
 });
 
 test("chaque espace dit sa question et son public", async ({ page }) => {
-  for (const [espace, question] of [["explorateur", "Quelle règle s'applique ici ?"], ["controle", "conforme"], ["foncier", "à quel prix"],
+  for (const [espace, question] of [["memoire", "Comment les règles ont-elles changé"], ["explorateur", "Quelle règle s'applique ici ?"], ["controle", "conforme"], ["foncier", "à quel prix"],
     ["ads", "Que construit-on"], ["sobriete", "consommé"], ["droit", "Que peut-on faire"]]) {
     await page.goto(`./#espace=${espace}`);
     await expect(page.locator(".question").first()).toContainText(question);

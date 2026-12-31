@@ -21,6 +21,9 @@ export interface EtatVue {
   potentiel: string | null;
   // Fiche parcelle : projet simple évalué.
   projet: string;
+  // Mémoire du PLUi : les deux versions comparées (AAAAMMJJ). Vide : de la première à la dernière.
+  avant: string | null;
+  apres: string | null;
 }
 
 export const ETAT_DEFAUT: EtatVue = {
@@ -42,6 +45,8 @@ export const ETAT_DEFAUT: EtatVue = {
   annee: null,
   potentiel: null,
   projet: "maison",
+  avant: null,
+  apres: null,
 };
 
 const JEUX = ["plui", "migration", "test_erreurs"] as const;
@@ -50,6 +55,7 @@ const TYPOLOGIES = ["appartement_ancien", "appartement_neuf", "maison", "terrain
 const PROJETS = ["maison", "extension", "division", "demolition", "cloture"];
 
 const IDU = /^\d{5}[0-9A-Z]{3}[0-9A-Z]{2}\d{4}$/;
+const VERSION = /^20\d{6}$/;
 const borne = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 export function lireEtat(fragment: string, defaut: EtatVue = ETAT_DEFAUT): EtatVue {
@@ -80,6 +86,8 @@ export function lireEtat(fragment: string, defaut: EtatVue = ETAT_DEFAUT): EtatV
     annee: /^20[0-9]{2}$/.test(p.get("an") ?? "") ? Number(p.get("an")) : null,
     potentiel: /^[0-9]{1,5},[0-9]{1,2},[0-9]{1,3},[0-9]{1,2},[A-Za-z.]*,[a-z_.]*$/.test(p.get("pf") ?? "") ? p.get("pf") : null,
     projet: PROJETS.includes(p.get("projet") ?? "") ? (p.get("projet") as string) : defaut.projet,
+    avant: VERSION.test(p.get("avant") ?? "") ? p.get("avant") : null,
+    apres: VERSION.test(p.get("apres") ?? "") ? p.get("apres") : null,
   };
 }
 
@@ -107,6 +115,10 @@ export function ecrireEtat(e: EtatVue): string {
     if (e.annee) p.set("an", String(e.annee));
   }
   if (e.espace === "droit" && e.projet !== "maison") p.set("projet", e.projet);
+  if (e.espace === "memoire") {
+    if (e.avant) p.set("avant", e.avant);
+    if (e.apres) p.set("apres", e.apres);
+  }
   if (e.espace === "foncier") {
     if (e.onglet !== "anomalies") p.set("onglet", e.onglet);
     p.set("typo", e.typologie);
