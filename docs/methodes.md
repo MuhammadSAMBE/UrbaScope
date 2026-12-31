@@ -79,6 +79,112 @@ Cet écart n'est expliqué qu'en partie.
 - Un seuil de 6 % ou de 10 %, ou la contenance cadastrale à la place de la surface calculée, ne l'explique pas non plus.
 - Restent inconnus : la liste des 46 communes et le millésime du cadastre de référence.
 
+### Contrôle CNIG des 14 versions
+
+Les archives suivent le standard v2017d. Le contrôle suit la v2024 rev. 2025-06.
+Seules les règles valables pour les deux standards sont gardées : 12 règles sont écartées.
+
+| Règles écartées | Raison |
+|---|---|
+| D06, D08, Z15, Z16 | attributs ajoutés ou rendus obligatoires depuis la v2017 (NOMPROC, NOMRAPP, SYMBOLE, FORMDOMI) |
+| P03, I03, P11, S01 | listes changées en v2022, v2024 ou 2025 (géométries par code, pièces des OAP, attributs obligatoires) |
+| D09, Z08, Z12 | règles d'interprétation d'UrbaScope, pas du standard |
+| L01 | un lien vérifié aujourd'hui ne dit rien de la version déposée |
+
+Les raisons des huit premières viennent du « Suivi du document », page 4 du standard.
+Un couple de codes de prescription ou d'information (P02, I02) est faux s'il manque aux listes v2017d et v2024.
+
+Une anomalie est suivie d'une version à l'autre par une clé : règle, couche et géométrie arrondie au centimètre.
+Sans géométrie, la clé prend la valeur en cause.
+« Corrigée » veut dire absente de la version suivante. L'objet a pu être corrigé, retracé ou supprimé.
+
+| Version | Restantes | Apparues | Corrigées |
+|---|---:|---:|---:|
+| 02/07/2021 | 1 | 1 | 0 |
+| 16/12/2022 | 139 | 139 | 1 |
+| 15/01/2025 | 2 844 | 2 840 | 135 |
+| 26/09/2025 | 48 | 6 | 2 803 |
+| 15/09/2026 | 45 | 0 | 8 |
+
+Le pic de janvier 2025 a une cause unique. DATAPPRO porte la date de la modification n°2 (20240705).
+IDURBA et le nom des fichiers portent la date du dépôt. D'où D02 une fois et Z11 sur 2 779 zones.
+Les archives de 2020, 2021 et avril 2022 n'ont pas de prescriptions : leurs anomalies de prescription apparaissent en décembre 2022.
+Le contrôle prend 1,5 à 2 minutes par version. Ses lignes sont copiées dans `planif.memoire_anomalie`,
+puis retirées des tables du contrôle courant.
+
+### Annoncé et constaté, modification n°3
+
+La notice comparée est celle du projet soumis à enquête publique (fichiers du 01/08/2024).
+Le dossier approuvé le 26/09/2025 n'est pas en ligne. Le projet a pu changer après l'enquête.
+
+1. Tous les points des trois communes pilotes sont relus à la main : Grenoble, Meylan, Vaulnaveys-le-Haut.
+   Le volume 2 aussi : ses points ne changent que la légende du plan A pour ces communes.
+2. Chaque couple de zones annoncé est recopié avec sa page dans `ref/plui/modification3_annonce.csv`.
+   Les parcelles citées par la notice sont recopiées aussi.
+3. Le rapprochement se fait sur le passage du 11/07/2025 au 26/09/2025, par commune et couple de libellés.
+4. Les parcelles citées confirment le rapprochement : elles doivent toucher un morceau du même couple.
+
+| Commune | Annoncé et retrouvé | Annoncé et non retrouvé | Constaté et non annoncé |
+|---|---:|---:|---:|
+| Grenoble | 3 | 0 | 0 |
+| Meylan | 11 | 0 | 2 |
+| Vaulnaveys-le-Haut | 0 | 0 | 0 |
+
+Les 12 parcelles citées sont toutes touchées par le bon couple. DX94 et AW314 le sont en partie, comme la notice le dit.
+MEY-5 annonce environ 16 500 m² ; le morceau constaté fait 16 497 m².
+
+Les deux écarts sont à Meylan. Ils sont à expliquer : un écart ne signale pas une faute.
+
+- UE1 vers UE1î, 16,6 ha. Contigu au secteur MEY-2 d'Inovallée. Le point annonce UE4 vers UE1î, pas les zones UE1.
+- UD3 vers UC2a, 414 m², au bord du secteur MEY-8. Aucun point ne cite ce passage.
+
+Le couple UC1a vers UD1 est annoncé par MEY-3 et MEY-4. Le rapprochement par couple ne sépare pas leurs morceaux.
+
+### Et après : autorisations et ventes
+
+Pour chaque passage dont le zonage change et qui porte une procédure de règlement graphique :
+
+- groupe changé : parcelles touchées à plus de 5 % ;
+- groupe voisin : parcelles à moins de 300 m d'une parcelle changée, de même type de zone au départ, sans aucune part changée ;
+- type de zone : celui de la zone qui contient le point intérieur de la parcelle, à la version de départ ;
+- date : celle de la procédure, pas celle du dépôt (05/07/2024 pour la modification n°2) ;
+- fenêtres : même durée avant et après, au plus 2 ans, bornée par les données. Une fenêtre de moins d'un an n'est pas mesurée.
+
+Sitadel : autorisations de logements et de locaux localisées à la parcelle, soit 72 % de celles déposées depuis 2020.
+DVF : ventes retenues dans l'espace foncier, du 01/01/2021 au 31/12/2025. Une vente sur plusieurs parcelles compte une fois.
+Prix médian au m² par type de bien, seulement à partir de 5 ventes dans le groupe et la période.
+
+| Procédure | Autorisations | Ventes |
+|---|---|---|
+| Modification simplifiée n°1 du 02/07/2021 | 24 mois | non mesurées, 6 mois de données avant |
+| Modification n°1 du 16/12/2022 | 24 mois | 23 mois |
+| Modification n°2 du 05/07/2024 | 24 mois | 18 mois |
+| Modification n°3 du 26/09/2025 | 12 mois | non mesurées, 3 mois de données après |
+| Mise en compatibilité du 15/09/2026 | non mesurées | non mesurées |
+
+Les effectifs sont faibles. Exemple, modification n°1, constructibilité en baisse : 2 757 parcelles changées,
+13 autorisations avant et 18 après ; 11 223 voisines, 88 puis 63.
+Sous 5 autorisations ou 5 ventes sur les parcelles changées, l'espace dit que le groupe est trop petit pour comparer.
+Un seul projet peut faire un total de logements : 2 autorisations en portent 94 après la modification n°2.
+Ces chiffres ne mesurent pas un effet du zonage : la conjoncture, les projets en cours et la taille des groupes jouent.
+
+Les classes « passage en zone agricole ou naturelle » et « ouverture à l'urbanisation » renvoient à l'espace sobriété foncière.
+
+### Comparer deux versions dans QGIS
+
+Le script `qgis/comparer_versions_plu.py` reprend les étapes de la zone changée, pour deux couches ZONE_URBA quelconques.
+Entrées : deux couches de polygones, le champ du libellé, la surface minimale (50 m²) et la largeur minimale (2 m).
+Sorties : une couche des morceaux changés et un CSV par couple de libellés.
+
+| Test | Résultat | Attendu |
+|---|---:|---:|
+| PLUi de la Métropole, 22/04/2022 au 16/12/2022 | 274,8 ha, 168 morceaux | 274,8 ha par le calcul SQL |
+| PLU de Voiron, 19/04/2023 au 24/04/2024 | 693,5 ha | révision (NOMPROC R) : les zones Ne disparaissent |
+| PLU de Voiron, 10/02/2025 au 01/04/2026 | 0 ha | zonage identique |
+
+Les sommes par couple de libellés sont les mêmes qu'en SQL sur le test de la Métropole.
+L'archive de Voiron de 2019 contient une géométrie invalide : le script ne refuse pas la couche, il répare chaque zone avant le croisement.
+
 ### Limites
 
 - La comparaison porte sur le zonage. Les prescriptions sont chargées, pas encore comparées.

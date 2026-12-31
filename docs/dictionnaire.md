@@ -132,6 +132,14 @@ Versions au format `AAAAMMJJ`, parts de 0 à 1, surfaces en m². Hauteur en mèt
 | planif.memoire_depot_ecarte | gpu_id, version, depot, zones, zonage_identique_a | calcul : versions de même zonage qu'un dépôt écarté |
 | planif.memoire_parcelle | avant, apres, idu, insee, part, classe | calcul : part de la parcelle dans un morceau changé, classe du plus grand morceau |
 | foncier.parcelle_memoire | idu, version, zones, types | calcul : zonage de la parcelle à chaque version |
+| planif.memoire_regle_exclue | code, raison | règles CNIG écartées du contrôle des versions, suivi du standard page 4 |
+| planif.memoire_anomalie | version, regle, couche, gid, valeur, message, insee, cle, point | contrôle CNIG de chaque version ; `cle` suit une anomalie d'une version à l'autre |
+| planif.memoire_annonce | insee, point, volume, page, lib_avant, lib_apres, parcelles, titre | `ref/plui/modification3_annonce.csv`, notice relue |
+| planif.memoire_annonce_commune | insee, volume, points_lus, sans_zonage | `ref/plui/modification3_communes.csv` |
+| planif.memoire_annonce_lecture | insee, lib_avant, lib_apres, lecture | `ref/plui/modification3_ecarts.csv`, relecture de chaque écart |
+| planif.memoire_apres_passage | version, precedente, effet, jours_sitadel, jours_dvf | calcul : date de la procédure et durée des fenêtres |
+| planif.memoire_apres_parcelle | version, classe, groupe, idu, typezone | calcul : parcelles changées et voisines |
+| planif.memoire_apres, planif.memoire_apres_prix | version, classe, groupe, parcelles, autorisations, logements, ventes ; prix médian par type de bien | calcul : Sitadel et DVF ; prix vide sous 5 ventes |
 
 ## diffusion
 
@@ -148,3 +156,4 @@ Bloc D : `parcelle_argile`, `parcelle_sis`, `parcelle_pprt`, `parcelle_pprn`, `p
 Bloc F : `parcelle_evolution` (avec `en_limite` sous 5 % de la parcelle), `evolution_commune` (`change_regle`, `change_regle_net`), `evolution_versions`.
 Accueil : `chiffres_cles` (parcelles, communes, zones, prescriptions, parcelles dont la règle a changé, dates des deux versions).
 Mémoire du PLUi : `memoire_version` (procédures et dépôts écartés en JSON), `memoire_changement` (vue, géométrie GeoJSON en EPSG:4326), `memoire_paire_classe`, `memoire_paire_commune`, `memoire_parcelle`, `parcelle_memoire`, `memoire_regle` (vue matérialisée).
+Aussi : `memoire_controle`, `memoire_controle_regle` (contrôle des versions) ; `memoire_annonce`, `memoire_annonce_commune` (annoncé et constaté) ; `memoire_apres`, `memoire_apres_passage`, `memoire_apres_sitadel` (et après, agrégats seulement) ; `memoire_changement_l93` (projet QGIS, EPSG:2154).
