@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import sys
 
-from . import ads, evolution, foncier, plui, pprn, preemption, referentiels, reglement, risques, schema, servitudes, sobriete
+from . import ads, evolution, foncier, memoire, plui, pprn, preemption, referentiels, reglement, risques, schema, servitudes, sobriete
 from .commun import connexion
 
 
@@ -37,6 +37,7 @@ ETAPES = {
     "risques": risques.charger,
     "pprn": pprn.charger,
     "versions_plui": evolution.charger,
+    "memoire": memoire.charger,
     "dvf": foncier.dvf,
     "batiments": foncier.batiments,
     "emprises": foncier.emprises,

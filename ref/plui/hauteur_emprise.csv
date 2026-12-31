@@ -1,0 +1,52 @@
+libelle;reglement;hauteur_m;page_hauteur;emprise_pct;page_emprise;note
+UA1;UA1;25;12;libre;12;hauteur au faîtage ou à l'acrotère, R+7
+UA2;UA2;12;13;libre;11;hauteur au faîtage ou à l'acrotère, R+2
+UA3;UA3;9;12;60;11;hauteur au faîtage ou à l'acrotère, R+1
+UB;UB;20;12;60;11;hauteur au faîtage ou à l'acrotère, R+5
+UBh;UB;17;12;60;11;secteur UBh : R+4
+UC1;UC1;20;14;libre;13;hauteur au faîtage ou à l'acrotère, R+5
+UC2;UC2;17;15;libre;14;hauteur au faîtage ou à l'acrotère, R+4
+UC3;UC3;14;15;libre;14;hauteur au faîtage ou à l'acrotère, R+3
+UCRU1;UCRU1;;11;libre;10;hauteur moyenne de 22 m, maximum de 28 m sur un tiers de l'emprise : pas de hauteur maximale unique
+UCRU2;UCRU2;14;11;35;10;hauteur maximale, R+3
+UCRU3;UCRU3;19;10;libre;9;hauteur au faîtage ou à l'acrotère
+UCRU4;UCRU4;5;10;libre;9;hauteur maximale
+UCRU5;UCRU5;20;11;libre;10;hauteur au faîtage ou à l'acrotère, R+5
+UCRU6;UCRU6;;11;libre;10;hauteur fixée par le plan D2 seulement
+UCRU7;UCRU7;16;11;libre;10;hauteur générale, 21 m sur l'avenue Gabriel Péri
+UCRU8;UCRU8;22;11;libre;10;hauteur au faîtage ou à l'acrotère, R+6
+UCRU9;UCRU9;21;12;libre;11;hauteur au faîtage ou à l'acrotère
+UCRU11;UCRU11;;9;libre;9;hauteur moyenne de 23 m, maximum de 26 m sur la moitié de l'emprise : pas de hauteur maximale unique
+UCRU12;UCRU12;;11;libre;10;hauteur moyenne pondérée, maximum de 23 m sur 60 % de l'emprise : pas de hauteur maximale unique
+UCRU12ô;UCRU12;;11;libre;10;hauteur selon la taille de l'unité foncière : pas de hauteur maximale unique
+UD1;UD1;13;13;libre;12;13 m au faîtage, 10 m à l'égout
+UD2;UD2;10;13;35;13;10 m au faîtage, 7 m à l'égout
+UD3;UD3;10;15;25;14;10 m au faîtage, 7 m à l'égout
+UD3d;UD3;9;15;20;14;secteur UD3d : 9 m au faîtage
+UD3m;UD3;9;15;25;14;secteur UD3m : 9 m au faîtage
+UD4;UD4;9;12;5;12;9 m au faîtage, 6 m à l'égout
+UD4h;UD4;8;12;5;12;secteur UD4h : 8 m au faîtage
+UE1;UE1;15;14;libre;13;hauteur maximale
+UE2;UE2;20;14;libre;14;hauteur maximale
+UE3;UE3;20;12;libre;11;hauteur maximale
+UE4;UE4;20;12;libre;12;hauteur maximale
+UV;UV;15;10;libre;10;hauteur maximale
+UZ1;UZ1;libre;12;libre;12;hauteur non réglementée
+UZ2;UZ2;27;11;libre;10;hauteur au faîtage ou à l'acrotère
+UZ2g;UZ2;24;11;libre;10;secteur UZ2g
+UZ3;UZ3;libre;11;libre;11;hauteur non réglementée
+UZ4;UZ4;23;10;libre;10;hauteur au faîtage ou à l'acrotère
+UZ4p;UZ4;17;10;libre;10;secteur UZ4p
+UZ4y;UZ4;35;10;libre;10;secteur UZ4y
+AUA2;AUA2;12;10;libre;9;renvoi à l'article 4.6 de la zone UA2
+AUC1;AUC1;20;10;libre;9;renvoi à l'article 4.6 de la zone UC1
+AUC2;AUC2;17;10;libre;9;renvoi à l'article 4.6 de la zone UC2
+AUC3;AUC3;14;11;libre;10;renvoi à l'article 4.6 de la zone UC3
+AUCRU10;AUCRU10;23;11;libre;10;hauteur au faîtage ou à l'acrotère, R+6
+AUD1;AUD1;13;10;libre;9;renvoi à l'article 4.6 de la zone UD1
+AUD2;AUD2;10;10;35;9;renvoi à l'article 4.6 de la zone UD2
+AUD3;AUD3;10;10;25;9;10 m au faîtage, 7 m à l'égout
+AUD4;AUD4;9;10;5;9;9 m au faîtage, 6 m à l'égout
+AUE1;AUE1;15;12;libre;12;renvoi à l'article 4.6 de la zone UE1
+AUP1r;AUP1r;26;9;libre;9;hauteur au faîtage ou à l'acrotère, R+7
+AUZ1;AUZ1;libre;11;libre;11;hauteur non réglementée

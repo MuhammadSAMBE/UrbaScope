@@ -191,3 +191,66 @@ CREATE TABLE IF NOT EXISTS planif.plui_version_objet (
 );
 CREATE INDEX IF NOT EXISTS plui_version_objet_geom ON planif.plui_version_objet USING gist (geom);
 CREATE INDEX IF NOT EXISTS plui_version_objet_version ON planif.plui_version_objet (version, geom_type);
+
+-- Mémoire du PLUi : une ligne par date de version déposée sur le Géoportail de l'urbanisme.
+-- Chaque version garde ses tables CNIG dans son propre schéma memoire_AAAAMMJJ, pour le contrôle CNIG.
+CREATE TABLE IF NOT EXISTS planif.memoire_version (
+    version       text PRIMARY KEY,     -- date AAAAMMJJ du nom de l'archive
+    gpu_id        text NOT NULL,        -- dépôt retenu : le dernier déposé pour cette date
+    depot         timestamp NOT NULL,
+    depots        integer NOT NULL,     -- nombre de dépôts pour cette date sur le Géoportail
+    date_fichiers text NOT NULL,        -- date écrite dans le nom des fichiers, parfois différente
+    nb_zones      integer,
+    nb_prescriptions integer
+);
+
+-- Procédures du tableau officiel des évolutions du PLUi, avec la page qui les cite.
+-- Certaines n'ont pas de dépôt propre sur le Géoportail : leur effet apparaît au dépôt suivant.
+CREATE TABLE IF NOT EXISTS planif.memoire_procedure (
+    version             text NOT NULL,
+    procedure           text NOT NULL,
+    reglement_graphique boolean NOT NULL,
+    page                integer NOT NULL,
+    PRIMARY KEY (version, procedure)
+);
+
+-- Objets de toutes les versions réunis, géométries réparées, pour comparer deux dates quelconques.
+CREATE TABLE IF NOT EXISTS planif.memoire_objet (
+    version   text NOT NULL,
+    geom_type char(1) NOT NULL,         -- z zone, s surface, l ligne, p point
+    gid       bigint NOT NULL,          -- identifiant dans le schéma de la version
+    libelle   text,
+    libelong  text,
+    typezone  text,
+    typepsc   text,
+    stypepsc  text,
+    txt       text,
+    urlfic    text,
+    geom      geometry(Geometry, 2154) NOT NULL,
+    PRIMARY KEY (version, geom_type, gid)
+);
+CREATE INDEX IF NOT EXISTS memoire_objet_geom ON planif.memoire_objet USING gist (geom);
+
+-- Hauteur et emprise au sol maximales de chaque zone, relues dans le règlement écrit par zone en vigueur.
+-- 'Infinity' : non réglementée. NULL : pas de valeur unique lisible dans le règlement écrit.
+CREATE TABLE IF NOT EXISTS ref.hauteur_emprise (
+    libelle      text PRIMARY KEY,      -- zone ou secteur ; un libellé prend la ligne du plus long préfixe
+    reglement    text NOT NULL,         -- nom du PDF dans Webcarto/Reglement_zonage
+    hauteur_m    numeric,
+    page_hauteur integer NOT NULL,
+    emprise_pct  numeric,
+    page_emprise integer NOT NULL,
+    note         text
+);
+
+-- Zones des dépôts écartés (même date, dépôt plus ancien) : on vérifie à quelle version leur zonage correspond.
+CREATE TABLE IF NOT EXISTS planif.memoire_ecarte_objet (
+    gpu_id   text NOT NULL,
+    version  text NOT NULL,
+    depot    timestamp NOT NULL,
+    gid      bigint NOT NULL,
+    libelle  text,
+    typezone text,
+    geom     geometry(Geometry, 2154) NOT NULL,
+    PRIMARY KEY (gpu_id, gid)
+);
