@@ -1,6 +1,6 @@
 # UrbaScope
 
-Que peut-on faire sur une parcelle, qu'est-ce qui l'empêche, qu'est-ce qui a changé ?
+Comment les règles du PLUi ont-elles changé depuis 2020, et où ? Que peut-on faire sur une parcelle, et qu'est-ce qui l'empêche ?
 UrbaScope répond pour les 49 communes de Grenoble-Alpes Métropole, avec des logiciels libres et des données ouvertes.
 
 Démo : https://muhammadsambe.github.io/UrbaScope/
@@ -20,11 +20,12 @@ Document d'information sans valeur juridique. Seul le document approuvé par la 
 
 ## Questions traitées
 
-1. Pour un projet simple (maison, extension, division, démolition, clôture), quel avis donnent les données publiées ?
-2. Quelles règles décident, et lesquelles restent à vérifier ?
-3. Qu'est-ce qui a changé entre le PLUi du 05/03/2026 et celui du 15/09/2026 ?
-4. Le PLUi publié respecte-t-il le standard CNIG ?
-5. Quels prix fonciers, quelles autorisations et quelle consommation d'espaces par commune ?
+1. Entre deux des 14 versions du PLUi déposées depuis 2020, quelles zones ont changé, de quelle nature, et où ?
+2. Pour un projet simple (maison, extension, division, démolition, clôture), quel avis donnent les données publiées ?
+3. Quelles règles décident, et lesquelles restent à vérifier ?
+4. Qu'est-ce qui a changé entre le PLUi du 05/03/2026 et celui du 15/09/2026 ?
+5. Le PLUi publié respecte-t-il le standard CNIG ?
+6. Quels prix fonciers, quelles autorisations et quelle consommation d'espaces par commune ?
 
 ## Données
 
@@ -32,7 +33,8 @@ Document d'information sans valeur juridique. Seul le document approuvé par la 
 |---|---|---|---|
 | PLUi : zones, prescriptions | Géoportail de l'urbanisme (GPU), version du 15/09/2026 | Licence Ouverte 2.0 | flux sans objet d'information |
 | Règlement du PLUi | Métropole, règlements de zone et tomes 1.1, 1.3, 6.1 | Licence Ouverte 2.0 | lu pour les articles 1.1 et 2.1 |
-| Versions du PLUi | archives CNIG du GPU, 05/03/2026 et 15/09/2026 | Licence Ouverte 2.0 | deux versions comparées |
+| Versions du PLUi | archives CNIG du GPU, 14 versions du 28/05/2020 au 15/09/2026 | Licence Ouverte 2.0 | zonage comparé ; prescriptions chargées, pas encore comparées |
+| Procédures, hauteur et emprise | tableau des procédures de la Métropole ; règlement par zone, articles 4.4 et 4.6 | sans licence indiquée | seul le règlement en vigueur est en ligne |
 | Servitudes | GPU, flux du 28/12/2026 ; annexe 1A1 du PLUi | Licence Ouverte 2.0 | catégories sans périmètre publié |
 | Préemption | annexes 5A et 5B du PLUi, mise à jour du 05/03/2026 | Licence Ouverte 2.0 | atlas en images, 219 planches calées sur 242 |
 | Risques | Géorisques et DDT de l'Isère, 28 et 29/12/2026 | Licence Ouverte 2.0 | zonage des PPRN croisé à Grenoble et Meylan seulement |
@@ -65,6 +67,8 @@ flowchart LR
 - PPRN de Grenoble et Meylan : zonage de la DDT contrôlé contre les plans PDF, de 94,5 % à 99,8 % d'accord.
   Une limite à moins d'un demi-millimètre du plan (2,5 à 12,5 m) laisse l'avis « à vérifier ».
 - Avis : la raison la plus grave l'emporte. Tout doute donne « à vérifier ».
+- Mémoire du PLUi : une zone change si son libellé change. Les morceaux de 50 m² ou moins et les bandes de moins de 2 m sont écartés.
+  Chaque changement est classé par la hauteur et l'emprise du règlement, avec la page citée.
 
 Détail des seuils : [docs/methodes.md](docs/methodes.md). Une parcelle de la question à la réponse : [docs/etude_de_cas.md](docs/etude_de_cas.md).
 
@@ -83,10 +87,12 @@ Détail des seuils : [docs/methodes.md](docs/methodes.md). Une parcelle de la qu
 
 ## Résultats
 
-Chiffres recalculés depuis la base le 29/12/2026.
+Chiffres recalculés depuis la base le 29/12/2026, et le 31/12/2026 pour la mémoire du PLUi.
 
 | Chiffre | Lecture |
 |---|---|
+| 835 ha de zonage changé entre le 28/05/2020 et le 15/09/2026, dans 38 communes | 8 552 parcelles touchées à plus de 5 % ; 553 ha en baisse de constructibilité, 112 ha en hausse, 43 ha passés en zone A ou N |
+| 16 dépôts pour 14 dates | le dernier dépôt est retenu ; au 07/11/2025, le dépôt écarté porte déjà le zonage du 05/03/2026 |
 | 163 857 parcelles dans 49 communes | la fiche couvre tout le territoire |
 | 24 184 objets du PLUi : 2 808 zones et 21 376 prescriptions | règles croisées avec chaque parcelle |
 | 23 625 fiches pilotes, projet de maison : 634 favorables, 13 819 sous conditions, 3 533 à vérifier, 5 639 défavorables | avant le croisement du zonage des PPRN, 16 740 avis restaient « à vérifier » ; 2 074 des restants sont des parcelles en limite de zone |
@@ -94,6 +100,8 @@ Chiffres recalculés depuis la base le 29/12/2026.
 | 8 144 parcelles touchées par une correction d'écriture ou un lien seulement | la fiche les sépare des vrais changements |
 | 27 915 anomalies CNIG, dont 26 992 sur 3 règles systématiques | le reste se lit règle par règle sur la carte |
 | 33 964 ventes DVF retenues sur 47 440 | prix médians diffusés par groupe d'au moins 5 ventes |
+
+![Mémoire du PLUi, du 22/04/2022 au 16/12/2022](docs/captures/memoire_ordinateur.png)
 
 <p>
 <img src="docs/captures/fiche_contrainte_ordinateur.png" alt="Fiche d'une parcelle très contrainte, sur ordinateur" width="64%">
@@ -108,9 +116,11 @@ Chiffres recalculés depuis la base le 29/12/2026.
   pytest sans base, les types, Vitest et la construction de la démo.
 - Limites : zonage des PPRN croisé à Grenoble et Meylan seulement. Ailleurs dans une enveloppe PM1, et en limite de zone, l'avis reste « à vérifier ».
   Articles du code de l'urbanisme cités par service-public.gouv.fr, non relus sur Légifrance.
-  Hauteurs maximales du plan affichées, sans comparaison au projet. Emprise au sol du règlement non lue.
+  Hauteurs maximales du plan affichées, sans comparaison au projet. Emprise au sol lue pour la mémoire du PLUi, pas encore pour l'avis de la fiche.
+  Mémoire : les parcelles touchées dépassent les minimums attendus de 1 % à 8 %, écart expliqué en partie ([docs/methodes.md](docs/methodes.md)).
 - Démo : toutes les parcelles de Grenoble, Meylan et Vaulnaveys-le-Haut, et les parcelles à règle changée.
-- Suite prévue : édition en ligne avec rôles, habitat et population, risques, mobilité, ville en 3D,
+- Suite prévue pour la mémoire du PLUi : annoncé contre constaté, construction avant et après, contrôle CNIG des 14 versions, outil QGIS ;
+  puis édition en ligne avec rôles, habitat et population, risques, mobilité, ville en 3D,
   catalogue open data, analyse multicritère.
 
 ## Installation
@@ -121,7 +131,7 @@ Il faut Docker et Node 22. Python ne tourne que dans les conteneurs.
 cp .env.example .env      # puis changer les mots de passe
 make construire           # images de la base et des scripts
 make demarrer             # base (port 55432), API (8710), tuiles (8711)
-make charger              # téléchargement et chargement, environ 0,6 Go de données brutes
+make charger              # téléchargement et chargement, environ 0,8 Go de données brutes, dont 0,24 Go pour les versions du PLUi
 make controler            # contrôle CNIG
 make tests                # pytest, tests SQL, Vitest
 make web                  # interface sur http://localhost:5180

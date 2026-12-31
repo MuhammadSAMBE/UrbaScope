@@ -117,6 +117,22 @@ Parts de 0 à 1, surfaces en m². Les dates CNIG gardent le format `AAAAMMJJ`.
 | foncier.parcelle_evolution_zone | idu, version, zones, types | calcul : zonage de la parcelle par version |
 | foncier.parcelle_evolution | idu, insee, nature (zone, ajout, suppression, extension, réduction, libellé, correction, pièce), typepsc, stypepsc, objet, avant, apres, part_ecart, consequence, effet | calcul : changements de plus de 1 m² |
 
+## Mémoire du PLUi
+
+Versions au format `AAAAMMJJ`, parts de 0 à 1, surfaces en m². Hauteur en mètres, emprise en %, `Infinity` pour « non réglementée ».
+
+| Table | Champs | Source |
+|---|---|---|
+| planif.memoire_version | version, gpu_id, depot, depots, date_fichiers, nb_zones, nb_prescriptions | API document du GPU : dernier dépôt de chaque date |
+| planif.memoire_procedure | version, procedure, reglement_graphique, page | `ref/plui/procedures_plui.csv`, tableau des procédures |
+| planif.memoire_objet | version, geom_type, gid, libelle, libelong, typezone, typepsc, stypepsc, txt, urlfic, geom | archives CNIG des 14 versions |
+| planif.memoire_ecarte_objet | gpu_id, version, depot, gid, libelle, typezone, geom | zones des dépôts écartés |
+| ref.hauteur_emprise | libelle, reglement, hauteur_m, page_hauteur, emprise_pct, page_emprise, note | `ref/plui/hauteur_emprise.csv`, règlement par zone |
+| planif.memoire_changement | id, avant, apres, gid_avant, gid_apres, lib_avant, lib_apres, type_avant, type_apres, nouveau, classe, insee, surface_m2, geom | calcul : morceaux de libellé différent, pour chaque paire de versions |
+| planif.memoire_depot_ecarte | gpu_id, version, depot, zones, zonage_identique_a | calcul : versions de même zonage qu'un dépôt écarté |
+| planif.memoire_parcelle | avant, apres, idu, insee, part, classe | calcul : part de la parcelle dans un morceau changé, classe du plus grand morceau |
+| foncier.parcelle_memoire | idu, version, zones, types | calcul : zonage de la parcelle à chaque version |
+
 ## diffusion
 
 Vues lues par l'API et Martin avec le rôle `urba_lecteur`. Elles ne contiennent aucune donnée personnelle.
@@ -131,3 +147,4 @@ Bloc C : `parcelle_preemption`, `preemption_planche`, `preemption_deliberation`,
 Bloc D : `parcelle_argile`, `parcelle_sis`, `parcelle_pprt`, `parcelle_pprn`, `ppr_commune`, `commune_risque`, `parcelle_ta`.
 Bloc F : `parcelle_evolution` (avec `en_limite` sous 5 % de la parcelle), `evolution_commune` (`change_regle`, `change_regle_net`), `evolution_versions`.
 Accueil : `chiffres_cles` (parcelles, communes, zones, prescriptions, parcelles dont la règle a changé, dates des deux versions).
+Mémoire du PLUi : `memoire_version` (procédures et dépôts écartés en JSON), `memoire_changement` (vue, géométrie GeoJSON en EPSG:4326), `memoire_paire_classe`, `memoire_paire_commune`, `memoire_parcelle`, `parcelle_memoire`, `memoire_regle` (vue matérialisée).

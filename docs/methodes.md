@@ -2,6 +2,90 @@
 
 Chaque calcul est fait en Lambert 93 (EPSG:2154). Les surfaces sont donc en mètres carrés réels.
 
+## Mémoire du PLUi
+
+### Versions retenues
+
+Le Géoportail de l'urbanisme liste 16 dépôts du PLUi pour 14 dates, du 28/05/2020 au 15/09/2026.
+Pour une date à deux dépôts, UrbaScope garde le dernier déposé. La règle est affichée dans l'espace.
+
+- Le 22/07/2026, les deux dépôts sont identiques, fichier par fichier.
+- Le 07/11/2025, le dépôt retenu (16/12/2025) porte le zonage du 26/09/2025.
+  Le dépôt écarté (15/12/2025) porte déjà le zonage du 05/03/2026.
+  Les changements de la modification n°4 à Sassenage (25,8 ha) apparaissent donc au dépôt du 05/03/2026.
+- L'archive du 10/03/2023 contient des fichiers nommés 20221216. La date retenue est celle du nom du document.
+- La mise à jour n°2 (01/03/2021) et la modification n°2 (05/07/2024) n'ont pas de dépôt propre.
+  Elles sont rattachées au dépôt suivant, et l'espace le dit.
+- Les versions de 2020, 2021 et avril 2022 n'ont que les zones et les prescriptions, sans pièces écrites.
+
+### Zone changée
+
+Deux versions sont comparées zone à zone, en Lambert 93.
+
+1. Une zone de même libellé et de même géométrie dans les deux versions est écartée.
+2. Les zones restantes sont croisées. Seuls les morceaux dont le libellé diffère sont gardés.
+3. Un morceau de 50 m² ou moins est écarté. Une bande de moins de 2 m de large aussi (tampon de 1 m vers l'intérieur vide).
+   Ces morceaux viennent du retracé des limites, pas d'un choix de zonage.
+4. Un morceau est rangé dans la commune de son point intérieur.
+
+Un zonage identique donne « zonage inchangé ». Cela ne veut pas dire que rien n'a changé :
+le règlement écrit, les prescriptions ou les annexes ont pu évoluer.
+
+### Nature du changement
+
+Les règles sont appliquées dans cet ordre. La première qui s'applique donne la classe.
+
+| Classe | Condition |
+|---|---|
+| Passage en zone agricole ou naturelle | type après A ou N, type avant ni A ni N |
+| Ouverture à l'urbanisation | type avant A, N ou AUs ; type après U ou AUc |
+| Constructibilité en hausse ou en baisse | hauteur et emprise varient dans le même sens, ou l'une varie et l'autre est égale |
+| Nouveau secteur | libellé d'arrivée absent de la version de départ, avec une valeur manquante ou des valeurs égales |
+| Simple changement de nom | libellé d'arrivée déjà présent, hauteur et emprise égales |
+| Non classé | libellé déjà présent et une valeur manquante, ou hauteur et emprise en sens contraire |
+
+La hauteur (article 4.6) et l'emprise au sol (article 4.4) viennent du règlement écrit par zone.
+Chaque valeur est recopiée avec sa page dans `ref/plui/hauteur_emprise.csv`.
+Un libellé absent du fichier prend la règle de son plus long préfixe : UD3d suit UD3 s'il n'a pas de ligne propre.
+« Non réglementée » compte comme la valeur la plus haute.
+Une hauteur fixée seulement par un plan graphique est « non lisible » : UCRU1, UCRU6, UCRU11, UCRU12, UCRU12ô.
+
+Seul le règlement en vigueur est en ligne (modification n°3 du 26/09/2025).
+Une zone a pu avoir d'autres valeurs avant. La classe compare donc deux libellés, pas deux versions du règlement.
+
+### Parcelles touchées
+
+Une parcelle est touchée si plus de 5 % de sa surface est dans un morceau changé.
+Le cadastre est celui d'Etalab, millésime « latest » (mises à jour jusqu'au 04/09/2026).
+L'histoire d'une parcelle garde les versions où sa zone couvre au moins 0,5 % de sa surface.
+
+### Ordres de grandeur
+
+Calcul sur les 49 communes, comparé aux ordres de grandeur de la demande.
+
+| Passage | Surface calculée | Surface attendue | Parcelles, 49 communes | Minimum attendu, 46 communes |
+|---|---:|---:|---:|---:|
+| 22/04/2022 au 16/12/2022 | 274,8 ha | 275 ha | 3 103 | 2 999 |
+| 08/03/2024 au 15/01/2025 | 281,9 ha | 282 ha | 3 580 | 3 321 |
+| 11/07/2025 au 26/09/2025 | 246,5 ha | 247 ha | 1 767 | 1 736 |
+| 07/11/2025 au 05/03/2026 | 25,8 ha | 26 ha | 95 | 94 |
+| 28/05/2020 au 15/09/2026 | 835,4 ha | 835 ha | 8 552 | 8 157 |
+
+Les surfaces sont retrouvées. Les parcelles dépassent toujours le minimum, de 1 % à 8 %.
+Cet écart n'est expliqué qu'en partie.
+
+- Retirer 3 communes ne l'explique pas : le passage de 2025-11 à 2026-03 ne laisse qu'une parcelle à retirer,
+  mais Meylan seul en ajoute 334 au passage de 2025-07 à 2025-09.
+- Un seuil de 6 % ou de 10 %, ou la contenance cadastrale à la place de la surface calculée, ne l'explique pas non plus.
+- Restent inconnus : la liste des 46 communes et le millésime du cadastre de référence.
+
+### Limites
+
+- La comparaison porte sur le zonage. Les prescriptions sont chargées, pas encore comparées.
+- Les typezones de certaines versions sont incohérents avec le libellé : A(AUs), A(N), AU(U), UD3(AUc).
+  La classe suit le typezone publié.
+- Une archive contient un jugement du tribunal administratif. Il n'est ni chargé ni affiché.
+
 ## Espace 1, explorateur PLUi
 
 ### Part de surface par zone
