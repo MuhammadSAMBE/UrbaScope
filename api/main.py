@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routes import ads, controle, droit, foncier, plui, sobriete
+from .routes import ads, controle, droit, foncier, memoire, plui, sobriete
 
 
 @asynccontextmanager
@@ -37,6 +37,7 @@ app.include_router(foncier.router)
 app.include_router(ads.router)
 app.include_router(sobriete.router)
 app.include_router(droit.router)
+app.include_router(memoire.router)
 
 
 @app.get("/sante", tags=["Service"])
