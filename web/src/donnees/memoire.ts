@@ -60,6 +60,14 @@ function enCache<T>(url: string): Promise<T> {
 
 export const versions = (): Promise<Version[]> => enCache(MODE === "demo" ? `${DEMO}/memoire/versions.json` : `${API}/memoire/versions`);
 export const regles = (): Promise<RegleZone[]> => enCache(MODE === "demo" ? `${DEMO}/memoire/regles.json` : `${API}/memoire/regles`);
+// Contrôle CNIG des versions, avec les règles valables pour toutes.
+export interface ControleVersions {
+  methode: string;
+  regles: { code: string; libelle: string; gravite: string; page: number | null; raison: string | null; gardee: boolean }[];
+  lignes: { version: string; regle: string; gravite: string; libelle: string; page: number | null; restantes: number; apparues: number; corrigees: number; exemple: string | null }[];
+}
+export const controleVersions = (): Promise<ControleVersions> =>
+  enCache(MODE === "demo" ? `${DEMO}/memoire/controle.json` : `${API}/memoire/controle`);
 export const paire = (avant: string, apres: string): Promise<Paire> =>
   enCache(MODE === "demo" ? `${DEMO}/memoire/paires/${avant}_${apres}.json` : `${API}/memoire/paires/${avant}/${apres}`);
 
@@ -100,4 +108,52 @@ export function comparer(ra: RegleZone | undefined, rb: RegleZone | undefined): 
     { critere: "Hauteur maximale", avant: valeur(ra.hauteur_m, ra.hauteur_libre, "m"), apres: valeur(rb.hauteur_m, rb.hauteur_libre, "m"), lienAvant: lienPage(ra, ra.page_hauteur), lienApres: lienPage(rb, rb.page_hauteur) },
     { critere: "Emprise au sol maximale", avant: valeur(ra.emprise_pct, ra.emprise_libre, "%"), apres: valeur(rb.emprise_pct, rb.emprise_libre, "%"), lienAvant: lienPage(ra, ra.page_emprise), lienApres: lienPage(rb, rb.page_emprise) },
   ];
+}
+
+// Modification n°3 : changements de zone annoncés par la notice du projet et constatés dans les versions.
+export type StatutAnnonce = "annonce_retrouve" | "annonce_non_retrouve" | "constate_non_annonce";
+export interface LigneAnnonce {
+  insee: string; nom: string; statut: StatutAnnonce; point: string | null; volume: string | null; page: number | null;
+  titre: string | null; lib_avant: string; lib_apres: string; morceaux: number; surface_m2: number; classe: Classe | null;
+  ids: number[]; parcelles: string[]; parcelles_retrouvees: string[]; partage: string[]; lecture: string | null;
+}
+export interface Annonce {
+  avant: string; apres: string; methode: string; notice: string;
+  communes: { insee: string; nom: string; volume: string; points_lus: string; sans_zonage: string }[];
+  lignes: LigneAnnonce[];
+}
+export const STATUTS: Record<StatutAnnonce, string> = {
+  annonce_retrouve: "Annoncé et retrouvé",
+  annonce_non_retrouve: "Annoncé et non retrouvé",
+  constate_non_annonce: "Constaté et non annoncé",
+};
+const VOLUMES: Record<string, string> = {
+  "2": "Notice_Vol_2_modifs_portee_metropolitaine.pdf",
+  "3_1": "Notice_Vol_3_1_modifs_portee_communale.pdf",
+  "3_2": "Notice_Vol_3_2_modifs_portee_communale.pdf",
+};
+export const lienNotice = (base: string, volume: string | null, page: number | null): string | null =>
+  volume && VOLUMES[volume] ? `${base}${VOLUMES[volume]}${page ? `#page=${page}` : ""}` : null;
+export const annonce = (): Promise<Annonce> => enCache(MODE === "demo" ? `${DEMO}/memoire/annonce.json` : `${API}/memoire/annonce`);
+
+// Et après : autorisations et ventes avant et après chaque procédure, parcelles changées et voisines.
+export type Groupe = "changees" | "voisines";
+export interface LigneApres {
+  version: string; precedente: string; effet: string; classe: Classe; groupe: Groupe; parcelles: number;
+  jours_sitadel: number | null; aut_avant: number | null; aut_apres: number | null; lgt_avant: number | null; lgt_apres: number | null;
+  jours_dvf: number | null; ventes_avant: number | null; ventes_apres: number | null;
+  prix: { typologie: string; periode: "avant" | "apres"; ventes: number; prix_median: number | null }[] | null;
+}
+export interface Apres {
+  methode: string; sitadel_parcelle_pct: number;
+  passages: { version: string; precedente: string; effet: string; jours_sitadel: number | null; jours_dvf: number | null; procedures: string }[];
+  lignes: LigneApres[];
+}
+export const apresChangement = (): Promise<Apres> => enCache(MODE === "demo" ? `${DEMO}/memoire/apres.json` : `${API}/memoire/apres`);
+
+// Pour 100 parcelles, arrondi à l'unité au-delà de 10, au dixième en dessous. Null si la mesure manque.
+export function pour100(n: number | null, parcelles: number): number | null {
+  if (n === null || parcelles === 0) return null;
+  const x = (100 * n) / parcelles;
+  return x >= 10 ? Math.round(x) : Math.round(x * 10) / 10;
 }

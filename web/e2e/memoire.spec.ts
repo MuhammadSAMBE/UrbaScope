@@ -35,3 +35,28 @@ test("mémoire : l'histoire d'une parcelle mène à sa fiche", async ({ page }) 
   await h.getByRole("button", { name: "Ouvrir la fiche de la parcelle" }).click();
   await expect(page).toHaveURL(/espace=droit/);
 });
+
+test("mémoire : la modification n°3 annoncée et constatée, écarts à expliquer", async ({ page }) => {
+  await page.goto("./#espace=memoire&avant=20250711&apres=20250926");
+  const s = page.locator(".memoire-annonce");
+  await expect(s.getByRole("heading", { name: "Modification n°3 : annoncé et constaté" })).toBeVisible();
+  await expect(s.locator(".chiffres-ligne dt")).toHaveText(["14", "0", "2"]);
+  await expect(s).toContainText("Aucun changement de zone annoncé ni constaté");
+  await expect(s.getByRole("link", { name: "GA-1, p. 184" })).toHaveAttribute("href", /Notice_Vol_3_1.*#page=184$/);
+  await expect(s).toContainText("À expliquer");
+  await s.getByRole("button", { name: "UE1 devient UE1î" }).click();
+  await expect(s.getByRole("button", { name: "UE1 devient UE1î" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("mémoire : et après, effectifs sans lien de cause, fenêtre trop courte dite", async ({ page }) => {
+  await page.goto("./#espace=memoire&avant=20250711&apres=20250926");
+  const s = page.locator(".memoire-apres");
+  await expect(s.getByRole("combobox", { name: "Procédure" })).toHaveValue("20250926");
+  await expect(s).toContainText("ne montrent pas un effet");
+  await expect(s).toContainText("fenêtre trop courte");
+  await s.getByRole("combobox", { name: "Procédure" }).selectOption("20221216");
+  await expect(s).toContainText("Constructibilité en baisse");
+  await expect(s).toContainText("Trop peu");
+  await s.getByRole("button", { name: /Sobriété foncière/ }).first().click();
+  await expect(page).toHaveURL(/espace=sobriete/);
+});

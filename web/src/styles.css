@@ -270,6 +270,15 @@ input[type="text"], input:not([type]) { font: inherit; color: var(--texte); padd
 .tableau-memoire th, .tableau-memoire td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--trait); vertical-align: top; }
 .tableau-memoire td:nth-child(n+2), .tableau-memoire th:nth-child(n+2) { text-align: right; }
 .tableau-memoire tr.change td { background: var(--fond-2); }
+.tableau-annonce td:nth-child(-n+2), .tableau-annonce th:nth-child(-n+2) { text-align: left; }
+.tableau-annonce tbody tr { cursor: pointer; }
+.tableau-annonce tr.choisie td { background: var(--fond-2); }
+.tableau-annonce .statut-constate_non_annonce td:first-child, .tableau-annonce .statut-annonce_non_retrouve td:first-child { font-weight: 600; }
+.tableau-annonce .lecture { display: block; color: var(--texte-2); }
+.tableau-annonce .etiquette { display: block; }
+.tableau-apres td small { display: block; }
+.tableau-apres td:nth-child(n+2), .tableau-apres th:nth-child(n+2) { text-align: right; }
+.memoire-annonce, .memoire-apres { border-top: 1px solid var(--trait); margin-top: 14px; padding-top: 4px; }
 .detail-morceau, .histoire { border-left: 3px solid var(--focus); padding: 2px 0 4px 10px; margin: 10px 0; }
 .changements-reels { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
 .changements-reels button { display: grid; gap: 2px; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--trait); border-left: 4px solid var(--ardoise); border-radius: 4px; background: var(--fond); color: var(--texte); cursor: pointer; }

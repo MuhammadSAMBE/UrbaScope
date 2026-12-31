@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comparer, deplier, type RegleZone } from "./memoire";
+import { comparer, deplier, lienNotice, pour100, type RegleZone } from "./memoire";
 
 const toutes = ["20200528", "20210702", "20221216", "20230310"];
 
@@ -31,5 +31,19 @@ describe("règle avant et après", () => {
   });
   it("ne compare pas une zone absente du règlement", () => {
     expect(comparer(regle({ reglement: null }), regle({}))).toBeNull();
+  });
+});
+
+describe("pour100 et lienNotice", () => {
+  it("rapporte à 100 parcelles, au dixième sous 10, et refuse une mesure absente", () => {
+    expect(pour100(13, 2757)).toBe(0.5);
+    expect(pour100(88, 500)).toBe(18);
+    expect(pour100(null, 100)).toBeNull();
+    expect(pour100(3, 0)).toBeNull();
+  });
+  it("pointe la page du bon volume de la notice", () => {
+    const base = "https://exemple.invalid/";
+    expect(lienNotice(base, "3_1", 184)).toBe(`${base}Notice_Vol_3_1_modifs_portee_communale.pdf#page=184`);
+    expect(lienNotice(base, null, null)).toBeNull();
   });
 });

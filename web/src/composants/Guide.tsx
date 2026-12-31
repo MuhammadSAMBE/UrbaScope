@@ -40,6 +40,8 @@ export function Guide({ fermer, ouvrir }: { fermer: () => void; ouvrir: (idu: st
         <li>Choisir deux dates sur la frise, ou cliquer sur un point : il est comparé à la version d'avant.</li>
         <li>Lire les changements par nature, puis cliquer sur un morceau pour voir la hauteur et l'emprise avant et après.</li>
         <li>Au zoom 15, cliquer sur une parcelle pour voir son histoire, version par version.</li>
+        <li>Modification n°3 : comparer ce que la notice annonçait à ce que les versions montrent, pour trois communes.</li>
+        <li>Et après : lire les autorisations et les ventes avant et après une procédure. Ce sont des effectifs, pas une preuve.</li>
       </ol>
       <h3>Fiche parcelle</h3>
       <ol>

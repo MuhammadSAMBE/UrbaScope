@@ -14,6 +14,8 @@ import {
   type Anomalie, type Bilan, type Gravite, type IdJeu, type Jeu, type LigneJournal, type Migration, type Regle,
 } from "../donnees/controle";
 import type { EtatVue } from "../etat/url";
+import { controleVersions, dateCourte, versions as versionsPlui, type ControleVersions, type Version } from "../donnees/memoire";
+import { libelleVersion } from "../composants/Frise";
 import { Pourquoi, Question } from "../composants/Explication";
 const METHODES = "https://github.com/MuhammadSAMBE/UrbaScope/blob/main/docs/methodes.md";
 
@@ -181,7 +183,7 @@ export function Controle({ etat, maj }: Props) {
 
   const onglets = (
     <div className="onglets" role="tablist" aria-label="Vues du contrôle">
-      {[["anomalies", "Anomalies"], ["migration", "Migration v2024"], ["methode", "Méthode"]].map(([id, lib]) => (
+      {[["anomalies", "Anomalies"], ["versions", "14 versions"], ["migration", "Migration v2024"], ["methode", "Méthode"]].map(([id, lib]) => (
         <button key={id} type="button" role="tab" aria-selected={etat.onglet === id} className={etat.onglet === id ? "actif" : ""} onClick={() => maj({ onglet: id })}>{lib}</button>
       ))}
     </div>
@@ -322,7 +324,8 @@ export function Controle({ etat, maj }: Props) {
           <p className="mention">{MENTION}</p>
           {erreur && <p className="erreur" role="alert">{erreur}</p>}
           {onglets}
-          {etat.onglet === "migration" ? <VueMigration onComparer={() => setComparer(true)} /> : etat.onglet === "methode" ? <VueMethode /> : vueAnomalies}
+          {etat.onglet === "migration" ? <VueMigration onComparer={() => setComparer(true)} /> : etat.onglet === "methode" ? <VueMethode />
+            : etat.onglet === "versions" ? <VueVersions lien={lien} /> : vueAnomalies}
         </div>,
         cible,
       )}
@@ -453,5 +456,77 @@ function VueMethode() {
       <p>Les informations (INFO_SURF, INFO_LIN, INFO_PCT) sont vides dans le flux du PLUi. Leurs règles sont vérifiées sur le jeu de test.</p>
       {MODE === "demo" && <p className="aide">Démo : les résultats sont ceux du dernier contrôle lancé en mode complet.</p>}
     </div>
+  );
+}
+
+// Contrôle des 14 versions déposées depuis 2020 : mêmes règles pour toutes, anomalies apparues, corrigées et restantes.
+function VueVersions({ lien }: { lien: (p: number) => string }) {
+  const [c, setC] = useState<ControleVersions | null>(null);
+  const [liste, setListe] = useState<Version[]>([]);
+  const [choisie, setChoisie] = useState<string | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  useEffect(() => {
+    Promise.all([controleVersions(), versionsPlui()]).then(([a, b]) => { setC(a); setListe(b); })
+      .catch(() => setErreur("Contrôle des versions indisponible."));
+  }, []);
+  if (erreur) return <p className="erreur" role="alert">{erreur}</p>;
+  if (!c) return <p role="status">Chargement…</p>;
+  const somme = (v: string, k: "restantes" | "apparues" | "corrigees") => c.lignes.filter((l) => l.version === v).reduce((s, l) => s + l[k], 0);
+  const max = Math.max(1, ...liste.map((v) => somme(v.version, "restantes")));
+  const detail = c.lignes.filter((l) => l.version === choisie && (l.restantes || l.apparues || l.corrigees));
+  const gardees = c.regles.filter((r) => r.gardee);
+  const ecartees = c.regles.filter((r) => !r.gardee);
+  return (
+    <>
+      <p>Les 14 versions sont contrôlées avec les mêmes {gardees.length} règles : celles qui valent pour toutes.</p>
+      <table className="tableau-memoire">
+        <thead><tr><th>Version</th><th>Restantes</th><th>Apparues</th><th>Corrigées</th></tr></thead>
+        <tbody>
+          {liste.map((v) => (
+            <tr key={v.version} className={choisie === v.version ? "choisie" : ""}>
+              <td>
+                <button type="button" className="lien" aria-pressed={choisie === v.version} title={libelleVersion(v)}
+                  onClick={() => setChoisie(choisie === v.version ? null : v.version)}>{dateCourte(v.version)}</button>
+              </td>
+              <td className="nombre"><span className="barre" style={{ width: `${(50 * somme(v.version, "restantes")) / max}px` }} aria-hidden="true" />{nombre(somme(v.version, "restantes"))}</td>
+              <td className="nombre">{nombre(somme(v.version, "apparues"))}</td>
+              <td className="nombre">{nombre(somme(v.version, "corrigees"))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="aide">Les archives du 28/05/2020, du 02/07/2021 et du 22/04/2022 n'ont pas de prescriptions : leurs anomalies apparaissent au 16/12/2022.</p>
+      {choisie && (
+        <>
+          <h3>Version du {dateCourte(choisie)}, par règle</h3>
+          {detail.length === 0 ? <p>Aucune anomalie sur les règles communes, ni apparue, ni corrigée.</p> : (
+            <table className="tableau-memoire">
+              <thead><tr><th>Règle</th><th>Restantes</th><th>Apparues</th><th>Corrigées</th></tr></thead>
+              <tbody>
+                {detail.map((l) => (
+                  <tr key={l.regle}>
+                    <td title={l.libelle}>
+                      <span className="pastille" style={{ background: COULEURS_GRAVITE[l.gravite as Gravite] }} aria-hidden="true" /> {l.regle}{" "}
+                      <span className="aide">{l.libelle}{l.page ? <>, <a href={lien(l.page)} target="_blank" rel="noreferrer">p. {l.page}</a></> : null}</span>
+                      {l.exemple && l.restantes > 0 && <><br /><span className="aide">Exemple : {l.exemple}</span></>}
+                    </td>
+                    <td className="nombre">{nombre(l.restantes)}</td><td className="nombre">{nombre(l.apparues)}</td><td className="nombre">{nombre(l.corrigees)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
+      <details>
+        <summary>{ecartees.length} règles écartées de la comparaison</summary>
+        <ul className="liste-simple">
+          {ecartees.map((r) => <li key={r.code}><strong>{r.code}</strong> : {r.raison}.</li>)}
+        </ul>
+      </details>
+      <Pourquoi source="archives CNIG du Géoportail de l'urbanisme ; suivi du document, standard CNIG PLU v2024 rev. 2025-06, page 4">
+        {c.methode}
+      </Pourquoi>
+    </>
   );
 }

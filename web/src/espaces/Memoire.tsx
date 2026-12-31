@@ -15,6 +15,8 @@ import {
   type Classe, type Histoire, type Morceau, type Paire, type RegleZone, type Version,
 } from "../donnees/memoire";
 import type { EtatVue } from "../etat/url";
+import { MemoireAnnonce } from "./MemoireAnnonce";
+import { MemoireApres } from "./MemoireApres";
 
 const FOND = new Set(["fond-plan", "fond-ortho"]);
 const COUCHES = ["mem-fond", "mem-contour", "mem-choisi", "mem-commune", "mem-parcelle", "mem-parcelle-clic", "mem-parcelle-choisie"];
@@ -30,6 +32,7 @@ export function Memoire({ etat, maj }: { etat: EtatVue; maj: MajEtat }) {
   const [reglesZones, setRegles] = useState<RegleZone[]>([]);
   const [donnees, setDonnees] = useState<Paire | null>(null);
   const [choisi, setChoisi] = useState<Morceau | null>(null);
+  const [surligne, setSurligne] = useState<number[]>([]);
   const [hist, setHist] = useState<Histoire | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -48,6 +51,7 @@ export function Memoire({ etat, maj }: { etat: EtatVue; maj: MajEtat }) {
     if (!avant || !apres) return;
     setDonnees(null);
     setChoisi(null);
+    setSurligne([]);
     // Une réponse lente d'un choix précédent ne doit pas remplacer celle du choix en cours.
     let actuel = true;
     paire(avant, apres).then((d) => { if (actuel) setDonnees(d); }).catch((e: Error) => { if (actuel) setErreur(e.message); });
@@ -84,7 +88,10 @@ export function Memoire({ etat, maj }: { etat: EtatVue; maj: MajEtat }) {
   useEffect(() => {
     (carte.getSource("mem-morceaux") as GeoJSONSource | undefined)?.setData(donnees?.morceaux ?? { type: "FeatureCollection", features: [] });
   }, [carte, donnees]);
-  useEffect(() => { carte.setFilter("mem-choisi", ["==", ["id"], choisi?.id ?? -1]); }, [carte, choisi]);
+  useEffect(() => {
+    const ids = choisi ? [choisi.id] : surligne;
+    carte.setFilter("mem-choisi", ["in", ["id"], ["literal", ids]]);
+  }, [carte, choisi, surligne]);
   useEffect(() => { carte.setFilter("mem-parcelle-choisie", ["==", ["get", "idu"], etat.idu ?? ""]); }, [carte, etat.idu]);
 
   // Clic : le morceau changé sous le curseur, et la parcelle pour son histoire.
@@ -92,6 +99,7 @@ export function Memoire({ etat, maj }: { etat: EtatVue; maj: MajEtat }) {
     const surClic = async (e: MapLayerMouseEvent) => {
       const m = carte.queryRenderedFeatures(e.point, { layers: ["mem-fond"] })[0];
       setChoisi(m ? (m.properties as Morceau) : null);
+      setSurligne([]);
       const p = carte.queryRenderedFeatures(e.point, { layers: ["mem-parcelle-clic"] })[0];
       if (p?.properties?.idu) { maj({ idu: String(p.properties.idu) }); setMessage(null); return; }
       const idu = MODE === "complet" ? await parcelleAuPoint(e.lngLat.lng, e.lngLat.lat) : null;
@@ -110,8 +118,8 @@ export function Memoire({ etat, maj }: { etat: EtatVue; maj: MajEtat }) {
   const periode = liste.filter((v) => avant && apres && v.version > avant && v.version <= apres);
   const ecartes = periode.flatMap((v) => (v.depots_ecartes ?? []).map((d) => ({ v, d })));
 
-  const cadrer = () => {
-    const f = donnees?.morceaux.features ?? [];
+  const cadrer = (ids?: number[]) => {
+    const f = (donnees?.morceaux.features ?? []).filter((g) => !ids || ids.includes(Number(g.id)));
     if (!f.length) return;
     let [x0, y0, x1, y1] = [180, 90, -180, -90];
     const visiter = (c: unknown): void => {
@@ -145,7 +153,7 @@ export function Memoire({ etat, maj }: { etat: EtatVue; maj: MajEtat }) {
               <div><dt>{donnees.nb_communes}</dt><dd>communes</dd></div>
             </dl>
           )}
-          {donnees.surface_ha > 0 && <button type="button" onClick={cadrer}>Cadrer la carte sur les changements</button>}
+          {donnees.surface_ha > 0 && <button type="button" onClick={() => cadrer()}>Cadrer la carte sur les changements</button>}
 
           {donnees.classes.length > 0 && (
             <>
@@ -201,6 +209,10 @@ export function Memoire({ etat, maj }: { etat: EtatVue; maj: MajEtat }) {
       )}
 
       {message && <p className="avis" role="status">{message}</p>}
+      <MemoireAnnonce avant={avant} apres={apres} aller={(a, b) => maj({ avant: a, apres: b, idu: etat.idu })}
+                      surligne={surligne} surligner={(ids) => { setChoisi(null); setSurligne(ids); cadrer(ids); }} />
+      <MemoireApres avant={avant} apres={apres} ouvrirSobriete={() => maj({ espace: "sobriete", onglet: "consommation" })} />
+
       {etat.idu && <HistoireParcelle idu={etat.idu} h={hist} liste={liste} ouvrir={() => maj({ espace: "droit", idu: etat.idu, projet: "maison" })} />}
 
       <Pourquoi source="archives CNIG du Géoportail de l'urbanisme et règlement écrit par zone de Grenoble-Alpes Métropole">
@@ -224,7 +236,7 @@ export function Memoire({ etat, maj }: { etat: EtatVue; maj: MajEtat }) {
           ))}
         </ul>
       </div>
-      <PiedCarte ids={["gpu_plui_memoire", "metro_tableau_procedures", "metro_reglement_zone", "etalab_cadastre"]} />
+      <PiedCarte ids={["gpu_plui_memoire", "metro_tableau_procedures", "metro_reglement_zone", "metro_notice_modification3", "sdes_sitadel", "etalab_dvf", "etalab_cadastre"]} />
     </>
   );
 }

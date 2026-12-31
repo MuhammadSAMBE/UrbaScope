@@ -52,3 +52,13 @@ test("migration : rapport et curseur avant après", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(dialogue).toBeHidden();
 });
+
+test("contrôle : les 14 versions, anomalies apparues et corrigées, règles écartées", async ({ page }) => {
+  await page.goto("./#espace=controle&onglet=versions");
+  await expect(page.getByText("Les 14 versions sont contrôlées")).toBeVisible();
+  await page.getByRole("button", { name: "15/01/2025" }).click();
+  const detail = page.getByRole("heading", { name: "Version du 15/01/2025, par règle" });
+  await expect(detail).toBeVisible();
+  await expect(page.getByRole("cell", { name: /^Z11/ })).toBeVisible();
+  await expect(page.getByText("12 règles écartées de la comparaison")).toBeVisible();
+});
