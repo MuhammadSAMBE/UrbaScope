@@ -454,13 +454,13 @@ def charger(insee: list[str] | None = None) -> None:
         enregistrer_source(
             cnx, source_id="gam_notice_preemption", theme="Urbanisme",
             nom="PLUi, annexe 5A, notice des annexes relatives à la préemption",
-            producteur="Grenoble-Alpes Métropole", url=NOTICE, licence="Licence Ouverte 2.0",
+            producteur="Grenoble-Alpes Métropole", url=NOTICE, licence="Document public, sans licence indiquée",
             version="Mise à jour n°8 du 5 mars 2026", format="PDF, 10 pages",
             remarque="Tableau recopié dans ref/preemption/notice_5A_20260305.csv, avec la page de chaque ligne")
         enregistrer_source(
             cnx, source_id="gam_atlas_preemption", theme="Urbanisme",
             nom="PLUi, annexe 5B, atlas de la préemption (numérisé par UrbaScope)",
-            producteur="Grenoble-Alpes Métropole ; numérisation UrbaScope", url=ATLAS, licence="Licence Ouverte 2.0",
+            producteur="Grenoble-Alpes Métropole ; numérisation UrbaScope", url=ATLAS, licence="Document public, sans licence indiquée",
             version="Mise à jour n°8 du 5 mars 2026 (fichier du 04/05/2026)", format="PDF, 244 pages d'images à 150 dpi",
             remarque="Fond DGFiP 2024. Calage sur le cadastre Etalab, erreur mesurée par planche dans foncier.preemption_planche")
         cnx.commit()

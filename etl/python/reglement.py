@@ -86,7 +86,7 @@ def charger() -> None:
     with connexion() as cnx:
         enregistrer_source(
             cnx, source_id="gam_reglement", theme="Urbanisme", nom="PLUi, règlement écrit, listes et OAP (PDF)",
-            producteur="Grenoble-Alpes Métropole", url=BASE + "3_1_Reglement_ecrit/", licence="Licence Ouverte 2.0",
+            producteur="Grenoble-Alpes Métropole", url=BASE + "3_1_Reglement_ecrit/", licence="Document public, sans licence indiquée",
             version="Tome 1.1 : modification n°3 du 26/09/2025 ; tome 6.1 : fichier du 12/10/2026",
             format="PDF", remarque="Pages cherchées par identifiant, catégorie ou sommaire ; voir planif.prescription_regle")
         cnx.commit()

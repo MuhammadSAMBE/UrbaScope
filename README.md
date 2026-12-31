@@ -33,12 +33,12 @@ Document d'information sans valeur juridique. Seul le document approuvé par la 
 | Donnée | Source et date | Licence | Limite |
 |---|---|---|---|
 | PLUi : zones, prescriptions | Géoportail de l'urbanisme (GPU), version du 15/09/2026 | Licence Ouverte 2.0 | flux sans objet d'information |
-| Règlement du PLUi | Métropole, règlements de zone et tomes 1.1, 1.3, 6.1 | Licence Ouverte 2.0 | lu pour les articles 1.1 et 2.1 |
+| Règlement du PLUi | Métropole, règlements de zone et tomes 1.1, 1.3, 6.1 | sans licence indiquée | lu pour les articles 1.1 et 2.1 |
 | Versions du PLUi | archives CNIG du GPU, 14 versions du 28/05/2020 au 15/09/2026 | Licence Ouverte 2.0 | zonage comparé ; prescriptions chargées, pas encore comparées |
 | Procédures, hauteur et emprise | tableau des procédures de la Métropole ; règlement par zone, articles 4.4 et 4.6 | sans licence indiquée | seul le règlement en vigueur est en ligne |
 | Notice de la modification n°3 | projet soumis à enquête publique, fichiers du 01/08/2024 | sans licence indiquée | relue pour 3 communes pilotes ; le dossier approuvé n'est pas en ligne |
-| Servitudes | GPU, flux du 28/12/2026 ; annexe 1A1 du PLUi | Licence Ouverte 2.0 | catégories sans périmètre publié |
-| Préemption | annexes 5A et 5B du PLUi, mise à jour du 05/03/2026 | Licence Ouverte 2.0 | atlas en images, 219 planches calées sur 242 |
+| Servitudes | GPU, flux du 28/12/2026 ; annexe 1A1 du PLUi | Licence Ouverte 2.0 (GPU) ; annexe 1A1 sans licence indiquée | catégories sans périmètre publié |
+| Préemption | annexes 5A et 5B du PLUi, mise à jour du 05/03/2026 | sans licence indiquée | atlas en images, 219 planches calées sur 242 |
 | Risques | Géorisques et DDT de l'Isère, 28 et 29/12/2026 | Licence Ouverte 2.0 | zonage des PPRN croisé à Grenoble et Meylan seulement |
 | Cadastre | Etalab | Licence Ouverte 2.0 | parcelle, pas unité foncière |
 | Taxe d'aménagement | DGFiP, jeu du 03/03/2026 | Licence Ouverte 2.0 | pas de taux 2027 |

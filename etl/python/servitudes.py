@@ -111,7 +111,7 @@ def charger() -> None:
         enregistrer_source(
             cnx, source_id="gam_liste_sup", theme="Urbanisme",
             nom="PLUi, annexe 1A1, liste récapitulative des servitudes d'utilité publique",
-            producteur="Grenoble-Alpes Métropole", url=LISTE, licence="Licence Ouverte 2.0",
+            producteur="Grenoble-Alpes Métropole", url=LISTE, licence="Document public, sans licence indiquée",
             version="Mise à jour n°9 du 22 juillet 2026", format="PDF",
             remarque="Titres transcrits du sommaire ; références, services et communes extraits du texte")
         cnx.commit()

@@ -12,3 +12,13 @@ BEGIN
     SELECT count(*) INTO n FROM planif.zone_urba WHERE ST_SRID(geom) <> 2154;
     ASSERT n = 0, 'zonage stocké hors EPSG:2154';
 END $$;
+
+-- Les PDF du serveur de la Métropole n'indiquent aucune licence : aucune source ne doit leur en prêter une.
+DO $$
+DECLARE
+    n bigint;
+BEGIN
+    SELECT count(*) INTO n FROM ref.source
+     WHERE url ILIKE '%sitdl.lametro.fr%' AND licence <> 'Document public, sans licence indiquée';
+    ASSERT n = 0, format('%s sources de sitdl.lametro.fr avec une licence', n);
+END $$;
