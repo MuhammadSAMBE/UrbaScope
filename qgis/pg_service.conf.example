@@ -1,0 +1,8 @@
+# Copier dans ~/.pg_service.conf (macOS, Linux) ou %APPDATA%\postgresql\.pg_service.conf (Windows).
+# Le projet urbascope.qgz se connecte au service « urbascope » : QGIS demande le mot de passe à l'ouverture.
+# Le mot de passe du rôle en lecture est URBA_LECTEUR_PASSWORD dans le fichier .env, hors Git.
+[urbascope]
+host=localhost
+port=55432
+dbname=urbascope
+user=urba_lecteur

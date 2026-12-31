@@ -2,7 +2,7 @@
 DC = docker compose
 PY = $(DC) run --rm etl
 
-.PHONY: demarrer arreter construire schema charger controler tests tests-py tests-sql tests-web style web demo
+.PHONY: demarrer arreter construire schema charger controler tests tests-py tests-sql tests-web style web demo qgis qgis-exemple tests-qgis
 
 construire:
 	$(DC) build db etl
@@ -42,3 +42,14 @@ web:
 demo:
 	$(PY) python3 -m etl.python.demo
 	cd web && npm run build:demo
+
+# QGIS sans écran (image urbascope-qgis:3.40, 2,1 Go sur le disque) : projet relié à PostGIS et mise en page.
+qgis:
+	$(DC) --profile outils run --rm qgis python3 qgis/creer_projet.py
+
+# Deuxième PLU de test : zonages de Voiron (38563), lus dans les archives du GPU sans télécharger les PDF.
+qgis-exemple:
+	$(PY) python3 -m etl.python.plu_exemple
+
+tests-qgis:
+	$(DC) --profile outils run --rm --no-deps qgis python3 qgis/tester_comparaison.py

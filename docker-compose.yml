@@ -41,6 +41,26 @@ services:
         condition: service_healthy
     profiles: ["outils"]
 
+  # QGIS sans écran : projet QGIS, mise en page et script de traitement (make qgis).
+  qgis:
+    build: ./qgis
+    image: urbascope-qgis:3.40
+    container_name: urbascope-qgis
+    env_file: .env
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: urba_lecteur
+      PGPASSWORD: ${URBA_LECTEUR_PASSWORD}
+    volumes:
+      - .:/app
+      - urbascope_data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["outils"]
+
   api:
     image: urbascope-python:3.14-gdal3.13
     container_name: urbascope-api
